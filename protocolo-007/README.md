@@ -46,3 +46,13 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - Teste automático: `node tests/gerador.test.js`. Ele confere as regras em mais de 500 mil perfis.
 - Os dados ficam só no aparelho (`localStorage`, chave `p007.v2`).
 
+## Páginas de treino (Etapa 2, só a estrutura; o visual vem depois)
+- **Treinos**: cartões dos treinos do plano (A, B, C, D, ou A+B e C com 2 dias) e os extras **Aquecimento**, **Alongamento** e **Treino rápido de 10 min**.
+- **Página do treino**: formato, tempo, aquecimento, lista de exercícios com dose e motivo da versão, progresso do dia e o botão **Começar treino**. Por enquanto ele abre o primeiro exercício ainda não feito; o treino guiado entra na Etapa 3.
+- **Página do exercício**:
+  - demonstração animada com pausa e câmera lenta;
+  - séries, repetições e descanso, mais os músculos trabalhados;
+  - como fazer, erros comuns, cuidados e as versões (com a sua destacada);
+  - anterior e próximo (botões, setas do teclado ou deslizando o dedo) e "Marcar como feito".
+- **Vídeos reais**: em `src/content.js`, coloque `video: 'caminho/do/video.mp4'` no exercício e o vídeo substitui a demonstração.
+

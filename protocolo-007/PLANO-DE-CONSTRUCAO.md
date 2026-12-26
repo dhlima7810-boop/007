@@ -12,7 +12,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 1 · O gerador de treino (o coração)
+## Etapa 1 · O gerador de treino (o coração) ✔ pronta
 **O que você vai ver:** responde as perguntas e recebe seus 4 treinos e a sua semana.
 
 **O que eu faço:**
@@ -40,7 +40,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 2 · Páginas de treino e exercício
+## Etapa 2 · Páginas de treino e exercício ✔ estrutura pronta (visual depois)
 **O que você vai ver:** toca no Treino A, vê a lista e abre cada exercício.
 
 - **Lista de treinos:** cartões A, B, C e D, mais os extras (aquecimento, alongamento e treino rápido de 10 min).

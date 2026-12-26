@@ -43,18 +43,26 @@
     dock.hidden = !inApp; document.body.classList.toggle('has-dock', inApp);
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    if (name === 'plan') renderPlan(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
+    if (name !== 'exercise') stopDemo(); if (name === 'plan') renderPlan(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
     const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
+  // navegação: durante a transição, o último destino pedido é o que vale
+  let navTo = null, navBusy = false;
   function go(name) {
+    if (navBusy) { navTo = name; return; }
     if (name === current) return;
     closeSheet(true);
     const wipe = $('#wipe');
     if (reduced || !wipe.animate) { reveal(name); return; }
+    navBusy = true; navTo = name;
     const o = { duration: 420, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
     wipe.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], o).onfinish = () => {
-      reveal(name);
-      wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], Object.assign({}, o, { duration: 520 })).onfinish = () => { wipe.getAnimations().forEach((a) => a.cancel()); wipe.style.clipPath = 'inset(0 100% 0 0)'; };
+      if (navTo !== current) reveal(navTo);
+      wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], Object.assign({}, o, { duration: 520 })).onfinish = () => {
+        wipe.getAnimations().forEach((a) => a.cancel()); wipe.style.clipPath = 'inset(0 100% 0 0)';
+        navBusy = false;
+        if (navTo !== current) go(navTo);
+      };
     };
   }
   $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
@@ -197,6 +205,7 @@
         <ol class="wlist">${w.items.map(row).join('')}</ol>
         ${w.finisher ? `<p class="fin-t">${w.finisher.label} · 1 volta</p><ol class="wlist">${w.finisher.items.map(row).join('')}</ol>` : ''}
         <p class="warm"><b>Volta à calma · ${w.cool} min</b> Respiração lenta e alongamento das partes trabalhadas.</p>
+        <button class="btn btn-gold" type="button" data-open-w="${k}"><span>Abrir treino ${k === 'AB' ? 'A+B' : k}</span><svg class="ic"><use href="#i-arrow"/></svg></button>
       </article>`;
     }).join('');
   }
@@ -220,6 +229,168 @@
     location.reload();
   });
   $('#editProfile').addEventListener('click', startOnboard);
+
+  /* ---------- treinos, treino e exercício ---------- */
+  const BANK_BY = Object.fromEntries(BANK.map((e) => [e.id, e]));
+  const label = (k) => (k === 'AB' ? 'A+B' : k);
+  const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  function doneMap() {
+    const s = st2();
+    if (!s.done || s.done.day !== todayStr()) s.done = { day: todayStr(), items: {} };
+    return s.done.items;
+  }
+  // monta qualquer treino (do plano ou extra) num formato único
+  function getW(key) {
+    const plan = st2().plan;
+    if (plan && plan.workouts[key]) {
+      const w = plan.workouts[key];
+      const items = w.items.map((it) => ({ ...it }));
+      if (w.finisher) w.finisher.items.forEach((it) => items.push({ ...it, finisher: true }));
+      return { key, title: `Treino ${label(key)} · ${w.name}`, short: w.name, letter: label(key), focus: w.focus, minutes: w.minutes, fmt: Planner.formatText(w), warm: w.warm, cool: w.cool, sets: w.sets, rest: w.rest, format: w.format, optional: w.optional, items, raw: w };
+    }
+    if (EXTRAS[key]) {
+      const x = EXTRAS[key];
+      return { key, title: x.name, short: x.name, letter: '', focus: x.focus, minutes: x.minutes, fmt: 'Uma vez cada, no seu ritmo', warm: 0, cool: 0, sets: 1, rest: 10, format: 'circuit', extra: true,
+        items: x.items.map(([id, name, secs, side]) => ({ id, name, secs, side: !!side })) };
+    }
+    if (key === 'rapido' && plan) {
+      const src = (k, n) => (plan.workouts[k] ? plan.workouts[k].items.slice(0, n) : []);
+      const items = [].concat(src(plan.workouts.A ? 'A' : 'AB', 2), src(plan.workouts.B ? 'B' : 'AB', plan.workouts.B ? 2 : 0), src('C', 2))
+        .filter((it, i, a) => a.findIndex((y) => y.id === it.id) === i)
+        .map((it) => ({ ...it, reps: undefined, secs: 30 }));
+      return { key, title: 'Treino rápido · 10 min', short: 'Treino rápido', letter: '', focus: 'Para os dias corridos: um pouco de tudo, em circuito', minutes: 10, fmt: 'Circuito · 2 voltas · 30 s por exercício · 15 s de descanso', warm: 1, cool: 1, sets: 2, rest: 15, format: 'circuit', extra: true, items };
+    }
+    return null;
+  }
+  function doseOf(it, w) {
+    if (w.extra) return it.secs ? `${it.secs} s${it.side ? ' por lado' : ''}` : '';
+    return Planner.doseText(it, w.raw || w);
+  }
+  const doneCount2 = (w) => w.items.filter((it) => doneMap()[`${w.key}:${it.id}`]).length;
+
+  function tCard(w, letter) {
+    const n = doneCount2(w);
+    return `<li><button type="button" class="tcard" data-w="${w.key}">
+      <span class="tl">${letter || '+'}</span>
+      <span class="tb"><b>${w.short}${w.optional ? ' · opcional' : ''}</b><small>${w.focus}</small>
+      <em>≈ ${w.minutes} min · ${w.items.length} exercícios${n ? ` · ${n} feito${n > 1 ? 's' : ''} hoje` : ''}</em></span>
+      <svg class="ic"><use href="#i-right"/></svg></button></li>`;
+  }
+  function renderTrainings() {
+    const plan = st2().plan; if (!plan) return;
+    $('#tList').innerHTML = ORDER.filter((k) => plan.workouts[k]).map((k) => tCard(getW(k), label(k))).join('');
+    $('#xList').innerHTML = ['aquecimento', 'alongamento', 'rapido'].map((k) => tCard(getW(k), '')).join('');
+  }
+  let curW = null, curI = 0, xPlayer = null;
+  function openWorkout(key) { curW = key; go('workout'); }
+  $('#trainings').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
+  $('#planCards').addEventListener('click', (e) => { const b = e.target.closest('[data-open-w]'); if (b) openWorkout(b.dataset.openW); });
+
+  function renderWorkout() {
+    const w = getW(curW); if (!w) return;
+    $('#wTitle').textContent = w.title;
+    $('#wFocus').textContent = w.focus;
+    $('#wMeta').textContent = `≈ ${w.minutes} min · ${w.items.length} exercícios${w.optional ? ' · opcional' : ''}`;
+    $('#wFmt').textContent = w.fmt;
+    const n = doneCount2(w);
+    $('#wProgTxt').textContent = `${n} de ${w.items.length}`;
+    $('#wProg').style.transform = `scaleX(${n / w.items.length})`;
+    $('#wWarm').hidden = !w.warm; $('#wCool').hidden = !w.cool;
+    $('#wWarm').innerHTML = `<b>Aquecimento · ${w.warm} min</b> <button type="button" class="link-btn" data-w="aquecimento">Ver aquecimento</button>`;
+    $('#wCool').innerHTML = `<b>Volta à calma · ${w.cool} min</b> <button type="button" class="link-btn" data-w="alongamento">Ver alongamento</button>`;
+    const row = (it, i) => {
+      const d = !!doneMap()[`${w.key}:${it.id}`];
+      return `<li><button type="button" class="xrow${d ? ' done' : ''}" data-i="${i}">
+        <span class="nm">${it.name}</span><span class="dose">${doseOf(it, w)}</span>
+        ${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="xtick">${d ? "✓" : ""}</span></button></li>`;
+    };
+    const main = w.items.filter((it) => !it.finisher), fin = w.items.filter((it) => it.finisher);
+    $('#wList').innerHTML = main.map((it) => row(it, w.items.indexOf(it))).join('');
+    $('#wFinisher').innerHTML = fin.length ? `<p class="fin-t">Bloco final de condicionamento</p><ol class="xlist">${fin.map((it) => row(it, w.items.indexOf(it))).join('')}</ol>` : '';
+  }
+  $('#workout').addEventListener('click', (e) => {
+    const r = e.target.closest('.xrow'); if (r) { curI = +r.dataset.i; go('exercise'); return; }
+    const l = e.target.closest('[data-w]'); if (l) openWorkout(l.dataset.w);
+  });
+  $('#wStart').addEventListener('click', () => { const w = getW(curW); const m = doneMap(); const i = w.items.findIndex((it) => !m[`${w.key}:${it.id}`]); curI = i < 0 ? 0 : i; go('exercise'); });
+
+  function stopDemo() { if (xPlayer) { xPlayer.stop(); xPlayer = null; } }
+  function renderExercise() {
+    const w = getW(curW); if (!w) return;
+    const it = w.items[curI], c = CONTENT[it.id] || {}, b = BANK_BY[it.id];
+    $('#xCount').textContent = `${curI + 1} de ${w.items.length} · ${w.short}`;
+    $('#xName').textContent = it.name;
+    $('#xWhy').hidden = !it.why; $('#xWhy').textContent = it.why ? `Por que esta versão: ${it.why}.` : '';
+    // demonstração: vídeo real se houver, senão a figura animada
+    stopDemo();
+    const cv = $('#xDemo'), vid = $('#xVideo');
+    if (c.video) { cv.hidden = true; $('#xCtl').hidden = true; vid.hidden = false; vid.src = c.video; }
+    else {
+      vid.hidden = true; vid.removeAttribute('src'); cv.hidden = false; $('#xCtl').hidden = false;
+      xPlayer = Figure.player(cv, { a: c.a, b: c.b, tempo: c.tempo || 1300, focus: c.focus || [], hold: !!c.hold });
+      const rate = +($('.seg-mini [aria-pressed="true"]').dataset.rate);
+      xPlayer.setRate(rate);
+      if (reduced) { xPlayer.still(1); xPlayer.toggle(); setPlay(false); } else { xPlayer.start(); setPlay(true); }
+    }
+    // dose
+    const dose = [];
+    if (w.extra) dose.push([it.secs ? `${it.secs} s` : '—', it.side ? 'por lado' : 'tempo']);
+    else {
+      if (w.format === 'circuit') dose.push([w.sets, 'voltas']); else dose.push([w.sets, 'séries']);
+      dose.push(it.secs ? [`${it.secs} s`, it.side ? 'por lado' : 'tempo'] : [it.reps, it.side ? 'repetições por lado' : 'repetições']);
+      dose.push([`${w.rest} s`, 'descanso']);
+    }
+    $('#xDose').innerHTML = dose.map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+    $('#xMus').textContent = it.muscles || (b && b.muscles) || '';
+    $('#xSteps').innerHTML = (c.steps || []).map((s) => `<li>${s}</li>`).join('');
+    $('#xErrors').innerHTML = (c.errors || []).map((s) => `<li>${s}</li>`).join('');
+    const care = [];
+    if (b && b.tip) care.push(b.tip);
+    care.push('Dor aguda, tontura ou falta de ar: pare e descanse.');
+    $('#xCare').innerHTML = care.map((s) => `<li>${s}</li>`).join('');
+    // versões
+    let vers = '';
+    if (b && Array.isArray(b.v)) vers = b.v.map((n, i) => `<li class="${n === it.name ? 'cur' : ''}"><span>${['Mais leve', 'Média', 'Mais difícil'][i]}</span>${n}${n === it.name ? ' <b>(sua versão)</b>' : ''}</li>`).join('');
+    else if (b) vers = [['Sem impacto', b.v.low], ['Com impacto', b.v.high]].map(([l, n]) => `<li class="${n === it.name ? 'cur' : ''}"><span>${l}</span>${n}${n === it.name ? ' <b>(sua versão)</b>' : ''}</li>`).join('');
+    $('#xVersSec').hidden = !vers; $('#xVers').innerHTML = vers;
+    $('#xPrev').disabled = curI === 0; $('#xNext').disabled = curI === w.items.length - 1;
+    syncDone2();
+  }
+  function setPlay(on) { const b = $('#xPlay'); b.setAttribute('aria-label', on ? 'Pausar demonstração' : 'Reproduzir demonstração'); $('use', b).setAttribute('href', on ? '#i-pause' : '#i-play'); }
+  $('#xPlay').addEventListener('click', () => { if (!xPlayer) return; const on = xPlayer.toggle(); if (on) xPlayer.start(); setPlay(on); });
+  $$('.seg-mini button').forEach((b) => b.addEventListener('click', () => {
+    $$('.seg-mini button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    if (xPlayer) xPlayer.setRate(+b.dataset.rate);
+  }));
+  function syncDone2() {
+    const w = getW(curW), it = w.items[curI], on = !!doneMap()[`${w.key}:${it.id}`];
+    const b = $('#xDone'); b.setAttribute('aria-pressed', String(on));
+    $('span', b).textContent = on ? 'Feito ✓' : 'Marcar como feito';
+  }
+  $('#xDone').addEventListener('click', () => {
+    const w = getW(curW), k = `${w.key}:${w.items[curI].id}`, m = doneMap();
+    if (m[k]) delete m[k]; else m[k] = true;
+    save2(); syncDone2();
+    if (m[k]) {
+      const n = doneCount2(w);
+      if (n === w.items.length) toast('Treino completo. Muito bem.');
+      else if (curI < w.items.length - 1) { toast('Feito. Próximo exercício.'); stepX(1); }
+    }
+  });
+  function stepX(d) { const w = getW(curW), i = curI + d; if (i < 0 || i >= w.items.length) return; curI = i; renderExercise(); window.scrollTo(0, 0); }
+  $('#xPrev').addEventListener('click', () => stepX(-1));
+  $('#xNext').addEventListener('click', () => stepX(1));
+  $('#xBack').addEventListener('click', () => go('workout'));
+  addEventListener('keydown', (e) => {
+    if (current !== 'exercise' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowLeft') stepX(-1); if (e.key === 'ArrowRight') stepX(1);
+  });
+  (() => { // deslizar para trocar de exercício
+    let sx = 0, sy = 0, on = false;
+    const el = $('#exercise');
+    el.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; on = true; }, { passive: true });
+    el.addEventListener('touchend', (e) => { if (!on) return; on = false; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) stepX(dx < 0 ? 1 : -1); }, { passive: true });
+  })();
 
   /* ---------- progresso ---------- */
   const dossierById = (id) => DOSSIERS.find((d) => d.id === id);

@@ -138,7 +138,8 @@ const Figure = (() => {
   // Loop de reprodução: A → B → A, com pequenas pausas nos extremos.
   function player(canvas, ex) {
     const ctx = canvas.getContext('2d');
-    let raf = 0, playing = true, start = performance.now(), frozen = 0, running = false;
+    // relógio virtual: avança no ritmo escolhido (1× ou 0,5×) e para quando pausado
+    let raf = 0, playing = true, running = false, rate = 1, clock = 0, last = 0;
     const hold = ex.hold ? 0 : 220;
 
     function size() {
@@ -157,15 +158,17 @@ const Figure = (() => {
     }
     function frame(now) {
       size();
-      const ms = playing ? now - start : frozen;
-      draw(ctx, canvas.width, canvas.height, ex, phase(ms), ms / 1000);
+      if (playing) clock += (now - last) * rate;
+      last = now;
+      draw(ctx, canvas.width, canvas.height, ex, phase(clock), clock / 1000);
       if (running) raf = requestAnimationFrame(frame);
     }
     return {
-      start() { if (running) return; running = true; start = performance.now() - frozen; raf = requestAnimationFrame(frame); },
+      start() { if (running) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); },
       stop() { running = false; cancelAnimationFrame(raf); },
-      toggle() { if (playing) { frozen = performance.now() - start; playing = false; } else { start = performance.now() - frozen; playing = true; } return playing; },
+      toggle() { playing = !playing; return playing; },
       isPlaying() { return playing; },
+      setRate(r) { rate = r; },
       still(t) { size(); draw(ctx, canvas.width, canvas.height, ex, t, 0); }
     };
   }

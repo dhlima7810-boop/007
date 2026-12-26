@@ -178,10 +178,78 @@
       <div class="plan-tabs" role="tablist" aria-label="Treinos" id="planTabs"></div>
       <div id="planCards"></div>
       <div class="plan-actions">
+        <button class="btn btn-gold" type="button" data-go="trainings"><span>Ver todos os treinos</span><svg class="ic"><use href="#i-arrow"/></svg></button>
         <button class="btn btn-ghost" id="redo" type="button">Refazer respostas</button>
         <button class="btn btn-ghost" id="wipePlan" type="button">Apagar meus dados</button>
       </div>
       <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+    </div>
+  </section>
+
+  <!-- LISTA DE TREINOS -->
+  <section id="trainings" class="view" aria-labelledby="trTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="plan" aria-label="Voltar ao plano"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="trTitle">Treinos</h2>
+      </header>
+      <h3 class="sec-t">Seus treinos</h3>
+      <ul class="tlist" id="tList"></ul>
+      <h3 class="sec-t">Extras</h3>
+      <ul class="tlist" id="xList"></ul>
+    </div>
+  </section>
+
+  <!-- PÁGINA DO TREINO -->
+  <section id="workout" class="view" aria-labelledby="wTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="trainings" aria-label="Voltar aos treinos"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="wTitle"></h2>
+      </header>
+      <p class="lede" id="wFocus"></p>
+      <p class="meta-line" id="wMeta"></p>
+      <p class="fmt" id="wFmt"></p>
+      <div class="progress"><div class="lbl"><span>Feitos hoje</span><span id="wProgTxt"></span></div><div class="bar"><i id="wProg"></i></div></div>
+      <p class="warm" id="wWarm"></p>
+      <ol class="xlist" id="wList"></ol>
+      <div id="wFinisher"></div>
+      <p class="warm" id="wCool"></p>
+      <button class="btn btn-gold btn-wide" id="wStart" type="button"><span>Começar treino</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <!-- PÁGINA DO EXERCÍCIO -->
+  <section id="exercise" class="view" aria-labelledby="xName">
+    <div class="page" id="xPage">
+      <header class="topbar">
+        <button class="icon-btn" type="button" id="xBack" aria-label="Voltar ao treino"><svg class="ic"><use href="#i-left"/></svg></button>
+        <span class="x-count" id="xCount"></span>
+      </header>
+      <h2 id="xName"></h2>
+      <p class="x-why" id="xWhy" hidden></p>
+      <div class="x-demo">
+        <canvas id="xDemo" role="img" aria-label="Demonstração animada do exercício"></canvas>
+        <video id="xVideo" controls playsinline hidden></video>
+        <div class="x-ctl" id="xCtl">
+          <button class="icon-btn" type="button" id="xPlay" aria-label="Pausar demonstração"><svg class="ic"><use href="#i-pause"/></svg></button>
+          <div class="seg-mini" role="group" aria-label="Velocidade da demonstração">
+            <button type="button" data-rate="0.5" aria-pressed="false">Câmera lenta</button>
+            <button type="button" data-rate="1" aria-pressed="true">Normal</button>
+          </div>
+        </div>
+      </div>
+      <dl class="x-dose" id="xDose"></dl>
+      <p class="x-mus" id="xMus"></p>
+      <section class="x-sec"><h3>Como fazer</h3><ol class="steps" id="xSteps"></ol></section>
+      <section class="x-sec"><h3>Erros comuns</h3><ul class="cautions" id="xErrors"></ul></section>
+      <section class="x-sec"><h3>Cuidados</h3><ul class="cautions" id="xCare"></ul></section>
+      <section class="x-sec" id="xVersSec"><h3>Versões</h3><ol class="vers" id="xVers"></ol></section>
+      <footer class="x-foot">
+        <button class="icon-btn" type="button" id="xPrev" aria-label="Exercício anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+        <button class="btn btn-gold" type="button" id="xDone" aria-pressed="false"><span>Marcar como feito</span></button>
+        <button class="icon-btn" type="button" id="xNext" aria-label="Próximo exercício"><svg class="ic"><use href="#i-right"/></svg></button>
+      </footer>
     </div>
   </section>
 
