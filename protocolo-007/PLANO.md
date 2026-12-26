@@ -14,6 +14,26 @@ Objetivo: sair de um site de poucas telas para um **aplicativo multitelas**, mai
 - **Operações em capítulos**: briefing antes, rádio da equipe no descanso, alerta de "perseguição" opcional, trecho da história liberado no fim.
 - **Dossiês com tarjas**: arrastar para desclassificar o briefing.
 
+## O vilão (novo)
+O inimigo do agente é **o que faz a pessoa desistir de treinar**, transformado numa organização original de espionagem. Nome provisório: **LETARGO**, chefiada por **Viktor Torpor**.
+
+- **Três tenentes**, um por dossiê. Cada um é vencido com o seu dossiê:
+  - **A Hesitação** (Dossiê A, força): faz você adiar o começo.
+  - **O Cansaço** (Dossiê B, core e mobilidade): faz você parar no meio.
+  - **A Rotina** (Dossiê C, resistência): faz você trocar o treino pelo sofá.
+- **Barra de influência**: cada missão cumprida enfraquece o tenente daquele dossiê. Dias parados fazem a influência voltar a subir aos poucos, sem punir nem culpar.
+- **Mensagens do vilão**: interceptações curtas e provocativas quando você some ("Sentimos sua falta, agente. Fique mais um dia no sofá."). A equipe responde e te chama de volta.
+- **Confronto final**: com os três tenentes vencidos, libera uma missão especial contra Viktor Torpor, que mistura os três dossiês. Ao vencer, você ganha a condecoração máxima e começa a temporada seguinte, mais difícil.
+
+### Telas do vilão (navegação por botões)
+| Tela | Como se chega | O que mostra |
+|---|---|---|
+| Inimigo | botão "Ameaça" na Central | ficha da LETARGO, foto em silhueta abstrata, influência geral |
+| Tenente | toque num tenente | dossiê com tarjas para desclassificar, barra de influência, botão "Enfrentar" que abre a missão do dossiê dele |
+| Interceptação | aviso na Central quando chega mensagem | mensagem do vilão decifrada letra a letra e resposta da equipe |
+| Confronto | libera após os três tenentes | missão especial guiada |
+| Vitória | fim do confronto | relatório da queda da LETARGO e nova temporada |
+
 ## Mapa de telas
 | # | Tela | O que faz |
 |---|------|-----------|
