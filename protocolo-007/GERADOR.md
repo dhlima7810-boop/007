@@ -18,14 +18,12 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 | 2 | Idade | **sim** | 12 a 90 |
 | 3 | Altura | não | cm |
 | 4 | Peso | não | kg |
-| 5 | Sexo | não | feminino / masculino / prefiro não dizer *(só ajusta textos e algumas sugestões; não muda volume)* |
-| 6 | Experiência | **sim** | começando / às vezes / toda semana |
-| 7 | Objetivo principal | **sim** | ganhar força / condicionamento / emagrecer com saúde / mobilidade e postura |
-| 8 | Dias por semana | **sim** | 2, 3, 4, 5 ou 6, e quais dias |
-| 9 | Tempo por treino | **sim** | 15, 25 ou 40 min |
-| 10 | Material em casa | não | nenhum / cadeira firme / mochila com peso / elástico / halteres |
-| 11 | Áreas que pedem cuidado | não | joelho / ombro / lombar / punho |
-| 12 | Onde vai treinar | não | espaço pequeno / tenho espaço *(espaço pequeno tira deslocamentos)* |
+| 5 | Experiência | **sim** | começando / às vezes / toda semana |
+| 6 | Objetivo principal | **sim** | ganhar força / condicionamento / emagrecer com saúde / mobilidade e postura |
+| 7 | Dias por semana | **sim** | 2, 3, 4, 5 ou 6, e quais dias |
+| 8 | Tempo por treino | **sim** | 15, 25 ou 40 min |
+| 9 | Áreas que pedem cuidado | não | joelho / ombro / lombar / punho |
+| 10 | Onde vai treinar | não | espaço pequeno / tenho espaço *(espaço pequeno tira deslocamentos)* |
 | — | Pode pular e barulho? | não | sim / prefiro sem impacto *(útil para apartamento)* |
 
 ## 2. O que o app calcula a partir disso
@@ -44,6 +42,7 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 | Mobilidade e postura | posições mantidas e amplitude | 30 s | ritmo calmo, mais alongamento no fim |
 
 ## 3. Banco de exercícios (cada um com versões mais leve e mais difícil)
+**Sem nenhum aparelho.** Só o peso do corpo, o chão, uma parede, uma cadeira firme e uma toalha, coisas que qualquer casa tem.
 **Superiores (Treino A)**
 | Exercício | Leve → médio → difícil | Material | Cuidado com |
 |---|---|---|---|
@@ -51,15 +50,15 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 | Flexão inclinada / declinada | mãos na cadeira → pés na cadeira | cadeira | punho |
 | Flexão pike (ombros) | pike com joelhos dobrados → pike completa | — | ombro |
 | Mergulho de tríceps | na cadeira, pernas dobradas → pernas esticadas | cadeira | ombro, punho |
-| Remada | com toalha → com mochila → com halteres | toalha / mochila / halteres | lombar |
-| Desenvolvimento (ombros) | sem peso → mochila → halteres | opcional | ombro |
+| Remada com toalha | toalha presa na porta, corpo pouco inclinado → mais inclinado → uma mão | toalha | lombar, ombro |
+| Elevação de braços em Y-T-W (ombros) | em pé → deitado de bruços → com pausa de 3 s | — | ombro |
 | Superman (costas) | braços ao lado → braços à frente | — | lombar |
 | Prancha com toque no ombro | joelhos → completa | — | punho |
 
 **Inferiores (Treino B)**
 | Exercício | Leve → médio → difícil | Material | Cuidado com |
 |---|---|---|---|
-| Agachamento | sentar e levantar da cadeira → livre → com mochila/pausa | opcional | joelho |
+| Agachamento | sentar e levantar da cadeira → livre → com pausa embaixo | cadeira (nível leve) | joelho |
 | Afundo | parado com apoio → alternado → búlgaro (pé na cadeira) | cadeira | joelho |
 | Ponte de glúteos | duas pernas → pausa no alto → uma perna | — | lombar |
 | Cadeira isométrica (parede) | 20 s → 40 s → 60 s | parede | joelho |
@@ -80,12 +79,11 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 
 ## 4. Regras de escolha
 1. Para cada treino, o app pega os exercícios daquele grupo.
-2. **Tira** os que pedem material que a pessoa não tem.
-3. Se a área de cuidado bate com o exercício, **troca pela versão mais leve**. Se nem a mais leve serve, troca de exercício. Exemplo: punho → flexão vira flexão na parede ou com punho fechado.
-4. No modo sem impacto, usa a coluna "sem impacto" do condicionamento.
-5. Escolhe a versão pelo nível (1 leve · 2 médio · 3 difícil).
-6. Ordena: primeiro os maiores grupos musculares, depois os menores, e termina com core.
-7. Cada exercício escolhido ganha **uma frase de "por quê"**, por exemplo: "Versão na parede por causa do punho".
+2. Se a área de cuidado bate com o exercício, **troca pela versão mais leve**. Se nem a mais leve serve, troca de exercício. Exemplo: punho → flexão vira flexão na parede ou com punho fechado.
+3. No modo sem impacto, usa a coluna "sem impacto" do condicionamento.
+4. Escolhe a versão pelo nível (1 leve · 2 médio · 3 difícil).
+5. Ordena: primeiro os maiores grupos musculares, depois os menores, e termina com core.
+6. Cada exercício escolhido ganha **uma frase de "por quê"**, por exemplo: "Versão na parede por causa do punho".
 
 ## 5. A semana
 | Dias | Distribuição |
@@ -111,21 +109,21 @@ Os dias de descanso ficam entre os treinos de força sempre que possível (nunca
 - Os dados ficam **só no aparelho**.
 
 ## 8. Dois exemplos de saída
-**Perfil 1:** 28 anos, 1,75 m, 80 kg, treina às vezes, objetivo força, 3 dias, 25 min, tem cadeira, sem cuidados.
+**Perfil 1:** 28 anos, 1,75 m, 80 kg, treina às vezes, objetivo força, 3 dias, 25 min, sem cuidados.
 - **A · Superiores:** flexão completa 3×8 · mergulho na cadeira 3×10 · flexão pike 3×6 · superman 3×10 · prancha com toque 3×20 s. Descanso de 75 s.
 - **B · Inferiores:** agachamento com pausa 3×10 · afundo búlgaro 3×8 por perna · ponte de glúteos 3×12 · cadeira isométrica 3×30 s · panturrilha 3×15.
 - **C · Condicionamento** (circuito, 3 voltas, 40 s de exercício e 20 s de descanso): joelho alto · agachamento com salto · escalador · polichinelo · burpee.
 - **Semana:** seg A · qua B · sex C.
 
-**Perfil 2:** 62 anos, 1,60 m, 85 kg, começando, objetivo emagrecer com saúde, 3 dias, 15 min, sem material, joelho.
+**Perfil 2:** 62 anos, 1,60 m, 85 kg, começando, objetivo emagrecer com saúde, 3 dias, 15 min, joelho.
 - Nível 1, modo sem impacto (idade, joelho e IMC).
-- **A:** flexão na parede 2×10 · remada com toalha 2×10 · desenvolvimento sem peso 2×12 · superman 2×8.
+- **A:** flexão na parede 2×10 · remada com toalha 2×10 · elevação de braços em Y em pé 2×12 · superman 2×8.
 - **B:** sentar e levantar da cadeira, amplitude curta, 2×8 · ponte de glúteos 2×10 · panturrilha com apoio 2×12 · elevação lateral deitado 2×10.
 - **C** (circuito, 2 voltas, 30 s de exercício e 30 s de descanso): marcha rápida · passo lateral com braços · boxe de sombra · escalador com mãos na cadeira.
 - **Semana:** seg A · qua B · sex C.
 
-## 9. Dúvidas para você decidir
-- O treino é **sem aparelho** (peso do corpo e objetos de casa) ou você quer incluir **elástico, halteres e outros equipamentos**?
-- Mantém a pergunta de **sexo** ou tira?
-- Quer um **4º treino** opcional (core/abdômen ou alongamento)?
-- Algum exercício que você **quer** ou **não quer** de jeito nenhum?
+## 9. Decisões
+- ✔ Sem pergunta de sexo.
+- ✔ Sem aparelhos: só corpo, chão, parede, cadeira e toalha.
+- ✔ Nenhum exercício vetado.
+- ☐ 4º treino opcional (abdômen ou alongamento): em aberto.
