@@ -4,8 +4,9 @@
 - **Treino A · Superiores** (peito, costas, ombros, braços)
 - **Treino B · Inferiores** (coxas, glúteos, panturrilhas)
 - **Treino C · Condicionamento** (fôlego, coração, resistência)
+- **Treino D · Abdômen** (opcional, curto, de 8 a 12 min)
 
-e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta é a lógica.
+Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de outro treino. Junto vem uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta é a lógica.
 
 > Para você analisar: risque o que não quer, escreva o que falta e me mostre depois.
 
@@ -77,6 +78,21 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 | Boxe de sombra | sim (golpes no ar) | com deslocamento |
 | Patinador | passo cruzado | salto lateral |
 
+**Abdômen (Treino D)**
+| Exercício | Leve → médio → difícil | Cuidado com |
+|---|---|---|
+| Prancha | joelhos → completa → com elevação de perna | punho, lombar |
+| Prancha lateral | joelhos → completa → com elevação de quadril | ombro, punho |
+| Abdominal curto (crunch) | mãos nas coxas → mãos no peito → pausa no alto | pescoço |
+| Bicicleta no chão | lenta → ritmo médio → pernas mais estendidas | lombar |
+| Inseto morto (dead bug) | só pernas → braço e perna opostos → pernas estendidas | lombar (é o mais seguro) |
+| Elevação de pernas deitado | joelhos dobrados → uma perna esticada → duas pernas | lombar |
+| Hollow (canoa) | joelhos no peito → braços no alto → corpo estendido | lombar |
+| Escalador lento | mãos na cadeira → no chão → cruzado | punho |
+
+- Com **cuidado na lombar**, o app prioriza inseto morto, prancha nos joelhos e abdominal curto, e evita elevação de pernas e canoa.
+- **Formato:** circuito de 3 ou 4 exercícios, de 2 a 3 voltas, com 30 a 40 s de exercício e 20 s de descanso.
+
 ## 4. Regras de escolha
 1. Para cada treino, o app pega os exercícios daquele grupo.
 2. Se a área de cuidado bate com o exercício, **troca pela versão mais leve**. Se nem a mais leve serve, troca de exercício. Exemplo: punho → flexão vira flexão na parede ou com punho fechado.
@@ -93,6 +109,8 @@ e uma **semana** dizendo em que dia fazer cada um. A interface vem depois; esta 
 | 4 | A · B · C · A |
 | 5 | A · B · C · A · B |
 | 6 | A · B · C · A · B · C |
+**Treino D:** o app sugere colocá-lo depois do A e do C, de 2 a 3 vezes por semana. Também dá para fazê-lo sozinho num dia livre, e ele nunca conta como falta se for pulado.
+
 Os dias de descanso ficam entre os treinos de força sempre que possível (nunca A ou B dois dias seguidos).
 
 ## 6. Evolução
@@ -113,17 +131,19 @@ Os dias de descanso ficam entre os treinos de força sempre que possível (nunca
 - **A · Superiores:** flexão completa 3×8 · mergulho na cadeira 3×10 · flexão pike 3×6 · superman 3×10 · prancha com toque 3×20 s. Descanso de 75 s.
 - **B · Inferiores:** agachamento com pausa 3×10 · afundo búlgaro 3×8 por perna · ponte de glúteos 3×12 · cadeira isométrica 3×30 s · panturrilha 3×15.
 - **C · Condicionamento** (circuito, 3 voltas, 40 s de exercício e 20 s de descanso): joelho alto · agachamento com salto · escalador · polichinelo · burpee.
-- **Semana:** seg A · qua B · sex C.
+- **D · Abdômen:** prancha 3×40 s · bicicleta 3×30 s · inseto morto 3×10 · prancha lateral 3×25 s por lado.
+- **Semana:** seg A + D · qua B · sex C + D.
 
 **Perfil 2:** 62 anos, 1,60 m, 85 kg, começando, objetivo emagrecer com saúde, 3 dias, 15 min, joelho.
 - Nível 1, modo sem impacto (idade, joelho e IMC).
 - **A:** flexão na parede 2×10 · remada com toalha 2×10 · elevação de braços em Y em pé 2×12 · superman 2×8.
 - **B:** sentar e levantar da cadeira, amplitude curta, 2×8 · ponte de glúteos 2×10 · panturrilha com apoio 2×12 · elevação lateral deitado 2×10.
 - **C** (circuito, 2 voltas, 30 s de exercício e 30 s de descanso): marcha rápida · passo lateral com braços · boxe de sombra · escalador com mãos na cadeira.
-- **Semana:** seg A · qua B · sex C.
+- **D · Abdômen:** inseto morto só com pernas 2×8 · prancha nos joelhos 2×20 s · abdominal curto 2×10.
+- **Semana:** seg A + D · qua B · sex C.
 
 ## 9. Decisões
 - ✔ Sem pergunta de sexo.
 - ✔ Sem aparelhos: só corpo, chão, parede, cadeira e toalha.
 - ✔ Nenhum exercício vetado.
-- ☐ 4º treino opcional (abdômen ou alongamento): em aberto.
+- ✔ 4º treino: **Treino D · Abdômen**, opcional.
