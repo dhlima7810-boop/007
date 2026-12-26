@@ -14,6 +14,26 @@ Objetivo: sair de um site de poucas telas para um **aplicativo multitelas**, mai
 - **Operações em capítulos**: briefing antes, rádio da equipe no descanso, alerta de "perseguição" opcional, trecho da história liberado no fim.
 - **Dossiês com tarjas**: arrastar para desclassificar o briefing.
 
+## O centro do app: o plano montado para você
+A primeira coisa que o app faz é conhecer a pessoa. Com essas respostas ele **monta uma estrutura de treino própria**, que aparece na Central e vai se ajustando.
+
+**Perguntas do recrutamento (curtas, uma por tela):**
+1. Nome de código.
+2. Idade (obrigatória), altura e peso (opcionais).
+3. Experiência: começando, às vezes, toda semana.
+4. Objetivo: condicionamento, força, mobilidade, emagrecer com saúde.
+5. Dias por semana: 2 a 5, e quais dias.
+6. Tempo por sessão: 15, 25 ou 40 minutos.
+7. Material em casa: nenhum, cadeira, mochila com peso, elástico, halteres. Quem marcar "nenhum" treina só com o peso do corpo.
+8. Áreas que pedem cuidado: joelho, ombro, lombar, punho.
+
+**O que o app gera:**
+- **Semana de operação**: em quais dias treinar, qual dossiê em cada dia e quanto tempo dura.
+- **Volume por exercício**: séries, repetições ou segundos e descanso, calculados pela idade, experiência e cuidados. Menores de 18 e maiores de 60 começam mais leves.
+- **Troca automática** por alternativas quando há área de cuidado ou falta material.
+- **Progressão**: depois de cada missão você diz se foi leve, na medida ou pesada, e a próxima se ajusta. A cada quatro semanas o plano sobe de fase.
+- **Tela "Meu plano"**: mostra a estrutura inteira, com botão para refazer as respostas.
+
 ## O vilão (novo)
 O inimigo do agente é **o que faz a pessoa desistir de treinar**, transformado numa organização original de espionagem. Nome provisório: **LETARGO**, chefiada por **Viktor Torpor**.
 
