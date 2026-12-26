@@ -205,10 +205,10 @@ const Planner = (() => {
 
   /* ---------- textos ---------- */
   function doseText(it, w) {
-    const amt = it.secs ? `${it.secs} s` : `${it.reps}`;
+    const amt = it.range || (it.secs ? `${it.secs} s` : `${it.reps}`);
     const side = it.side ? ' por lado' : '';
     if (w.format === 'circuit') return `${amt}${side}`;
-    return `${w.sets} × ${amt}${side}`;
+    return `${it.sets || w.sets} × ${amt}${side}`;
   }
   function formatText(w) {
     if (w.format === 'circuit') return `Circuito · ${w.sets} voltas · ${w.rest} s de descanso entre exercícios`;

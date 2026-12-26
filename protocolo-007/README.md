@@ -56,3 +56,15 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
   - anterior e próximo (botões, setas do teclado ou deslizando o dedo) e "Marcar como feito".
 - **Vídeos reais**: em `src/content.js`, coloque `video: 'caminho/do/video.mp4'` no exercício e o vídeo substitui a demonstração.
 
+## Plano combinado
+- A estrutura de treino doméstico que você trouxe (A superiores na segunda, B inferiores na quarta, C condicionamento na sexta, às 15h) está em `src/combinado.js`, com os volumes combinados (2 séries; faixas como 8–12 e 15–20 s).
+- Ativar: na primeira pergunta ("Já tem um plano combinado?") ou no botão **Usar o plano combinado** da tela do plano. **Refazer respostas** volta ao gerador.
+- Exercícios novos só deste plano: remada com mochila leve, bird dog e equilíbrio em uma perna (com passo a passo e animação).
+
+## Treino guiado (Etapa 3, estrutura)
+- **Começar treino** abre o treino guiado: segure o botão para começar (no teclado, Enter), contagem 3-2-1, um exercício por vez com a animação.
+- Repetições: você toca **Feito**. Tempo: cronômetro com pausa e **Terminei**. Exercícios por lado com tempo são feitos lado direito e depois o esquerdo.
+- Descanso com anel de contagem, **+15** e **Pular descanso**; vibra nos últimos 3 segundos (no celular que permitir) e mantém a tela acesa quando o navegador deixa.
+- No fim: relatório (tempo, exercícios, etapas) e "Como foi o esforço?" (leve, na medida, pesado), com uma dica para a próxima vez. Fica salvo no histórico.
+- Sair no meio pede um segundo toque.
+

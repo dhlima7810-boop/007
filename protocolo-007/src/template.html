@@ -62,6 +62,7 @@
           <div class="chips ideas" id="codeIdeas" aria-label="Sugestões">
             <button type="button">Falcão</button><button type="button">Lince</button><button type="button">Sombra</button><button type="button">Atlas</button><button type="button">Corvo</button>
           </div>
+          <p class="ob-alt">Já tem um plano combinado? <button type="button" class="link-btn" id="obCombined">Usar o plano combinado</button></p>
         </fieldset>
 
         <fieldset class="ob-step" data-step="age">
@@ -179,6 +180,7 @@
       <div id="planCards"></div>
       <div class="plan-actions">
         <button class="btn btn-gold" type="button" data-go="trainings"><span>Ver todos os treinos</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ghost" id="useCombined" type="button">Usar o plano combinado</button>
         <button class="btn btn-ghost" id="redo" type="button">Refazer respostas</button>
         <button class="btn btn-ghost" id="wipePlan" type="button">Apagar meus dados</button>
       </div>
@@ -250,6 +252,62 @@
         <button class="btn btn-gold" type="button" id="xDone" aria-pressed="false"><span>Marcar como feito</span></button>
         <button class="icon-btn" type="button" id="xNext" aria-label="Próximo exercício"><svg class="ic"><use href="#i-right"/></svg></button>
       </footer>
+    </div>
+  </section>
+
+  <!-- TREINO GUIADO -->
+  <section id="run" class="view" aria-labelledby="rTitle">
+    <div class="page run">
+      <header class="topbar">
+        <button class="icon-btn" type="button" id="rExit" aria-label="Sair do treino"><svg class="ic"><use href="#i-left"/></svg></button>
+        <span class="x-count" id="rCount"></span>
+      </header>
+      <div class="bar r-bar"><i id="rProg"></i></div>
+
+      <div id="rIntro">
+        <h2 id="rTitle"></h2>
+        <p class="lede" id="rIntroTxt"></p>
+        <ul class="r-plan" id="rPlanList"></ul>
+        <button class="btn btn-gold btn-wide r-hold" id="rHold" type="button"><i class="r-fill" aria-hidden="true"></i><span>Segure para começar</span></button>
+        <p class="r-hint">Mantenha o dedo no botão por um instante. No teclado, Enter começa direto.</p>
+      </div>
+
+      <div id="rStage" hidden>
+        <p class="r-kind" id="rKind"></p>
+        <h2 id="rName" tabindex="-1"></h2>
+        <p class="r-sub" id="rSub"></p>
+        <div class="r-visual">
+          <canvas id="rDemo" role="img" aria-label="Demonstração do exercício"></canvas>
+          <svg class="r-ring" id="rRing" viewBox="0 0 120 120" aria-hidden="true" hidden>
+            <circle cx="60" cy="60" r="52" class="r-track"/>
+            <circle cx="60" cy="60" r="52" class="r-arc" id="rArc" pathLength="100"/>
+          </svg>
+        </div>
+        <p class="r-big" id="rBig" aria-live="polite"></p>
+        <p class="r-why" id="rWhy"></p>
+        <p class="r-next" id="rNext"></p>
+        <div class="r-ctl">
+          <button class="icon-btn" type="button" id="rPause" aria-label="Pausar"><svg class="ic"><use href="#i-pause"/></svg></button>
+          <button class="btn btn-gold" type="button" id="rMain"><span>Feito</span></button>
+          <button class="icon-btn r-plus" type="button" id="rPlus" aria-label="Mais 15 segundos de descanso">+15</button>
+        </div>
+      </div>
+
+      <div id="rDebrief" hidden>
+        <p class="r-kind">Treino concluído</p>
+        <h2 id="rDoneTitle" tabindex="-1">Missão cumprida</h2>
+        <dl class="x-dose" id="rStats"></dl>
+        <fieldset class="r-feel">
+          <legend>Como foi o esforço?</legend>
+          <div class="seg-mini" role="group" id="rFeel">
+            <button type="button" data-feel="leve" aria-pressed="false">Leve</button>
+            <button type="button" data-feel="medida" aria-pressed="false">Na medida</button>
+            <button type="button" data-feel="pesado" aria-pressed="false">Pesado</button>
+          </div>
+        </fieldset>
+        <p class="r-tip" id="rTip" aria-live="polite"></p>
+        <button class="btn btn-gold btn-wide" id="rSave" type="button"><span>Salvar e voltar</span></button>
+      </div>
     </div>
   </section>
 

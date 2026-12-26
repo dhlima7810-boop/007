@@ -55,7 +55,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 3 · Treino guiado
+## Etapa 3 · Treino guiado ✔ estrutura pronta (visual depois)
 **O que você vai ver:** aperta "Começar" e o app conduz o treino inteiro.
 
 - Tela cheia, com "segure para iniciar" e contagem 3-2-1.

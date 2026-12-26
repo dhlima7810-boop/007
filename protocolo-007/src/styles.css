@@ -501,3 +501,36 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
 @media (min-width: 980px) {
   #exercise .page, #workout .page, #trainings .page { max-width: 880px; }
 }
+
+/* ===== Plano combinado e Etapa 3: treino guiado (visual provisório) ===== */
+.ob-alt { margin-top: 22px; color: var(--ivory-dim); }
+.week7 .wt { display: block; font-size: 0.72rem; color: var(--ivory-dim); }
+.r-bar { margin: 0 0 18px; }
+.r-plan { display: grid; margin: 16px 0 22px; }
+.r-plan li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.r-plan b { font-family: var(--cond); font-weight: 600; color: var(--gold-hi); white-space: nowrap; }
+.r-hold { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.r-hold span { position: relative; }
+.r-fill { position: absolute; inset: 0; background: var(--gold-hi); transform: scaleX(0); transform-origin: left; }
+.r-hint { margin-top: 10px; font-size: 0.85rem; color: var(--ivory-dim); }
+.r-kind { font-family: var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+#rName { font-size: clamp(1.7rem, 5.5vw, 2.4rem); margin-top: 4px; }
+.r-sub { color: var(--ivory-dim); min-height: 1.4em; }
+.r-visual { position: relative; margin: 14px 0 6px; border: 1px solid var(--line); background: var(--graphite-lo); }
+#rDemo { display: block; width: 100%; aspect-ratio: 120 / 104; }
+#rDemo[hidden], .r-ring[hidden], #rIntro[hidden], #rStage[hidden], #rDebrief[hidden], #rMain[hidden], #rPause[hidden], #rPlus[hidden] { display: none; }
+.r-ring { position: absolute; inset: 8%; width: 84%; height: 84%; margin: auto; transform: rotate(-90deg); pointer-events: none; }
+.r-track { fill: none; stroke: var(--line); stroke-width: 3; }
+.r-arc { fill: none; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 100; stroke-dashoffset: 0; transition: stroke-dashoffset 0.1s linear; }
+.r-big { font-family: var(--serif); font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1.1; text-align: center; margin: 8px 0; font-variant-numeric: tabular-nums; }
+.r-why { color: var(--gold); text-align: center; min-height: 1.3em; }
+.r-next { color: var(--ivory-dim); text-align: center; min-height: 1.3em; margin-top: 4px; }
+.r-ctl { position: sticky; bottom: 0; display: grid; grid-template-columns: 48px 1fr 48px; gap: 10px; padding: 14px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--black); }
+.r-plus { font-family: var(--cond); font-weight: 600; }
+.r-feel { border: 0; padding: 0; margin: 22px 0 8px; }
+.r-feel legend { margin-bottom: 10px; font-size: 1.05rem; }
+.r-feel .seg-mini { width: 100%; }
+.r-feel .seg-mini button { flex: 1; }
+.r-tip { min-height: 3em; color: var(--ivory-dim); margin: 10px 0 18px; }
+@media (min-width: 980px) { #run .page { max-width: 720px; } }
+.r-ctl #rMain { grid-column: 2; } .r-ctl #rPlus { grid-column: 3; }
