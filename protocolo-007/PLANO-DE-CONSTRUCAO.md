@@ -72,7 +72,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 4 · Central e navegação
+## Etapa 4 · Central e navegação ✔ estrutura pronta (transições e visual depois)
 **O que você vai ver:** o app completo, com 5 abas.
 
 - **Barra fixa** com Central, Treinos, Biblioteca, Progresso e Agente: embaixo no celular e na lateral no computador.

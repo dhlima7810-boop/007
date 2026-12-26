@@ -16,6 +16,10 @@
   <symbol id="i-hq" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
   <symbol id="i-mission" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9.5h16M9 5v14"/></symbol>
   <symbol id="i-report" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-5"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></symbol>
+  <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
@@ -62,7 +66,7 @@
           <div class="chips ideas" id="codeIdeas" aria-label="Sugestões">
             <button type="button">Falcão</button><button type="button">Lince</button><button type="button">Sombra</button><button type="button">Atlas</button><button type="button">Corvo</button>
           </div>
-          <p class="ob-alt">Já tem um plano combinado? <button type="button" class="link-btn" id="obCombined">Usar o plano combinado</button></p>
+          <p class="ob-alt">Prefere um treino pronto e mais completo? <button type="button" class="link-btn" id="obCombined">Usar o Plano completo</button></p>
         </fieldset>
 
         <fieldset class="ob-step" data-step="age">
@@ -179,8 +183,9 @@
       <div class="plan-tabs" role="tablist" aria-label="Treinos" id="planTabs"></div>
       <div id="planCards"></div>
       <div class="plan-actions">
-        <button class="btn btn-gold" type="button" data-go="trainings"><span>Ver todos os treinos</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <button class="btn btn-ghost" id="useCombined" type="button">Usar o plano combinado</button>
+        <button class="btn btn-gold" type="button" data-go="central"><span>Ir para a Central</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ghost" type="button" data-go="trainings"><span>Ver todos os treinos</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ghost" id="useCombined" type="button">Usar o Plano completo</button>
         <button class="btn btn-ghost" id="redo" type="button">Refazer respostas</button>
         <button class="btn btn-ghost" id="wipePlan" type="button">Apagar meus dados</button>
       </div>
@@ -192,7 +197,6 @@
   <section id="trainings" class="view" aria-labelledby="trTitle">
     <div class="page">
       <header class="topbar">
-        <button class="icon-btn" type="button" data-go="plan" aria-label="Voltar ao plano"><svg class="ic"><use href="#i-left"/></svg></button>
         <h2 id="trTitle">Treinos</h2>
       </header>
       <h3 class="sec-t">Seus treinos</h3>
@@ -311,6 +315,88 @@
     </div>
   </section>
 
+  <!-- CENTRAL (mapa de operações) -->
+  <section id="central" class="view" aria-labelledby="cTitle">
+    <div class="page">
+      <header class="topbar c-top">
+        <div class="c-hello"><p class="x-count" id="cGreet"></p><h2 id="cTitle">Central de operações</h2></div>
+        <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button>
+      </header>
+      <section class="c-today" id="cToday" aria-label="Treino de hoje"></section>
+      <section class="c-map-wrap" aria-labelledby="cMapT">
+        <h3 class="sec-t" id="cMapT">Mapa de operações</h3>
+        <div class="c-map" id="cMap"></div>
+      </section>
+      <section aria-labelledby="cWeekT">
+        <h3 class="sec-t" id="cWeekT">Esta semana</h3>
+        <ol class="week7" id="cWeek"></ol>
+        <p class="c-stats" id="cStats"></p>
+      </section>
+      <section class="c-msg" id="cMsg" aria-label="Mensagem da equipe"></section>
+    </div>
+  </section>
+
+  <!-- BIBLIOTECA -->
+  <section id="library" class="view" aria-labelledby="libTitle">
+    <div class="page">
+      <header class="topbar"><h2 id="libTitle">Biblioteca</h2></header>
+      <p class="lede">Todos os exercícios do app, com demonstração, passo a passo e versões.</p>
+      <div id="libList"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESSO -->
+  <section id="progress" class="view" aria-labelledby="pgTitle">
+    <div class="page">
+      <header class="topbar"><h2 id="pgTitle">Progresso</h2></header>
+      <dl class="x-dose" id="pgStats"></dl>
+      <h3 class="sec-t">Por treino</h3>
+      <ul class="tlist" id="pgByW"></ul>
+      <h3 class="sec-t">Histórico</h3>
+      <ol class="pg-hist" id="pgHist"></ol>
+    </div>
+  </section>
+
+  <!-- AGENTE -->
+  <section id="agent" class="view" aria-labelledby="agTitle">
+    <div class="page">
+      <header class="topbar"><h2 id="agTitle">Agente</h2>
+        <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button></header>
+      <article class="cred" id="cred" aria-label="Credencial de agente"></article>
+      <div class="plan-actions">
+        <button class="btn btn-gold" type="button" data-go="plan"><span>Ver meu plano</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ghost" type="button" data-go="settings">Configurações</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section id="settings" class="view" aria-labelledby="stTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" id="stBack" aria-label="Voltar"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="stTitle">Configurações</h2>
+      </header>
+      <h3 class="sec-t">Plano</h3>
+      <p class="st-line" id="stPlan"></p>
+      <div class="plan-actions">
+        <button class="btn btn-ghost" type="button" id="stCombined">Usar o Plano completo</button>
+        <button class="btn btn-ghost" type="button" id="stRedo">Refazer as perguntas (plano gerado)</button>
+      </div>
+      <h3 class="sec-t">Dias e horário</h3>
+      <p class="st-line" id="stDays"></p>
+      <label class="st-row"><span>Horário do treino</span><input type="time" id="stTime" value="15:00"></label>
+      <h3 class="sec-t">Durante o treino</h3>
+      <label class="st-row"><span>Vibrar nas trocas e no fim do descanso</span><input type="checkbox" id="stVib"></label>
+      <label class="st-row"><span>Manter a tela acesa</span><input type="checkbox" id="stWake"></label>
+      <h3 class="sec-t">Abertura</h3>
+      <label class="st-row"><span>Pular a abertura ao abrir o app</span><input type="checkbox" id="stSkip"></label>
+      <h3 class="sec-t">Dados</h3>
+      <p class="st-line">Tudo fica salvo só neste aparelho.</p>
+      <button class="btn btn-ghost" type="button" id="stWipe">Apagar meus dados</button>
+    </div>
+  </section>
+
   <!-- CENTRAL -->
   <section id="hq" class="view" aria-labelledby="hqTitle">
     <div class="page">
@@ -391,9 +477,11 @@
 
 <nav class="dock" id="dock" aria-label="Navegação principal" hidden>
   <div class="dock-mark" aria-hidden="true"><span>007</span></div>
-  <button type="button" data-go="hq"><svg class="ic"><use href="#i-hq"/></svg><span>Central</span></button>
-  <button type="button" data-go="mission"><svg class="ic"><use href="#i-mission"/></svg><span>Missão</span></button>
-  <button type="button" data-go="report"><svg class="ic"><use href="#i-report"/></svg><span>Relatório</span></button>
+  <button type="button" data-go="central"><svg class="ic"><use href="#i-hq"/></svg><span>Central</span></button>
+  <button type="button" data-go="trainings"><svg class="ic"><use href="#i-train"/></svg><span>Treinos</span></button>
+  <button type="button" data-go="library"><svg class="ic"><use href="#i-book"/></svg><span>Biblioteca</span></button>
+  <button type="button" data-go="progress"><svg class="ic"><use href="#i-report"/></svg><span>Progresso</span></button>
+  <button type="button" data-go="agent"><svg class="ic"><use href="#i-agent"/></svg><span>Agente</span></button>
 </nav>
 
 <!-- Ficha do exercício -->

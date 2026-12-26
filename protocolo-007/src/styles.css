@@ -534,3 +534,52 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
 .r-tip { min-height: 3em; color: var(--ivory-dim); margin: 10px 0 18px; }
 @media (min-width: 980px) { #run .page { max-width: 720px; } }
 .r-ctl #rMain { grid-column: 2; } .r-ctl #rPlus { grid-column: 3; }
+
+/* ===== Etapa 4: Central, abas e páginas (visual provisório) ===== */
+.dock { grid-template-columns: repeat(5, 1fr); }
+.dock button { font-size: 0.66rem; letter-spacing: 0.08em; }
+@media (min-width: 980px) { .dock { grid-template-rows: 96px repeat(5, 88px); } }
+#xDone[hidden], #xDose[hidden] { display: none; }
+.c-top { justify-content: space-between; align-items: flex-start; }
+.c-today { border: 1px solid var(--line); background: var(--graphite-lo); padding: 18px; }
+.c-today h3 { font-size: clamp(1.5rem, 5vw, 2rem); margin: 4px 0 6px; }
+.c-today .plan-actions { margin-top: 14px; }
+.c-map { position: relative; aspect-ratio: 1 / 1; max-height: 520px; width: 100%; border: 1px solid var(--line); background:
+  radial-gradient(circle at 50% 52%, rgba(184,154,85,.10), transparent 60%),
+  repeating-linear-gradient(0deg, transparent 0 39px, rgba(232,230,223,.04) 39px 40px),
+  repeating-linear-gradient(90deg, transparent 0 39px, rgba(232,230,223,.04) 39px 40px), var(--graphite-lo); overflow: hidden; }
+.c-routes { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-routes line { stroke: rgba(184,154,85,.35); stroke-width: .4; stroke-dasharray: 1.4 1.2; vector-effect: non-scaling-stroke; }
+.c-routes line.seq { stroke: var(--gold); stroke-dasharray: none; }
+.c-hub { position: absolute; transform: translate(-50%, -50%); font-family: var(--serif); font-style: italic; color: var(--gold); font-size: 1.4rem; }
+.c-node { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 2px; min-width: 84px; min-height: 44px; padding: 4px; text-align: center; }
+.c-node i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--gold); background: var(--black); display: grid; place-items: center; font-style: normal; font-size: .7rem; color: var(--black); }
+.c-node.done i { background: var(--gold); }
+.c-node.today i { background: var(--gold-hi); box-shadow: 0 0 0 6px rgba(184,154,85,.25), 0 0 18px rgba(184,154,85,.6); }
+.c-node.locked { opacity: .55; }
+.c-node.locked i { border-style: dashed; }
+.c-node b { font-family: var(--cond); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .82rem; }
+.c-node small { color: var(--ivory-dim); font-size: .72rem; }
+.c-node.today small { color: var(--gold-hi); }
+.c-node:hover b { color: var(--gold-hi); }
+.week7 li.now { outline: 1px solid var(--ivory-dim); }
+.week7 li.did { background: rgba(184,154,85,.12); }
+.c-stats { margin-top: 10px; color: var(--ivory-dim); }
+.c-msg { margin: 24px 0 8px; padding: 14px 16px; border-left: 2px solid var(--gold); background: rgba(184,154,85,.07); }
+.c-sign { margin-top: 6px; font-size: .85rem; color: var(--ivory-dim); }
+.pg-hist { display: grid; }
+.pg-hist li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--line); }
+.pg-hist span, .pg-hist .empty { color: var(--ivory-dim); }
+#pgStats { grid-auto-flow: row; grid-template-columns: repeat(2, 1fr); }
+#pgStats div:nth-child(3) { border-left: 0; }
+#pgStats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+.cred { border: 1px solid var(--gold); padding: 20px; background: linear-gradient(135deg, rgba(184,154,85,.10), transparent 60%), var(--graphite-lo); }
+.cred h3 { font-size: clamp(1.7rem, 6vw, 2.4rem); margin: 6px 0 12px; }
+.cred-dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; margin: 0; }
+.cred-dl dt { font-size: .78rem; color: var(--ivory-dim); }
+.cred-dl dd { margin: 0; font-size: 1.05rem; }
+.st-line { color: var(--ivory-dim); margin-bottom: 10px; }
+.st-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); }
+.st-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--gold); }
+.st-row input[type="time"] { background: var(--graphite-lo); color: var(--ivory); border: 1px solid var(--line); padding: 8px 10px; font: inherit; color-scheme: dark; }
+#settings .sec-t { margin-top: 28px; }

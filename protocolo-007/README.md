@@ -56,9 +56,9 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
   - anterior e próximo (botões, setas do teclado ou deslizando o dedo) e "Marcar como feito".
 - **Vídeos reais**: em `src/content.js`, coloque `video: 'caminho/do/video.mp4'` no exercício e o vídeo substitui a demonstração.
 
-## Plano combinado
+## Plano completo
 - A estrutura de treino doméstico que você trouxe (A superiores na segunda, B inferiores na quarta, C condicionamento na sexta, às 15h) está em `src/combinado.js`, com os volumes combinados (2 séries; faixas como 8–12 e 15–20 s).
-- Ativar: na primeira pergunta ("Já tem um plano combinado?") ou no botão **Usar o plano combinado** da tela do plano. **Refazer respostas** volta ao gerador.
+- Ativar: na primeira pergunta ("Prefere um treino pronto e mais completo?"), no botão **Usar o Plano completo** da tela do plano ou nas Configurações. **Refazer respostas** volta ao gerador.
 - Exercícios novos só deste plano: remada com mochila leve, bird dog e equilíbrio em uma perna (com passo a passo e animação).
 - Versão atual: o seu treino mais o melhor do plano gerado para o seu perfil. Entraram pike, mergulho e Y-T-W no A, subida no degrau no B e descida em 3 s em A e B. Cada exercício mostra o próximo nível, para quando as séries ficarem fáceis. Treino só na segunda, quarta e sexta.
 
@@ -68,4 +68,17 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - Descanso com anel de contagem, **+15** e **Pular descanso**; vibra nos últimos 3 segundos (no celular que permitir) e mantém a tela acesa quando o navegador deixa.
 - No fim: relatório (tempo, exercícios, etapas) e "Como foi o esforço?" (leve, na medida, pesado), com uma dica para a próxima vez. Fica salvo no histórico.
 - Sair no meio pede um segundo toque.
+
+## Central e navegação (Etapa 4, estrutura)
+- **5 abas** fixas (embaixo no celular, na lateral no computador): Central, Treinos, Biblioteca, Progresso e Agente. Ao abrir o app com um plano, você cai direto na Central.
+- **Central**:
+  - saudação pela hora do dia e engrenagem de Configurações no alto;
+  - **treino de hoje** com Começar e Ver treino (ou "Dia de descanso", com o próximo treino);
+  - **mapa de operações**: Treinos A, B e C, Progresso, Biblioteca e uma Missão especial trancada. O treino de hoje fica aceso e o que já foi feito na semana ganha ✓;
+  - semana com os dias feitos, sequência de semanas, patente (Recruta → Operador → Agente de campo → Agente especial → Comandante) e mensagem da equipe.
+- **Biblioteca**: todos os exercícios por grupo, abrindo a página de cada um.
+- **Progresso**: treinos, semana, semanas seguidas, minutos, contagem por treino e histórico com o esforço marcado.
+- **Agente**: credencial com patente, treinos, plano e data de início.
+- **Configurações**: trocar de plano, refazer as perguntas, horário do treino, vibração, tela acesa, pular a abertura e apagar os dados.
+- Ficou para a fase da interface: as transições (íris a partir do toque, onda nos botões, títulos que se decifram) e a animação da credencial.
 

@@ -47,7 +47,7 @@ const Combinado = (() => {
   function build() {
     return {
       v: 3, custom: true, created: Date.now(), level: 1, noImpact: true, goal: 'forca', minutes: 25, phase: 1,
-      title: 'Plano combinado',
+      title: 'Plano completo',
       week: [{ day: 0, keys: ['A'], time: '15h' }, { day: 2, keys: ['B'], time: '15h' }, { day: 4, keys: ['C'], time: '15h' }],
       notes: [
         'Seu treino atual com o melhor do plano gerado para o seu perfil (16 anos, objetivo: físico bom). Para ganhar músculo: série por série, descida lenta e progressão.',
