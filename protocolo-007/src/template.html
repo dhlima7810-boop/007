@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="PROTOCOLO 007 — treino em casa, sem equipamento, apresentado como uma operação. Alcance seus sonhos.">
+<title>PROTOCOLO 007 — Alcance seus sonhos</title>
+<style>
+/*__FONTS__*/
+/*__CSS__*/
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hq" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-mission" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 9.5h16M9 5v14"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-5"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5L7.5 12l7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM17 6v12"/></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+<main id="main">
+  <!-- ABERTURA -->
+  <section id="opening" class="view is-active" aria-label="Abertura">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <div class="title-card" id="titleCard" aria-live="polite">
+      <h1 class="wordmark"><span class="wm-top">Protocolo</span><span class="wm-num">007</span></h1>
+      <p class="tagline">Alcance seus sonhos</p>
+      <p class="subline">Uma missão começa quando você decide avançar.</p>
+      <button class="btn btn-gold" id="startBtn" type="button"><span>Iniciar operação</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </div>
+    <button class="skip-btn" id="skipBtn" type="button"><svg class="ic"><use href="#i-skip"/></svg><span>Pular abertura</span></button>
+    <noscript><p class="noscript">O PROTOCOLO 007 precisa de JavaScript para funcionar.</p></noscript>
+  </section>
+
+  <!-- IDENTIFICAÇÃO -->
+  <section id="profile" class="view" aria-labelledby="profileTitle">
+    <div class="profile-wrap">
+      <div class="profile-intro">
+        <div class="insignia" data-letter="V" aria-hidden="true"></div>
+        <h2 id="profileTitle">Identificação do agente</h2>
+        <p class="lede">Poucos dados e você entra na central. Altura e peso são opcionais, ficam só neste aparelho e nunca servem para comparar corpos.</p>
+        <p class="agent-line"><strong>Dir. Vale</strong> — “Preciso saber com quem estou falando e o que o seu corpo aguenta hoje. O resto é comigo.”</p>
+      </div>
+      <form id="profileForm" class="form" novalidate>
+        <div class="field">
+          <label for="fCode">Nome de código</label>
+          <input id="fCode" name="code" type="text" maxlength="14" autocomplete="nickname" placeholder="Como devemos chamar você?">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="fAge">Idade</label>
+            <input id="fAge" name="age" type="number" inputmode="numeric" min="12" max="90" placeholder="anos" required>
+            <p class="err" id="eAge" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="fHeight">Altura <span class="opt">opcional</span></label>
+            <input id="fHeight" name="height" type="number" inputmode="numeric" min="100" max="230" placeholder="cm">
+          </div>
+          <div class="field">
+            <label for="fWeight">Peso <span class="opt">opcional</span></label>
+            <input id="fWeight" name="weight" type="number" inputmode="numeric" min="30" max="250" placeholder="kg">
+          </div>
+        </div>
+        <fieldset class="field">
+          <legend>Experiência com exercício</legend>
+          <div class="seg" id="expSeg">
+            <label><input type="radio" name="exp" value="0" checked><span>Estou começando</span></label>
+            <label><input type="radio" name="exp" value="1"><span>Treino às vezes</span></label>
+            <label><input type="radio" name="exp" value="2"><span>Treino toda semana</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>Algo que pede cuidado? <span class="opt">voluntário</span></legend>
+          <div class="chips" id="limitChips">
+            <label><input type="checkbox" name="limit" value="joelho"><span>Joelhos</span></label>
+            <label><input type="checkbox" name="limit" value="ombro"><span>Ombros</span></label>
+            <label><input type="checkbox" name="limit" value="lombar"><span>Lombar</span></label>
+            <label><input type="checkbox" name="limit" value="punho"><span>Punhos</span></label>
+          </div>
+        </fieldset>
+        <p class="notice" id="ageNotice" hidden></p>
+        <button class="btn btn-gold btn-wide" type="submit"><span>Emitir credencial</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- CENTRAL -->
+  <section id="hq" class="view" aria-labelledby="hqTitle">
+    <div class="page">
+      <header class="page-head">
+        <div>
+          <h2 id="hqTitle">Central de operações</h2>
+          <p class="who" id="hqWho"></p>
+        </div>
+        <button class="btn btn-ghost" id="editProfile" type="button">Editar perfil</button>
+      </header>
+
+      <div class="hq-grid">
+        <article class="next-mission" id="nextMission" aria-label="Próxima missão"></article>
+
+        <aside class="briefings">
+          <div class="brief" id="briefVale"></div>
+          <div class="brief" id="briefLira"></div>
+        </aside>
+
+        <section class="weekly" aria-label="Semana">
+          <div class="weekly-head"><h3>Semana de operação</h3><p id="weekText"></p></div>
+          <div class="week-bar" id="weekBar" role="img"></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- MISSÃO -->
+  <section id="mission" class="view" aria-labelledby="missionTitle">
+    <div class="page">
+      <header class="page-head">
+        <div>
+          <h2 id="missionTitle">Seleção de dossiê</h2>
+          <p class="who">Deslize para os lados ou use as setas.</p>
+        </div>
+      </header>
+      <div class="dossier-tabs" role="tablist" aria-label="Dossiês" id="dTabs"></div>
+      <div class="carousel" id="carousel">
+        <div class="track" id="track"></div>
+      </div>
+      <div class="carousel-ctl">
+        <button class="icon-btn" id="prevD" type="button" aria-label="Dossiê anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+        <span class="dots" id="dDots" aria-hidden="true"></span>
+        <button class="icon-btn" id="nextD" type="button" aria-label="Próximo dossiê"><svg class="ic"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATÓRIO -->
+  <section id="report" class="view" aria-labelledby="reportTitle">
+    <div class="page">
+      <header class="page-head">
+        <div>
+          <h2 id="reportTitle">Relatório de progresso</h2>
+          <p class="who" id="reportWho"></p>
+        </div>
+      </header>
+      <div class="debrief" id="debrief" hidden></div>
+      <div class="report-grid">
+        <section class="r-week" aria-label="Resumo da semana">
+          <h3>Últimos 7 dias</h3>
+          <p class="big" id="rBig"></p>
+          <div class="week-bar" id="rBar" role="img"></div>
+        </section>
+        <section class="r-dossiers" aria-label="Dossiês">
+          <h3>Dossiês em andamento</h3>
+          <ul class="prog-list" id="rProg"></ul>
+        </section>
+        <section class="r-history" aria-label="Histórico">
+          <h3>Histórico de missões</h3>
+          <ol class="history" id="rHistory"></ol>
+          <button class="btn btn-ghost" id="wipeData" type="button">Apagar meus dados</button>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" id="dock" aria-label="Navegação principal" hidden>
+  <div class="dock-mark" aria-hidden="true"><span>007</span></div>
+  <button type="button" data-go="hq"><svg class="ic"><use href="#i-hq"/></svg><span>Central</span></button>
+  <button type="button" data-go="mission"><svg class="ic"><use href="#i-mission"/></svg><span>Missão</span></button>
+  <button type="button" data-go="report"><svg class="ic"><use href="#i-report"/></svg><span>Relatório</span></button>
+</nav>
+
+<!-- Ficha do exercício -->
+<div class="sheet-scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="exName" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <div>
+      <h3 id="exName"></h3>
+      <p class="goal" id="exGoal"></p>
+    </div>
+    <button class="icon-btn" id="sheetClose" type="button" aria-label="Fechar"><svg class="ic"><use href="#i-close"/></svg></button>
+  </header>
+  <div class="sheet-body" id="sheetBody">
+    <div class="demo">
+      <canvas id="demo" aria-label="Demonstração animada do exercício" role="img"></canvas>
+      <video id="demoVideo" controls playsinline hidden></video>
+      <button class="demo-toggle" id="demoToggle" type="button" aria-label="Pausar demonstração"><svg class="ic"><use href="#i-pause"/></svg></button>
+      <p class="demo-note" id="demoNote"></p>
+    </div>
+    <div class="rx" id="exRx"></div>
+    <div class="alt-first" id="altFirst" hidden></div>
+    <h4>Como executar</h4>
+    <ol class="steps" id="exSteps"></ol>
+    <h4>Cuidados</h4>
+    <ul class="cautions" id="exCautions"></ul>
+    <div class="alt" id="exAlt"></div>
+  </div>
+  <footer class="sheet-foot">
+    <button class="icon-btn" id="exPrev" type="button" aria-label="Exercício anterior"><svg class="ic"><use href="#i-left"/></svg></button>
+    <button class="btn btn-gold btn-done" id="exDone" type="button" aria-pressed="false"><svg class="ic tick"><use href="#i-check"/></svg><span>Marcar como concluído</span></button>
+    <button class="icon-btn" id="exNext" type="button" aria-label="Próximo exercício"><svg class="ic"><use href="#i-right"/></svg></button>
+  </footer>
+</aside>
+
+<div class="wipe" id="wipe" aria-hidden="true"><i></i></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# PROTOCOLO 007 — Alcance seus sonhos
+
+Treino em casa (peso corporal, sem equipamento) apresentado como uma operação de espionagem. Funciona no celular e no computador, **offline**, em um único arquivo.
+
+## Abrir
+
+Abra `protocolo-007/index.html` no navegador. Não precisa instalar nada.
+
+## O que tem
+
+- **Abertura cinematográfica** (≈ 9 s, com "Pular abertura"): íris de lente que se abre sobre um agente de terno em silhueta, que caminha, ajusta o paletó e fecha a lente sobre o título. É uma abertura original, inspirada no gênero; não reproduz cena de nenhum filme.
+- **Identificação do agente:** nome de código, idade, experiência e, opcionalmente, altura, peso e áreas que pedem cuidado. Tudo fica só no aparelho (`localStorage`).
+- **Central de operações:** próxima missão sugerida, briefings dos agentes (Dir. Vale e Ag. Lira) e semana de operação.
+- **Dossiês A, B e C** (3 exercícios cada), com **deslize horizontal** (ou setas / teclado ← →).
+- **Ficha por exercício:** demonstração animada, séries e descanso ajustados ao perfil, passo a passo, cuidados, alternativa mais leve e marcação de conclusão. Deslize na ficha para trocar de exercício.
+- **Relatório:** últimos 7 dias, andamento por dossiê e histórico de missões.
+- **Sem movimento:** respeita `prefers-reduced-motion`.
+
+## Segurança
+
+Altura e peso são opcionais e não são usados para comparar corpos. Idade, experiência e limitações ajustam volume e destacam alternativas. Menores de 18 recebem aviso para treinar com um responsável. Não substitui orientação profissional.
+
+## Demonstrações: honestidade
+
+As demonstrações são **animações vetoriais** (figura articulada com cinemática inversa), não vídeos filmados. Para usar vídeo real, adicione `video: 'caminho/arquivo.mp4'` ao exercício em `src/data.js`: a ficha troca a animação pelo vídeo automaticamente.
+
+## Desenvolvimento
+
+```bash
+python3 protocolo-007/build.py   # junta src/ + fontes em index.html
+```
+
+Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`, `template.html`). Fontes embutidas (licença OFL): Cormorant Garamond, Barlow Condensed e Inter.
+
+## Pendências e próximos passos
+
+- Vídeos reais por exercício (gravados ou licenciados).
+- Mais exercícios por dossiê e variações por nível.
+- Retratos dos personagens (hoje são insígnias com monograma).
+- Sincronização do histórico entre aparelhos (hoje só local).
