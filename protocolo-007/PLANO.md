@@ -8,6 +8,12 @@ Objetivo: sair de um site de poucas telas para um **aplicativo multitelas**, mai
 - **Equinox / Apple Fitness+**: interface escura e contida, filtros por categoria e tempo sempre visível durante as séries.
 - **Apps de treino com RPG**: patentes, sequência de dias, missões diárias, e a camada de jogo separada do registro real do treino.
 
+## Ideias novas (da segunda pesquisa, detalhes em BENCHMARKS.md)
+- **Relógio de mergulho** como peça de assinatura: cronômetro e descanso numa luneta giratória dourada.
+- **Treinos de cena**: rotinas que preparam para cenas de ação originais (perseguição nos telhados, escalada da fachada, infiltração silenciosa, fuga de carro).
+- **Operações em capítulos**: briefing antes, rádio da equipe no descanso, alerta de "perseguição" opcional, trecho da história liberado no fim.
+- **Dossiês com tarjas**: arrastar para desclassificar o briefing.
+
 ## Mapa de telas
 | # | Tela | O que faz |
 |---|------|-----------|
