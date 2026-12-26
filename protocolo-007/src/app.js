@@ -180,6 +180,7 @@
   let planTab = 0;
   const ORDER = ['A', 'B', 'AB', 'C', 'D'];
   function renderPlan() {
+    { const s0 = st2(); if (s0.plan && s0.plan.custom && s0.plan.v < 3) { s0.plan = Combinado.build(); save2(); } }
     const { profile: p, plan } = st2(); if (!plan) return;
     const keys = ORDER.filter((k) => plan.workouts[k]);
     const code = p && p.code ? `, Agente ${p.code}` : '';
@@ -330,7 +331,7 @@
     const it = w.items[curI], c = CONTENT[it.id] || {}, b = BANK_BY[it.id];
     $('#xCount').textContent = `${curI + 1} de ${w.items.length} · ${w.short}`;
     $('#xName').textContent = it.name;
-    $('#xWhy').hidden = !it.why; $('#xWhy').textContent = it.why ? `Por que esta versão: ${it.why}.` : '';
+    $('#xWhy').hidden = !it.why && !it.next; $('#xWhy').textContent = [it.why ? `Observação: ${it.why}.` : '', it.next ? `Próximo nível: ${it.next}, quando fizer as séries no topo da faixa com facilidade.` : ''].filter(Boolean).join(' ');
     // demonstração: vídeo real se houver, senão a figura animada
     stopDemo();
     const cv = $('#xDemo'), vid = $('#xVideo');

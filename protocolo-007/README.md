@@ -60,6 +60,7 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - A estrutura de treino doméstico que você trouxe (A superiores na segunda, B inferiores na quarta, C condicionamento na sexta, às 15h) está em `src/combinado.js`, com os volumes combinados (2 séries; faixas como 8–12 e 15–20 s).
 - Ativar: na primeira pergunta ("Já tem um plano combinado?") ou no botão **Usar o plano combinado** da tela do plano. **Refazer respostas** volta ao gerador.
 - Exercícios novos só deste plano: remada com mochila leve, bird dog e equilíbrio em uma perna (com passo a passo e animação).
+- Versão atual: o seu treino mais o melhor do plano gerado para o seu perfil. Entraram pike, mergulho e Y-T-W no A, subida no degrau no B e descida em 3 s em A e B. Cada exercício mostra o próximo nível, para quando as séries ficarem fáceis. Treino só na segunda, quarta e sexta.
 
 ## Treino guiado (Etapa 3, estrutura)
 - **Começar treino** abre o treino guiado: segure o botão para começar (no teclado, Enter), contagem 3-2-1, um exercício por vez com a animação.
