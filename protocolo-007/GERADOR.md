@@ -34,6 +34,8 @@ Sem altura ou peso, o app simplesmente não usa a regra do IMC; nada mais muda.
 - **Modo sem impacto** (sem saltos): liga se a pessoa pediu, se tem 55 anos ou mais, se marcou joelho, ou se o IMC calculado com altura e peso for 30 ou mais.
   - O IMC **nunca aparece na tela** e nunca vira julgamento. Ele só serve para proteger as articulações.
 - **Tamanho do treino**: 15 min = 4 exercícios · 25 min = 5 · 40 min = 6 (mais aquecimento e volta à calma).
+- **Caber no tempo**: o app estima a duração. Se passar de 20% do tempo escolhido, tira um exercício (mínimo 3), depois uma série (mínimo 2) e por fim encurta o descanso.
+- **Mais de 60 anos**: exercícios mais exigentes (pike, mergulho, burpee, canoa) vão para o fim da fila.
 - **Séries**: nível 1 = 2 · nível 2 = 3 · nível 3 = 3 (4 no treino de 40 min).
 
 ### Como o objetivo muda o treino
@@ -137,6 +139,7 @@ Os dias de descanso ficam entre os treinos sempre que possível, e o **mesmo tre
 - Os dados ficam **só no aparelho**.
 
 ## 8. Dois exemplos de saída
+*(O perfil 2 sai exatamente assim do gerador, e isso é conferido no teste automático `tests/gerador.test.js`. O perfil 1 é ilustrativo: com as regras de tempo, o gerador coloca 4 exercícios em vez de 5 nos treinos de força.)*
 **Perfil 1:** 28 anos, 1,75 m, 80 kg, treina às vezes, objetivo força, 3 dias, 25 min, sem cuidados.
 - **A · Superiores:** flexão completa 3×8 · mergulho na cadeira 3×10 · flexão pike 3×6 · superman 3×10 · prancha com toque 3×20 s. Descanso de 75 s.
 - **B · Inferiores:** agachamento com pausa 3×10 · afundo búlgaro 3×8 por perna · ponte de glúteos 3×12 · cadeira isométrica 3×30 s · panturrilha 3×15.

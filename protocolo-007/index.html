@@ -354,6 +354,117 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
   .title-card > * { opacity: 1; }
 }
 
+/* ===== Recrutamento (perguntas, uma por tela) ===== */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+#onboard { background: radial-gradient(800px 480px at 50% -10%, rgba(184, 154, 85, 0.09), transparent 65%), var(--black); }
+.ob { max-width: 640px; margin: 0 auto; min-height: 100dvh; padding: max(18px, env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.ob-top { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 16px; }
+.ob-bar { height: 2px; background: var(--line); overflow: hidden; }
+.ob-bar i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0.1); transition: transform 0.6s var(--out); }
+.ob-count { font-family: var(--cond); font-weight: 500; letter-spacing: 0.12em; color: var(--ivory-dim); font-size: 0.95rem; min-width: 4.5em; text-align: right; }
+#obForm { flex: 1; display: flex; flex-direction: column; }
+.ob-step { border: 0; margin: 0; padding: clamp(32px, 8vh, 72px) 0 24px; min-width: 0; display: grid; gap: 18px; align-content: start; }
+.ob-step[hidden] { display: none; }
+.ob-step.from-right { animation: obR 0.55s var(--out) both; }
+.ob-step.from-left { animation: obL 0.55s var(--out) both; }
+@keyframes obR { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes obL { from { opacity: 0; transform: translateX(-36px); } to { opacity: 1; transform: none; } }
+.q { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 6.4vw, 2.9rem); line-height: 1.05; padding: 0; text-wrap: balance; }
+.big-input[type="text"] { min-height: 64px; font-size: 1.35rem; font-family: var(--serif); }
+.ideas { gap: 8px; }
+.ideas button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); font-size: 0.92rem; transition: border-color 0.3s, color 0.3s, transform 0.3s var(--out); }
+.ideas button:hover { border-color: var(--gold); color: var(--gold-hi); }
+.ideas button:active { transform: scale(0.96); }
+.stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 10px; max-width: 360px; }
+.stepper .icon-btn { width: 64px; height: 72px; }
+.stepper input[type="number"] { min-height: 72px; text-align: center; font-family: var(--serif); font-size: 2.4rem; font-weight: 500; -moz-appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.unit { display: grid; gap: 8px; position: relative; }
+.unit span { font-family: var(--cond); font-weight: 600; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.unit input[type="number"] { min-height: 64px; font-size: 1.5rem; font-family: var(--serif); padding-right: 48px; }
+.unit em { position: absolute; right: 14px; bottom: 20px; font-style: normal; color: var(--ivory-dim); font-size: 0.9rem; pointer-events: none; }
+.options { display: grid; gap: 10px; }
+.options-row { grid-template-columns: repeat(3, 1fr); }
+.option { position: relative; display: block; cursor: pointer; }
+.option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.option > span { display: grid; gap: 2px; padding: 16px 18px 16px 52px; border: 1px solid var(--line); position: relative; transition: border-color 0.3s, background 0.3s, transform 0.3s var(--out); }
+.option > span::before { content: ""; position: absolute; left: 18px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border: 1px solid rgba(232, 230, 223, 0.4); border-radius: 50%; transition: border-color 0.3s, box-shadow 0.3s; }
+.option b { font-family: var(--cond); font-weight: 600; font-size: 1.2rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.option small { color: var(--ivory-dim); font-size: 0.9rem; }
+.option:hover > span { border-color: rgba(232, 230, 223, 0.35); }
+.option input:checked + span { border-color: var(--gold); background: rgba(184, 154, 85, 0.1); }
+.option input:checked + span::before { border-color: var(--gold); box-shadow: inset 0 0 0 4px var(--black), inset 0 0 0 9px var(--gold); }
+.option input:focus-visible + span { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.option input:active + span { transform: scale(0.985); }
+.options-row .option > span { padding: 18px 12px; text-align: center; }
+.options-row .option > span::before { display: none; }
+.options-row .option b { font-family: var(--serif); text-transform: none; letter-spacing: 0; font-size: 1.7rem; font-weight: 500; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.days label { position: relative; }
+.days input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; width: 100%; height: 100%; }
+.days span { display: grid; place-items: center; min-height: 64px; border: 1px solid var(--line); font-family: var(--cond); font-weight: 600; letter-spacing: 0.06em; font-size: 1rem; transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--out); }
+.days label:hover span { border-color: rgba(232, 230, 223, 0.35); }
+.days input:checked + span { background: var(--gold); color: var(--black); border-color: var(--gold); }
+.days input:focus-visible + span { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+.days input:active + span { transform: scale(0.94); }
+.days-count { color: var(--ivory-dim); font-size: 0.92rem; }
+.ob-foot { margin-top: auto; padding-top: 16px; position: sticky; bottom: 0; background: linear-gradient(transparent, var(--black) 30%); padding-bottom: 4px; }
+
+/* ===== Plano gerado ===== */
+#plan { background: radial-gradient(1000px 520px at 85% -10%, rgba(184, 154, 85, 0.08), transparent 60%), var(--black); }
+.plan { padding-bottom: 60px; display: grid; gap: 34px; }
+.plan-head { display: grid; gap: 12px; padding-top: 12px; }
+.week7 { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.week7 li { border: 1px solid var(--line); min-height: 104px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.week7 li.on { border-color: var(--line-gold); background: rgba(184, 154, 85, 0.06); }
+.week7 .wd { font-family: var(--cond); font-weight: 600; letter-spacing: 0.08em; font-size: 0.92rem; color: var(--ivory-dim); }
+.week7 li.on .wd { color: var(--ivory); }
+.week7 b { font-family: var(--serif); font-weight: 500; font-size: 1.9rem; line-height: 1; color: var(--gold); }
+.week7 b.opt { font-size: 1.15rem; color: var(--ivory-dim); }
+.week7 .rest { color: #8d8a82; margin-top: auto; margin-bottom: auto; font-size: 1.2rem; line-height: 1; }
+.plan-notes ul { margin-top: 12px; display: grid; gap: 8px; }
+.plan-notes li { position: relative; padding-left: 22px; color: var(--ivory-dim); max-width: 70ch; }
+.plan-notes li::before { content: ""; position: absolute; left: 2px; top: 0.72em; width: 10px; height: 1px; background: var(--gold); }
+.plan-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); }
+.plan-tabs button { padding: 12px 6px; display: grid; justify-items: center; gap: 2px; border-left: 1px solid var(--line); transition: background 0.3s, color 0.3s; }
+.plan-tabs button:first-child { border-left: 0; }
+.plan-tabs .lt { font-family: var(--serif); font-size: 1.8rem; line-height: 1; font-weight: 500; }
+.plan-tabs .nm { font-family: var(--cond); font-weight: 600; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ivory-dim); }
+.plan-tabs button[aria-selected="true"] { background: var(--gold); color: var(--black); }
+.plan-tabs button[aria-selected="true"] .nm { color: var(--black); }
+.plan-tabs button:not([aria-selected="true"]):hover { background: var(--graphite-lo); }
+.wcard { border: 1px solid var(--line); background: var(--graphite-lo); padding: 22px 20px; animation: fade 0.5s var(--out) both; }
+.wcard[hidden] { display: none; }
+.wcard .wk { font-family: var(--cond); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-size: 0.9rem; }
+.wcard h3 { font-family: var(--serif); font-size: clamp(2rem, 5vw, 2.6rem); text-transform: none; letter-spacing: 0; font-weight: 500; line-height: 1.05; margin-top: 4px; }
+.wcard .focus { color: var(--ivory-dim); }
+.wcard .meta { display: flex; gap: 16px; margin-top: 10px; font-family: var(--cond); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.95rem; }
+.wcard .fmt { margin-top: 16px; padding: 10px 12px; border-left: 2px solid var(--gold); background: rgba(184, 154, 85, 0.07); font-size: 0.95rem; }
+.wlist { counter-reset: w; display: grid; }
+.wlist li { counter-increment: w; display: grid; grid-template-columns: 2.2em 1fr auto; column-gap: 10px; row-gap: 2px; padding: 14px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.wlist li:first-child { border-top: 0; }
+.wlist li::before { content: counter(w, decimal-leading-zero); grid-row: span 3; font-family: var(--cond); font-weight: 600; color: var(--gold); letter-spacing: 0.06em; font-feature-settings: 'lnum'; }
+.wlist .nm { font-weight: 500; }
+.wlist .dose { font-family: var(--cond); font-weight: 600; font-size: 1.15rem; letter-spacing: 0.04em; white-space: nowrap; color: var(--gold-hi); text-align: right; }
+.wlist .why { grid-column: 2 / 4; color: var(--gold); font-size: 0.86rem; }
+.wlist .mus { grid-column: 2 / 4; color: var(--ivory-dim); font-size: 0.85rem; }
+.fin-t { margin-top: 12px; font-family: var(--cond); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.92rem; color: var(--gold); }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (min-width: 980px) {
+  .ob { padding-top: 40px; }
+  .plan { grid-template-columns: 1fr 1fr; column-gap: 48px; padding: 56px 56px 72px; }
+  .plan-head, .plan-tabs, #planCards, .plan-actions, .plan > .fine { grid-column: 1 / -1; }
+  .wcard { padding: 32px 36px; }
+}
+@media (max-width: 420px) {
+  .options-row { grid-template-columns: 1fr; }
+  .options-row .option > span { padding: 14px 18px; text-align: left; display: flex; align-items: baseline; gap: 12px; }
+  .week7 li { min-height: 88px; padding: 8px 2px; }
+  .week7 b { font-size: 1.5rem; }
+  .plan-tabs .nm { font-size: 0.7rem; letter-spacing: 0.04em; }
+}
+
 </style>
 </head>
 <body>
@@ -368,6 +479,8 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM17 6v12"/></symbol>
 </svg>
 
@@ -388,55 +501,143 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
   </section>
 
   <!-- IDENTIFICAÇÃO -->
-  <section id="profile" class="view" aria-labelledby="profileTitle">
-    <div class="profile-wrap">
-      <div class="profile-intro">
-        <div class="insignia" data-letter="V" aria-hidden="true"></div>
-        <h2 id="profileTitle">Identificação do agente</h2>
-        <p class="lede">Poucos dados e você entra na central. Altura e peso são opcionais, ficam só neste aparelho e nunca servem para comparar corpos.</p>
-        <p class="agent-line"><strong>Dir. Vale</strong> — “Preciso saber com quem estou falando e o que o seu corpo aguenta hoje. O resto é comigo.”</p>
+  <!-- RECRUTAMENTO: perguntas, uma por tela -->
+  <section id="onboard" class="view" aria-labelledby="obTitle">
+    <div class="ob">
+      <div class="ob-top">
+        <button class="icon-btn" id="obBack" type="button" aria-label="Voltar"><svg class="ic"><use href="#i-left"/></svg></button>
+        <div class="ob-bar" aria-hidden="true"><i id="obFill"></i></div>
+        <span class="ob-count" id="obCount" aria-live="polite">1 de 10</span>
       </div>
-      <form id="profileForm" class="form" novalidate>
-        <div class="field">
-          <label for="fCode">Nome de código</label>
-          <input id="fCode" name="code" type="text" maxlength="14" autocomplete="nickname" placeholder="Como devemos chamar você?">
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="fAge">Idade</label>
-            <input id="fAge" name="age" type="number" inputmode="numeric" min="12" max="90" placeholder="anos" required>
-            <p class="err" id="eAge" role="alert"></p>
-          </div>
-          <div class="field">
-            <label for="fHeight">Altura <span class="opt">opcional</span></label>
-            <input id="fHeight" name="height" type="number" inputmode="numeric" min="100" max="230" placeholder="cm">
-          </div>
-          <div class="field">
-            <label for="fWeight">Peso <span class="opt">opcional</span></label>
-            <input id="fWeight" name="weight" type="number" inputmode="numeric" min="30" max="250" placeholder="kg">
-          </div>
-        </div>
-        <fieldset class="field">
-          <legend>Experiência com exercício</legend>
-          <div class="seg" id="expSeg">
-            <label><input type="radio" name="exp" value="0" checked><span>Estou começando</span></label>
-            <label><input type="radio" name="exp" value="1"><span>Treino às vezes</span></label>
-            <label><input type="radio" name="exp" value="2"><span>Treino toda semana</span></label>
+      <h2 class="sr-only" id="obTitle">Recrutamento</h2>
+      <form id="obForm" novalidate>
+        <fieldset class="ob-step" data-step="code">
+          <legend class="q">Como devemos chamar você?</legend>
+          <p class="lede">Seu nome de código aparece no plano e nos relatórios.</p>
+          <input id="fCode" class="big-input" type="text" maxlength="14" autocomplete="nickname" placeholder="Nome de código" aria-label="Nome de código">
+          <div class="chips ideas" id="codeIdeas" aria-label="Sugestões">
+            <button type="button">Falcão</button><button type="button">Lince</button><button type="button">Sombra</button><button type="button">Atlas</button><button type="button">Corvo</button>
           </div>
         </fieldset>
-        <fieldset class="field">
-          <legend>Algo que pede cuidado? <span class="opt">voluntário</span></legend>
-          <div class="chips" id="limitChips">
-            <label><input type="checkbox" name="limit" value="joelho"><span>Joelhos</span></label>
-            <label><input type="checkbox" name="limit" value="ombro"><span>Ombros</span></label>
-            <label><input type="checkbox" name="limit" value="lombar"><span>Lombar</span></label>
-            <label><input type="checkbox" name="limit" value="punho"><span>Punhos</span></label>
+
+        <fieldset class="ob-step" data-step="age">
+          <legend class="q">Qual é a sua idade?</legend>
+          <p class="lede">A idade ajusta o volume, o impacto e os avisos de segurança.</p>
+          <div class="stepper">
+            <button type="button" class="icon-btn" data-step-age="-1" aria-label="Diminuir idade"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <input id="fAge" type="number" inputmode="numeric" min="12" max="90" value="30" aria-label="Idade em anos" aria-describedby="eAge">
+            <button type="button" class="icon-btn" data-step-age="1" aria-label="Aumentar idade"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <p class="err" id="eAge" role="alert"></p>
+          <p class="notice" id="ageNotice" hidden></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="body">
+          <legend class="q">Altura e peso</legend>
+          <p class="lede">Opcional. Serve só para proteger suas articulações na escolha dos exercícios. Fica neste aparelho e nunca aparece como número na tela.</p>
+          <div class="pair">
+            <label class="unit"><span>Altura</span><input id="fHeight" type="number" inputmode="numeric" min="100" max="230" placeholder="—"><em>cm</em></label>
+            <label class="unit"><span>Peso</span><input id="fWeight" type="number" inputmode="numeric" min="30" max="250" placeholder="—"><em>kg</em></label>
+          </div>
+          <p class="err" id="eBody" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="exp">
+          <legend class="q">Qual é a sua experiência com exercício?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="exp" value="0" checked><span><b>Estou começando</b><small>Pouca ou nenhuma rotina de treino.</small></span></label>
+            <label class="option"><input type="radio" name="exp" value="1"><span><b>Treino às vezes</b><small>Algumas vezes por mês.</small></span></label>
+            <label class="option"><input type="radio" name="exp" value="2"><span><b>Treino toda semana</b><small>Já tenho ritmo e boa técnica.</small></span></label>
           </div>
         </fieldset>
-        <p class="notice" id="ageNotice" hidden></p>
-        <button class="btn btn-gold btn-wide" type="submit"><span>Emitir credencial</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+
+        <fieldset class="ob-step" data-step="goal">
+          <legend class="q">Qual é o seu objetivo principal?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="goal" value="forca" checked><span><b>Ganhar força</b><small>Menos repetições, mais controle.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="cond"><span><b>Condicionamento</b><small>Fôlego e resistência, em circuito.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="peso"><span><b>Emagrecer com saúde</b><small>Circuitos e mais condicionamento.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="mob"><span><b>Mobilidade e postura</b><small>Ritmo calmo, amplitude e alongamento.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="days">
+          <legend class="q">Em quais dias você vai treinar?</legend>
+          <p class="lede">Escolha de 2 a 6 dias. Os treinos são distribuídos para não repetir o mesmo em dias seguidos.</p>
+          <div class="days" id="fDays">
+            <label><input type="checkbox" value="0" checked><span>Seg</span></label><label><input type="checkbox" value="1"><span>Ter</span></label><label><input type="checkbox" value="2" checked><span>Qua</span></label><label><input type="checkbox" value="3"><span>Qui</span></label><label><input type="checkbox" value="4" checked><span>Sex</span></label><label><input type="checkbox" value="5"><span>Sáb</span></label><label><input type="checkbox" value="6"><span>Dom</span></label>
+          </div>
+          <p class="days-count" id="daysCount" aria-live="polite"></p>
+          <p class="err" id="eDays" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="minutes">
+          <legend class="q">Quanto tempo por treino?</legend>
+          <div class="options options-row">
+            <label class="option"><input type="radio" name="minutes" value="15"><span><b>15 min</b><small>Rápido e direto.</small></span></label>
+            <label class="option"><input type="radio" name="minutes" value="25" checked><span><b>25 min</b><small>O equilíbrio.</small></span></label>
+            <label class="option"><input type="radio" name="minutes" value="40"><span><b>40 min</b><small>Treino completo.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="cares">
+          <legend class="q">Alguma área pede cuidado?</legend>
+          <p class="lede">As áreas marcadas recebem versões mais leves e seguras dos exercícios.</p>
+          <div class="chips chips-check" id="fCares">
+            <label><input type="checkbox" value="joelho"><span>Joelhos</span></label>
+            <label><input type="checkbox" value="ombro"><span>Ombros</span></label>
+            <label><input type="checkbox" value="lombar"><span>Lombar</span></label>
+            <label><input type="checkbox" value="punho"><span>Punhos</span></label>
+            <label><input type="checkbox" value="none" id="careNone" checked><span>Nenhuma</span></label>
+          </div>
+          <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="space">
+          <legend class="q">Quanto espaço você tem?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="space" value="ok" checked><span><b>Tenho espaço</b><small>Dá para dar alguns passos para os lados.</small></span></label>
+            <label class="option"><input type="radio" name="space" value="small"><span><b>Espaço pequeno</b><small>Só o tamanho de um tapete.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="jump">
+          <legend class="q">Pode pular durante o treino?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="jump" value="1" checked><span><b>Posso pular</b><small>Saltos entram no condicionamento.</small></span></label>
+            <label class="option"><input type="radio" name="jump" value="0"><span><b>Prefiro sem impacto</b><small>Bom para apartamento ou articulações sensíveis.</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="ob-foot">
+          <button class="btn btn-gold btn-wide" id="obNext" type="submit"><span>Avançar</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
       </form>
+    </div>
+  </section>
+
+  <!-- PLANO GERADO -->
+  <section id="plan" class="view" aria-labelledby="planTitle">
+    <div class="page plan">
+      <header class="plan-head">
+        <h2 id="planTitle"></h2>
+        <p class="lede" id="planLede"></p>
+      </header>
+      <section class="plan-week" aria-labelledby="weekT">
+        <h3 id="weekT">Sua semana</h3>
+        <ol class="week7" id="planWeek"></ol>
+      </section>
+      <section class="plan-notes" aria-labelledby="notesT">
+        <h3 id="notesT">Como montamos</h3>
+        <ul id="planNotes"></ul>
+      </section>
+      <div class="plan-tabs" role="tablist" aria-label="Treinos" id="planTabs"></div>
+      <div id="planCards"></div>
+      <div class="plan-actions">
+        <button class="btn btn-ghost" id="redo" type="button">Refazer respostas</button>
+        <button class="btn btn-ghost" id="wipePlan" type="button">Apagar meus dados</button>
+      </div>
+      <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
     </div>
   </section>
 
@@ -800,6 +1001,369 @@ const INTEL = [
   'Água por perto, piso firme e espaço livre. Sem isso, nada de missão.',
   'Três missões por semana bastam. Descanse nos intervalos.'
 ];
+
+/* ===== Banco de exercícios do gerador (sem aparelhos) =====
+   g: grupo (A superiores · B inferiores · C condicionamento · D abdômen)
+   prio: ordem de preferência na escolha (menor entra primeiro)
+   order: ordem de execução (grandes grupos antes, core no fim)
+   cares: áreas que levam à versão mais leve · avoid: áreas que tiram o exercício
+   dose: 'reps' ou 'secs' · base: [nível 1, 2, 3] · side: conta por lado
+   v: nomes das versões [leve, média, difícil] · em C: { low, high } (sem / com impacto)
+   move: a versão com impacto precisa de espaço para se deslocar */
+const BANK = [
+  /* ---------- A · Superiores ---------- */
+  { id: 'flexao', g: 'A', prio: 1, order: 1, cares: ['punho', 'ombro'], dose: 'reps', base: [10, 8, 10],
+    muscles: 'Peito · Tríceps · Ombros',
+    v: ['Flexão na parede', 'Flexão com joelhos no chão', 'Flexão completa'],
+    tip: 'Corpo em linha reta da cabeça aos pés; cotovelos a cerca de 45° do tronco.' },
+  { id: 'remada', g: 'A', prio: 2, order: 2, cares: ['lombar', 'ombro'], dose: 'reps', base: [10, 10, 8],
+    muscles: 'Costas · Bíceps',
+    v: ['Remada com toalha, corpo pouco inclinado', 'Remada com toalha, corpo mais inclinado', 'Remada com toalha, uma mão de cada vez'],
+    tip: 'Toalha presa numa porta bem fechada, puxando no sentido em que ela fecha.' },
+  { id: 'pike', hard: true, g: 'A', prio: 3, order: 3, cares: ['ombro'], dose: 'reps', base: [6, 6, 8],
+    muscles: 'Ombros · Tríceps',
+    v: ['Pike com mãos na cadeira', 'Pike com joelhos dobrados', 'Flexão pike completa'],
+    tip: 'Quadril alto, formando um V invertido; a cabeça desce entre as mãos.' },
+  { id: 'mergulho', hard: true, g: 'A', prio: 4, order: 4, cares: ['ombro', 'punho'], dose: 'reps', base: [8, 10, 12],
+    muscles: 'Tríceps · Ombros',
+    v: ['Mergulho na cadeira, pernas dobradas', 'Mergulho na cadeira, pés mais à frente', 'Mergulho na cadeira, pernas esticadas'],
+    tip: 'Cadeira firme, encostada na parede; desça só até os cotovelos formarem 90°.' },
+  { id: 'ytw', g: 'A', prio: 5, order: 5, cares: [], dose: 'reps', base: [10, 10, 12],
+    muscles: 'Ombros · Parte alta das costas',
+    v: ['Y-T-W em pé', 'Y-T-W deitado de bruços', 'Y-T-W de bruços com pausa de 3 s'],
+    tip: 'Braços formam as letras Y, T e W; aperte as escápulas em cada letra.' },
+  { id: 'superman', g: 'A', prio: 6, order: 6, cares: ['lombar'], dose: 'reps', base: [8, 10, 12],
+    muscles: 'Lombar · Glúteos · Costas',
+    v: ['Superman com braços ao lado do corpo', 'Superman com braços à frente', 'Superman com pausa de 3 s no alto'],
+    tip: 'Suba devagar, olhando para o chão; sem jogar o pescoço para trás.' },
+  { id: 'toque', g: 'A', prio: 7, order: 7, cares: ['punho'], dose: 'secs', base: [20, 20, 30],
+    muscles: 'Ombros · Abdômen',
+    v: ['Prancha nos joelhos com toque no ombro', 'Prancha com toque no ombro', 'Prancha com toque no ombro e pés juntos'],
+    tip: 'Quadril parado enquanto as mãos alternam.' },
+  { id: 'inclinada', g: 'A', prio: 8, order: 1.5, cares: ['punho'], dose: 'reps', base: [10, 8, 8],
+    muscles: 'Peito · Ombros',
+    v: ['Flexão com mãos na cadeira', 'Flexão com mãos na cadeira e descida lenta', 'Flexão com pés na cadeira'],
+    tip: 'Cadeira encostada na parede para não deslizar.' },
+
+  /* ---------- B · Inferiores ---------- */
+  { id: 'agachamento', g: 'B', prio: 1, order: 1, cares: ['joelho'], dose: 'reps', base: [10, 12, 12],
+    muscles: 'Coxas · Glúteos',
+    v: ['Sentar e levantar da cadeira', 'Agachamento livre', 'Agachamento com pausa de 2 s embaixo'],
+    tip: 'Calcanhares no chão e joelhos na direção dos pés.' },
+  { id: 'afundo', g: 'B', prio: 2, order: 2, cares: ['joelho'], dose: 'reps', side: true, base: [6, 8, 8],
+    muscles: 'Coxas · Glúteos · Equilíbrio',
+    v: ['Afundo parado com apoio na parede', 'Afundo parado sem apoio', 'Afundo búlgaro (pé de trás na cadeira)'],
+    tip: 'Tronco ereto; o joelho de trás desce em direção ao chão.' },
+  { id: 'ponte', g: 'B', prio: 3, order: 3, cares: ['lombar'], dose: 'reps', base: [10, 12, 10],
+    muscles: 'Glúteos · Posterior de coxa',
+    v: ['Ponte de glúteos', 'Ponte com pausa de 2 s no alto', 'Ponte com uma perna'],
+    tip: 'Suba apertando os glúteos, sem arquear a lombar.' },
+  { id: 'isometrica', g: 'B', prio: 4, order: 4, cares: ['joelho'], dose: 'secs', base: [20, 40, 60],
+    muscles: 'Coxas',
+    v: ['Cadeira isométrica alta na parede', 'Cadeira isométrica na parede', 'Cadeira isométrica com coxas paralelas ao chão'],
+    tip: 'Costas inteiras na parede; respire normalmente.' },
+  { id: 'subida', g: 'B', prio: 5, order: 2.5, cares: ['joelho'], dose: 'reps', side: true, base: [8, 10, 10],
+    muscles: 'Coxas · Glúteos',
+    v: ['Subida num degrau baixo', 'Subida na cadeira', 'Subida na cadeira com descida lenta'],
+    tip: 'Pé inteiro apoiado; suba empurrando com a perna da frente.' },
+  { id: 'panturrilha', g: 'B', prio: 6, order: 6, cares: [], dose: 'reps', base: [12, 15, 12],
+    muscles: 'Panturrilhas',
+    v: ['Panturrilha em pé com apoio', 'Panturrilha em pé', 'Panturrilha com uma perna'],
+    tip: 'Suba o mais alto possível e desça devagar.' },
+  { id: 'lateral', g: 'B', prio: 7, order: 7, cares: [], dose: 'reps', side: true, base: [10, 12, 15],
+    muscles: 'Glúteo médio · Quadril',
+    v: ['Elevação lateral de perna deitado', 'Elevação lateral com pausa no alto', 'Elevação lateral com pausa e descida lenta'],
+    tip: 'Quadril empilhado, sem rolar o corpo para trás.' },
+
+  /* ---------- C · Condicionamento ---------- */
+  { id: 'joelhoalto', g: 'C', prio: 1, order: 1, cares: [], dose: 'secs',
+    muscles: 'Coração · Pernas', v: { low: 'Marcha rápida no lugar', high: 'Corrida com joelho alto' },
+    tip: 'Braços acompanham o ritmo das pernas.' },
+  { id: 'agachrapido', g: 'C', prio: 2, order: 2, cares: ['joelho'], dose: 'secs',
+    muscles: 'Pernas · Coração', v: { low: 'Agachamento rápido', high: 'Agachamento com salto' },
+    tip: 'Aterrisse suave, com os joelhos levemente dobrados.' },
+  { id: 'escalador', g: 'C', prio: 3, order: 3, cares: ['punho'], dose: 'secs',
+    muscles: 'Abdômen · Ombros · Coração', v: { low: 'Escalador lento com mãos na cadeira', high: 'Escalador rápido' },
+    tip: 'Quadril na linha dos ombros.' },
+  { id: 'polichinelo', g: 'C', prio: 4, order: 4, cares: [], dose: 'secs',
+    muscles: 'Corpo todo · Coração', v: { low: 'Passo lateral com braços', high: 'Polichinelo' },
+    tip: 'Ritmo constante, respiração solta.' },
+  { id: 'burpee', hard: true, g: 'C', prio: 5, order: 5, cares: ['joelho'], avoid: ['punho'], dose: 'secs',
+    muscles: 'Corpo todo · Coração', v: { low: 'Burpee sem salto e sem flexão', high: 'Burpee completo' },
+    tip: 'Faça devagar se precisar; técnica antes de velocidade.' },
+  { id: 'boxe', g: 'C', prio: 6, order: 6, cares: [], dose: 'secs', move: true,
+    muscles: 'Ombros · Abdômen · Coração', v: { low: 'Boxe de sombra', high: 'Boxe de sombra com deslocamento' },
+    tip: 'Golpes no ar, sem esticar o cotovelo por inteiro.' },
+  { id: 'patinador', g: 'C', prio: 7, order: 7, cares: ['joelho'], dose: 'secs', move: true,
+    muscles: 'Pernas · Glúteos · Coração', v: { low: 'Passo cruzado para os lados', high: 'Patinador (salto lateral)' },
+    tip: 'Aterrisse sobre uma perna, com o joelho macio.' },
+
+  /* ---------- D · Abdômen ---------- */
+  { id: 'prancha', g: 'D', prio: 1, order: 1, cares: ['punho', 'lombar'], safe: true, dose: 'secs', base: [20, 30, 40],
+    muscles: 'Abdômen · Ombros',
+    v: ['Prancha nos joelhos', 'Prancha', 'Prancha com elevação alternada de perna'],
+    tip: 'Glúteos contraídos; quadril nem alto nem caído.' },
+  { id: 'bicicleta', g: 'D', prio: 2, order: 3, cares: ['lombar'], dose: 'secs', base: [20, 30, 30],
+    muscles: 'Abdômen · Oblíquos',
+    v: ['Bicicleta lenta', 'Bicicleta em ritmo médio', 'Bicicleta com pernas mais estendidas'],
+    tip: 'Lombar encostada no chão o tempo todo.' },
+  { id: 'insetomorto', g: 'D', prio: 3, order: 2, cares: [], safe: true, dose: 'reps', side: true, base: [6, 8, 10],
+    muscles: 'Abdômen profundo',
+    v: ['Inseto morto só com as pernas', 'Inseto morto com braço e perna opostos', 'Inseto morto com pernas estendidas'],
+    tip: 'Expire ao estender; a lombar não sai do chão.' },
+  { id: 'pranchalateral', g: 'D', prio: 4, order: 4, cares: ['ombro', 'punho'], dose: 'secs', side: true, base: [15, 25, 30],
+    muscles: 'Oblíquos · Quadril',
+    v: ['Prancha lateral nos joelhos', 'Prancha lateral', 'Prancha lateral com elevação de quadril'],
+    tip: 'Cotovelo logo abaixo do ombro.' },
+  { id: 'crunch', g: 'D', prio: 5, order: 5, cares: [], safe: true, dose: 'reps', base: [10, 12, 15],
+    muscles: 'Abdômen',
+    v: ['Abdominal curto com mãos nas coxas', 'Abdominal curto com mãos no peito', 'Abdominal curto com pausa no alto'],
+    tip: 'Suba só até as escápulas saírem do chão; olhar para o teto.' },
+  { id: 'elevpernas', g: 'D', prio: 6, order: 6, avoid: ['lombar'], cares: [], dose: 'reps', base: [8, 10, 12],
+    muscles: 'Abdômen inferior',
+    v: ['Elevação de pernas com joelhos dobrados', 'Elevação de uma perna esticada por vez', 'Elevação das duas pernas esticadas'],
+    tip: 'Desça devagar e pare antes de a lombar arquear.' },
+  { id: 'canoa', hard: true, g: 'D', prio: 7, order: 7, avoid: ['lombar'], cares: [], dose: 'secs', base: [15, 20, 30],
+    muscles: 'Abdômen',
+    v: ['Canoa com joelhos no peito', 'Canoa com braços no alto', 'Canoa com corpo estendido'],
+    tip: 'Lombar colada no chão; se ela sair, dobre os joelhos.' },
+  { id: 'escaladorlento', g: 'D', prio: 8, order: 8, cares: ['punho'], dose: 'secs', base: [20, 30, 30],
+    muscles: 'Abdômen · Ombros',
+    v: ['Escalador lento com mãos na cadeira', 'Escalador lento no chão', 'Escalador cruzado'],
+    tip: 'Joelho em direção ao cotovelo oposto, sem pressa.' }
+];
+
+const GROUPS = {
+  A: { name: 'Superiores', focus: 'Peito, costas, ombros e braços' },
+  B: { name: 'Inferiores', focus: 'Coxas, glúteos e panturrilhas' },
+  C: { name: 'Condicionamento', focus: 'Fôlego, coração e resistência' },
+  D: { name: 'Abdômen', focus: 'Tronco firme que protege a coluna' },
+  AB: { name: 'Corpo todo', focus: 'Superiores e inferiores no mesmo treino' }
+};
+
+if (typeof module !== 'undefined') module.exports = { BANK, GROUPS };
+
+/* ===== Motor do gerador de treino =====
+   Planner.generate(perfil) → plano. Função pura: não usa a página, só os dados de bank.js. */
+const Planner = (() => {
+  const _BANK = typeof BANK !== 'undefined' ? BANK : require('./bank.js').BANK;
+  const _GROUPS = typeof GROUPS !== 'undefined' ? GROUPS : require('./bank.js').GROUPS;
+
+  const DAY_NAMES = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  const DAY_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+  const DEFAULT_DAYS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+  const SEQ = { 2: ['AB', 'C'], 3: ['A', 'B', 'C'], 4: ['A', 'B', 'C', 'A'], 5: ['A', 'B', 'C', 'A', 'B'], 6: ['A', 'B', 'C', 'A', 'B', 'C'] };
+  const CARE_NAME = { joelho: 'do joelho', ombro: 'do ombro', lombar: 'da lombar', punho: 'do punho' };
+  const PENALTY = 6; // exercícios que pedem cuidado vão para o fim da fila (menos o principal do grupo)
+  const SIZE = { 15: 4, 25: 5, 40: 6 };
+
+  /* ---------- leitura do perfil ---------- */
+  function analyze(p) {
+    const notes = [];
+    let level = (p.exp | 0) + 1;
+    const cares = p.cares || [];
+    const drop = [];
+    if (p.age < 18) drop.push('idade abaixo de 18');
+    if (p.age >= 60) drop.push('idade a partir de 60');
+    if (cares.length) drop.push('área que pede cuidado');
+    if (drop.length && level > 1) { level -= 1; notes.push(`Começamos um nível abaixo da sua experiência (${drop.join(' e ')}). Ele sobe conforme você evolui.`); }
+
+    const bmi = p.height && p.weight ? p.weight / Math.pow(p.height / 100, 2) : null;
+    const why = [];
+    if (p.jump === false) why.push('você preferiu sem impacto');
+    if (p.age >= 55) why.push('idade a partir de 55');
+    if (cares.includes('joelho')) why.push('cuidado com o joelho');
+    if (bmi && bmi >= 30) why.push('proteção das articulações');
+    const noImpact = why.length > 0;
+    if (noImpact) notes.push(`Sem saltos: ${why.filter((x, i, a) => a.indexOf(x) === i).join(', ')}.`);
+    if (p.space === 'small') notes.push('Espaço pequeno: nenhum exercício precisa de deslocamento.');
+    if (p.age < 18) notes.push('Menor de 18: treine com a ciência de um responsável e sem exagerar.');
+    if (p.age >= 60) notes.push('A partir de 60: aquecimento mais longo e versões mais suaves por padrão.');
+    return { level, noImpact, cares, notes, bmi };
+  }
+
+  /* ---------- prescrição ---------- */
+  const GOAL = {
+    forca: { label: 'Ganhar força', format: 'sets', tempo: 'descida em 3 s' },
+    cond: { label: 'Condicionamento', format: 'circuit' },
+    peso: { label: 'Emagrecer com saúde', format: 'circuit' },
+    mob: { label: 'Mobilidade e postura', format: 'sets', tempo: 'amplitude máxima, ritmo lento' }
+  };
+  function restFor(goal, l) {
+    if (goal === 'forca') return l === 3 ? 90 : 75;
+    if (goal === 'cond') return l === 1 ? 30 : 20;
+    if (goal === 'peso') return [45, 40, 30][l - 1];
+    return 30;
+  }
+  function setsFor(l, minutes) { return l === 1 ? 2 : l === 3 && minutes === 40 ? 4 : 3; }
+  function dose(ex, goal, l) {
+    const b = ex.base[l - 1];
+    if (ex.dose === 'secs') {
+      if (goal === 'cond') return { secs: Math.max(b, [30, 40, 45][l - 1]) };
+      if (goal === 'peso') return { secs: b + 5 };
+      if (goal === 'mob') return { secs: b + 10 };
+      return { secs: b };
+    }
+    if (goal === 'cond') return { secs: [30, 40, 45][l - 1] };
+    if (goal === 'peso') return { reps: l === 1 ? Math.min(10, Math.max(8, b)) : Math.min(15, b + 3) };
+    if (goal === 'mob') return { reps: Math.max(6, b - 2) };
+    return { reps: b };
+  }
+
+  /* ---------- escolha dos exercícios ---------- */
+  function pick(group, a, p, n) {
+    const pool = _BANK.filter((e) => e.g === group && !(e.avoid || []).some((c) => a.cares.includes(c)));
+    const lombar = a.cares.includes('lombar');
+    const ranked = pool.map((e) => {
+      const hit = e.cares.filter((c) => a.cares.includes(c));
+      let score = e.prio;
+      if (hit.length && e.prio !== 1) score += PENALTY;
+      if (group === 'D' && lombar && e.safe) score -= 10;
+      if (e.hard && (p.age >= 60 || p.age < 14)) score += PENALTY;
+      return { e, hit, score };
+    }).sort((x, y) => x.score - y.score);
+    return ranked.slice(0, n).sort((x, y) => x.e.order - y.e.order);
+  }
+  function itemFor(r, a, p, group, extra) {
+    const { e, hit } = r;
+    const l = a.level;
+    if (group === 'C') {
+      let high = !a.noImpact && !hit.length;
+      const why = [];
+      if (!high) why.push(hit.length ? `versão adaptada por causa ${CARE_NAME[hit[0]]}` : 'versão sem impacto');
+      if (high && e.move && p.space === 'small') { high = false; why.push('sem deslocamento: espaço pequeno'); }
+      return { id: e.id, name: high ? e.v.high : e.v.low, muscles: e.muscles, tip: e.tip, impact: high, why: why.join(' · '), ...extra };
+    }
+    const idx = hit.length ? 0 : l - 1;
+    const why = hit.length ? `versão leve por causa ${CARE_NAME[hit[0]]}` : '';
+    return { id: e.id, name: e.v[idx], variant: idx, muscles: e.muscles, tip: e.tip, side: !!e.side, why, _ex: e };
+  }
+
+  function estimate(w, goal) {
+    // segundos aproximados de trabalho + descanso
+    const perRep = goal === 'forca' || goal === 'mob' ? 4 : 3;
+    let t = 0;
+    w.items.forEach((it) => { const work = (it.secs || it.reps * perRep) * (it.side ? 2 : 1); t += w.sets * (work + w.rest); });
+    if (w.finisher) w.finisher.items.forEach((it) => { t += it.secs + 15; });
+    return Math.round((t + (w.warm + w.cool) * 60) / 60);
+  }
+
+  function strength(group, a, p, n) {
+    const l = a.level, goal = p.goal;
+    const g = GOAL[goal];
+    const w = {
+      key: group, name: _GROUPS[group].name, focus: _GROUPS[group].focus,
+      format: g.format, sets: setsFor(l, p.minutes), rest: restFor(goal, l), tempo: g.tempo || null,
+      warm: p.age >= 60 ? 5 : 3, cool: goal === 'mob' ? 5 : 2, items: []
+    };
+    let list;
+    if (group === 'AB') {
+      const na = Math.ceil(n / 2);
+      list = pick('A', a, p, na).concat(pick('B', a, p, n - na));
+    } else list = pick(group, a, p, n);
+    w.items = list.map((r) => { const it = itemFor(r, a, p, group); Object.assign(it, dose(it._ex, goal, l)); delete it._ex; return it; });
+    if (goal === 'peso' && p.minutes >= 25) {
+      w.finisher = { label: 'Bloco final de condicionamento', rounds: 1, items: pick('C', a, p, 2).map((r) => itemFor(r, a, p, 'C', { secs: 30 })) };
+    }
+    w.minutes = estimate(w, goal); w._goal = goal;
+    return w;
+  }
+
+  function conditioning(a, p, n) {
+    const l = a.level;
+    const work = (p.goal === 'cond' ? [30, 40, 45] : [30, 35, 40])[l - 1];
+    const w = {
+      key: 'C', name: _GROUPS.C.name, focus: _GROUPS.C.focus, format: 'circuit',
+      sets: l === 1 ? 2 : l === 3 && p.minutes === 40 ? 4 : 3, rest: l === 1 ? 30 : 20, tempo: null,
+      warm: p.age >= 60 ? 5 : 3, cool: p.goal === 'mob' ? 5 : 2, items: []
+    };
+    w.items = pick('C', a, p, n).map((r) => itemFor(r, a, p, 'C', { secs: work }));
+    w.minutes = estimate(w, p.goal); w._goal = p.goal;
+    return w;
+  }
+
+  function abs(a, p) {
+    const l = a.level, n = p.minutes === 15 ? 3 : 4;
+    const w = {
+      key: 'D', name: _GROUPS.D.name, focus: _GROUPS.D.focus, format: 'circuit', optional: true,
+      sets: l === 1 ? 2 : 3, rest: 20, tempo: null, warm: 1, cool: 1, items: []
+    };
+    w.items = pick('D', a, p, n).map((r) => { const it = itemFor(r, a, p, 'D'); const e = it._ex; delete it._ex; it[e.dose] = e.base[l - 1]; return it; });
+    w.minutes = estimate(w, 'cond');
+    return w;
+  }
+
+  // ajusta para caber no tempo escolhido: primeiro tira exercícios (mínimo 3), depois séries (mínimo 2), depois encurta o descanso
+  function fit(build, minutes, n0, minRest) {
+    const limit = minutes * 1.2;
+    let n = n0, w = build(n);
+    while (w.minutes > limit && n > 3) { n -= 1; w = build(n); }
+    while (w.minutes > limit && w.sets > 2) { w.sets -= 1; w.minutes = estimate(w, w._goal); }
+    while (w.minutes > limit && w.rest > minRest) { w.rest = Math.max(minRest, w.rest - 15); w.minutes = estimate(w, w._goal); }
+    delete w._goal;
+    return w;
+  }
+
+  /* ---------- semana ---------- */
+  function week(days, p) {
+    const d = days.slice().sort((x, y) => x - y);
+    const base = SEQ[d.length];
+    // gira a sequência até o mesmo treino não cair em dias seguidos (inclusive domingo → segunda)
+    let seq = base;
+    for (let r = 0; r < base.length; r++) {
+      const s = base.slice(r).concat(base.slice(0, r));
+      let ok = true;
+      for (let i = 0; i < d.length; i++) {
+        const j = (i + 1) % d.length;
+        const gap = j === 0 ? d[0] + 7 - d[i] : d[j] - d[i];
+        if (gap === 1 && s[i] === s[j]) ok = false;
+      }
+      if (ok) { seq = s; break; }
+    }
+    const plan = d.map((day, i) => ({ day, keys: [seq[i]] }));
+    // treino D: depois de A e C (ou do corpo todo e C); 1 vez para quem está começando, até 3 para os demais
+    const want = (p.exp | 0) === 0 ? 1 : 3;
+    let placed = 0;
+    ['A', 'C', 'AB'].forEach((k) => plan.forEach((x) => { if (placed < want && x.keys[0] === k && x.keys.length === 1) { x.keys.push('D'); placed++; } }));
+    return plan;
+  }
+
+  /* ---------- plano completo ---------- */
+  function generate(p) {
+    const a = analyze(p);
+    const n0 = SIZE[p.minutes] || 5;
+    const days = p.days && p.days.length >= 2 ? p.days : DEFAULT_DAYS[3];
+    const workouts = {};
+    const keys = days.length === 2 ? ['AB', 'C'] : ['A', 'B', 'C'];
+    keys.forEach((k) => {
+      workouts[k] = k === 'C' ? fit((n) => conditioning(a, p, n), p.minutes, n0, 15) : fit((n) => strength(k, a, p, n), p.minutes, n0, p.goal === 'forca' ? 45 : 20);
+    });
+    workouts.D = abs(a, p);
+    const notes = a.notes.slice();
+    notes.unshift(`Objetivo: ${GOAL[p.goal].label.toLowerCase()}. ${GOAL[p.goal].format === 'circuit' ? 'Treinos em circuito, um exercício atrás do outro.' : 'Série por série, com descanso entre elas.'}`);
+    return {
+      v: 1, created: new Date().toISOString(),
+      level: a.level, noImpact: a.noImpact, goal: p.goal, minutes: p.minutes,
+      notes, workouts, week: week(days, p), phase: 1
+    };
+  }
+
+  /* ---------- textos ---------- */
+  function doseText(it, w) {
+    const amt = it.secs ? `${it.secs} s` : `${it.reps}`;
+    const side = it.side ? ' por lado' : '';
+    if (w.format === 'circuit') return `${amt}${side}`;
+    return `${w.sets} × ${amt}${side}`;
+  }
+  function formatText(w) {
+    if (w.format === 'circuit') return `Circuito · ${w.sets} voltas · ${w.rest} s de descanso entre exercícios`;
+    return `${w.sets} séries · ${w.rest} s de descanso${w.tempo ? ' · ' + w.tempo : ''}`;
+  }
+
+  return { generate, analyze, doseText, formatText, DAY_NAMES, DAY_SHORT, DEFAULT_DAYS, GOAL };
+})();
+
+if (typeof module !== 'undefined') module.exports = { Planner };
 
 /* ===== Figura de demonstração (vetorial, cinemática inversa de 2 ossos) ===== */
 const Figure = (() => {
@@ -1222,7 +1786,7 @@ const Opening = (() => {
     dock.hidden = !inApp; document.body.classList.toggle('has-dock', inApp);
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
+    if (name === 'plan') renderPlan(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
     const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function go(name) {
@@ -1248,39 +1812,157 @@ const Opening = (() => {
   if (reduced) { Opening.still(Opening.T.title + 1); showTitle(); } else { Opening.play(); }
   skipBtn.addEventListener('click', () => Opening.skip());
   addEventListener('keydown', (e) => { if (current === 'opening' && !Opening.isDone() && (e.key === 'Escape' || e.key === 'Enter')) Opening.skip(); });
-  $('#startBtn').addEventListener('click', () => { Opening.stop(); go(S().profile ? 'hq' : 'profile'); });
+  $('#startBtn').addEventListener('click', () => { Opening.stop(); if (st2().plan) go('plan'); else startOnboard(); });
 
-  /* ---------- identificação ---------- */
-  const form = $('#profileForm');
+  /* ---------- recrutamento: perguntas, uma por tela ---------- */
+  const KEY2 = 'p007.v2';
+  let st = null;
+  function st2() {
+    if (st) return st;
+    try { st = JSON.parse(localStorage.getItem(KEY2)) || {}; } catch (e) { st = {}; }
+    return st;
+  }
+  function save2() { try { localStorage.setItem(KEY2, JSON.stringify(st)); } catch (e) { /* segue em memória */ } }
+
+  const obForm = $('#obForm'), steps = $$('.ob-step', obForm);
+  let obI = 0;
+  function obShow(i, dir) {
+    obI = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach((s, k) => { s.hidden = k !== obI; s.classList.remove('from-left', 'from-right'); });
+    const cur = steps[obI];
+    if (!reduced && dir) { void cur.offsetWidth; cur.classList.add(dir > 0 ? 'from-right' : 'from-left'); }
+    $('#obFill').style.transform = `scaleX(${(obI + 1) / steps.length})`;
+    $('#obCount').textContent = `${obI + 1} de ${steps.length}`;
+    $('span', $('#obNext')).textContent = obI === steps.length - 1 ? 'Gerar meu plano' : 'Avançar';
+    const f = cur.querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || cur.querySelector('input');
+    if (f && dir) setTimeout(() => f.focus({ preventScroll: true }), 30);
+  }
   function ageNotice() {
     const a = Number($('#fAge').value), n = $('#ageNotice');
     let msg = '';
-    if (a && a < 18) msg = 'Menor de 18: treine com a ciência de um responsável e sem exagerar na carga.';
-    else if (a >= 60) msg = 'Aos 60 ou mais, o programa reduz o volume e destaca as versões mais suaves.';
+    if (a >= 12 && a < 18) msg = 'Menor de 18: treine com a ciência de um responsável e sem exagerar.';
+    else if (a >= 60 && a <= 90) msg = 'A partir de 60, o plano começa com versões mais suaves e aquecimento mais longo.';
     n.hidden = !msg; n.textContent = msg;
   }
-  $('#fAge').addEventListener('input', ageNotice);
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const age = parseInt($('#fAge').value, 10), err = $('#eAge');
-    if (!age || age < 12 || age > 90) {
-      err.textContent = !age ? 'Informe sua idade.' : age < 12 ? 'O programa é para quem tem 12 anos ou mais.' : 'Confira a idade informada.';
-      $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return;
+  const num = (id) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : null; };
+  const err = (id, msg, field) => { $(id).textContent = msg; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } return false; };
+  const clear = (id, ...fields) => { $(id).textContent = ''; fields.forEach((f) => f.removeAttribute('aria-invalid')); return true; };
+  function validate(name) {
+    if (name === 'age') {
+      const a = num('#fAge'), f = $('#fAge');
+      if (!a) return err('#eAge', 'Informe sua idade.', f);
+      if (a < 12) return err('#eAge', 'O programa é para quem tem 12 anos ou mais.', f);
+      if (a > 90) return err('#eAge', 'Confira a idade informada.', f);
+      return clear('#eAge', f);
     }
-    err.textContent = ''; $('#fAge').removeAttribute('aria-invalid');
-    const val = (id) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : null; };
-    S().profile = {
-      code: ($('#fCode').value.trim() || 'Agente').slice(0, 14), age,
-      height: val('#fHeight'), weight: val('#fWeight'),
-      exp: parseInt(form.elements.exp.value, 10),
-      limits: $$('input[name="limit"]:checked').map((i) => i.value)
+    if (name === 'body') {
+      const h = num('#fHeight'), w = num('#fWeight');
+      if (h !== null && (h < 100 || h > 230)) return err('#eBody', 'Altura entre 100 e 230 cm, ou deixe em branco.', $('#fHeight'));
+      if (w !== null && (w < 30 || w > 250)) return err('#eBody', 'Peso entre 30 e 250 kg, ou deixe em branco.', $('#fWeight'));
+      return clear('#eBody', $('#fHeight'), $('#fWeight'));
+    }
+    if (name === 'days') {
+      const n = dayVals().length;
+      if (n < 2) return err('#eDays', 'Escolha pelo menos 2 dias.');
+      if (n > 6) return err('#eDays', 'Deixe pelo menos 1 dia de descanso.');
+      return clear('#eDays');
+    }
+    return true;
+  }
+  const dayVals = () => $$('#fDays input:checked').map((i) => +i.value);
+  function daysCount() { const n = dayVals().length; $('#daysCount').textContent = n === 1 ? '1 dia escolhido' : `${n} dias escolhidos`; }
+  $('#fDays').addEventListener('change', () => { daysCount(); if ($('#eDays').textContent) validate('days'); });
+  $('#fAge').addEventListener('input', ageNotice);
+  $$('[data-step-age]').forEach((b) => b.addEventListener('click', () => {
+    const f = $('#fAge'); f.value = Math.max(12, Math.min(90, (num('#fAge') || 30) + Number(b.dataset.stepAge))); ageNotice(); clear('#eAge', f);
+  }));
+  $('#codeIdeas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#fCode').value = b.textContent; $('#fCode').focus(); } });
+  $('#fCares').addEventListener('change', (e) => {
+    const none = $('#careNone');
+    if (e.target === none && none.checked) $$('#fCares input').forEach((i) => { if (i !== none) i.checked = false; });
+    else if (e.target !== none) none.checked = !$$('#fCares input').some((i) => i !== none && i.checked);
+  });
+  $('#obBack').addEventListener('click', () => { if (obI === 0) go(st2().plan ? 'plan' : 'opening'); else obShow(obI - 1, -1); });
+  obForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate(steps[obI].dataset.step)) return;
+    if (obI < steps.length - 1) { obShow(obI + 1, 1); return; }
+    const val = (n) => obForm.elements[n].value;
+    const profile = {
+      code: ($('#fCode').value.trim() || 'Agente').slice(0, 14), age: num('#fAge'),
+      height: num('#fHeight'), weight: num('#fWeight'),
+      exp: +val('exp'), goal: val('goal'), days: dayVals(), minutes: +val('minutes'),
+      cares: $$('#fCares input:checked').map((i) => i.value).filter((v) => v !== 'none'),
+      space: val('space'), jump: val('jump') === '1'
     };
-    save(); go('hq');
+    const s = st2(); s.profile = profile; s.plan = Planner.generate(profile); save2();
+    planTab = 0; go('plan');
   });
-  $('#editProfile').addEventListener('click', () => {
-    const p = S().profile; if (p) { $('#fCode').value = p.code === 'Agente' ? '' : p.code; $('#fAge').value = p.age; $('#fHeight').value = p.height || ''; $('#fWeight').value = p.weight || ''; form.elements.exp.value = String(p.exp); $$('input[name="limit"]').forEach((i) => { i.checked = (p.limits || []).includes(i.value); }); ageNotice(); }
-    go('profile');
+  function fillOnboard() {
+    const p = st2().profile; if (!p) return;
+    $('#fCode').value = p.code === 'Agente' ? '' : p.code; $('#fAge').value = p.age;
+    $('#fHeight').value = p.height || ''; $('#fWeight').value = p.weight || '';
+    ['exp', 'goal', 'minutes', 'space'].forEach((n) => { obForm.elements[n].value = String(p[n]); });
+    obForm.elements.jump.value = p.jump ? '1' : '0';
+    $$('#fDays input').forEach((i) => { i.checked = p.days.includes(+i.value); });
+    $$('#fCares input').forEach((i) => { i.checked = i.value === 'none' ? !p.cares.length : p.cares.includes(i.value); });
+    ageNotice();
+  }
+  function startOnboard() { fillOnboard(); daysCount(); obShow(0); go('onboard'); }
+  obShow(0); daysCount();
+
+  /* ---------- plano gerado ---------- */
+  let planTab = 0;
+  const ORDER = ['A', 'B', 'AB', 'C', 'D'];
+  function renderPlan() {
+    const { profile: p, plan } = st2(); if (!plan) return;
+    const keys = ORDER.filter((k) => plan.workouts[k]);
+    $('#planTitle').textContent = `Seu plano, Agente ${p.code}`;
+    const lvl = ['', 'leve', 'intermediário', 'avançado'][plan.level];
+    $('#planLede').textContent = `${keys.length} treinos montados para você · nível ${lvl} · ${plan.minutes} min por treino · fase 1 de 3.`;
+    $('#planWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
+      const x = plan.week.find((w) => w.day === i);
+      return `<li class="${x ? 'on' : ''}"><span class="wd">${d}</span>${x ? x.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${k === 'AB' ? 'A+B' : k}</b>`).join('') : '<span class="rest"><span aria-hidden="true">—</span><span class="sr-only">descanso</span></span>'}</li>`;
+    }).join('');
+    $('#planNotes').innerHTML = plan.notes.map((n) => `<li>${n}</li>`).join('');
+    $('#planTabs').innerHTML = keys.map((k, i) => {
+      const w = plan.workouts[k];
+      return `<button type="button" role="tab" id="pt-${k}" aria-controls="pc-${k}" aria-selected="${i === planTab}" tabindex="${i === planTab ? 0 : -1}"><span class="lt">${k === 'AB' ? 'A+B' : k}</span><span class="nm">${w.name}</span></button>`;
+    }).join('');
+    $('#planCards').innerHTML = keys.map((k, i) => {
+      const w = plan.workouts[k];
+      const row = (it) => `<li><span class="nm">${it.name}</span><span class="dose">${Planner.doseText(it, w)}</span>${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="mus">${it.muscles}</span></li>`;
+      return `<article class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
+        <header><p class="wk">Treino ${k === 'AB' ? 'A+B' : k}${w.optional ? ' · opcional' : ''}</p><h3>${w.name}</h3><p class="focus">${w.focus}</p>
+          <p class="meta"><span>≈ ${w.minutes} min</span><span>${w.items.length} exercícios</span></p></header>
+        <p class="fmt">${Planner.formatText(w)}</p>
+        <p class="warm"><b>Aquecimento · ${w.warm} min</b> Marcha no lugar, círculos de ombros e de quadril, gato-e-vaca.</p>
+        <ol class="wlist">${w.items.map(row).join('')}</ol>
+        ${w.finisher ? `<p class="fin-t">${w.finisher.label} · 1 volta</p><ol class="wlist">${w.finisher.items.map(row).join('')}</ol>` : ''}
+        <p class="warm"><b>Volta à calma · ${w.cool} min</b> Respiração lenta e alongamento das partes trabalhadas.</p>
+      </article>`;
+    }).join('');
+  }
+  function setPlanTab(i, focus) {
+    const tabs = $$('#planTabs button'); planTab = (i + tabs.length) % tabs.length;
+    tabs.forEach((b, k) => { const on = k === planTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    $$('#planCards .wcard').forEach((c, k) => { c.hidden = k !== planTab; });
+    if (focus) tabs[planTab].focus();
+  }
+  $('#planTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPlanTab($$('#planTabs button').indexOf(b)); });
+  $('#planTabs').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); setPlanTab(planTab + 1, true); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setPlanTab(planTab - 1, true); }
   });
+  $('#redo').addEventListener('click', startOnboard);
+  let wipe2 = false;
+  $('#wipePlan').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!wipe2) { wipe2 = true; b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { wipe2 = false; b.textContent = 'Apagar meus dados'; }, 4000); return; }
+    st = {}; try { localStorage.removeItem(KEY2); } catch (_) {}
+    location.reload();
+  });
+  $('#editProfile').addEventListener('click', startOnboard);
 
   /* ---------- progresso ---------- */
   const dossierById = (id) => DOSSIERS.find((d) => d.id === id);
@@ -1524,7 +2206,7 @@ const Opening = (() => {
   });
 
   /* ---------- início ---------- */
-  window.__p007 = { go, S, Opening, Figure, openSheet };
+  window.__p007 = { go, S, st2, Planner, Opening, Figure, openSheet };
   // dados já existentes: a abertura continua sendo a porta de entrada
 })();
 

@@ -23,6 +23,8 @@
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5l7 7-7 7"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM17 6v12"/></symbol>
 </svg>
 
@@ -43,55 +45,143 @@
   </section>
 
   <!-- IDENTIFICAÇÃO -->
-  <section id="profile" class="view" aria-labelledby="profileTitle">
-    <div class="profile-wrap">
-      <div class="profile-intro">
-        <div class="insignia" data-letter="V" aria-hidden="true"></div>
-        <h2 id="profileTitle">Identificação do agente</h2>
-        <p class="lede">Poucos dados e você entra na central. Altura e peso são opcionais, ficam só neste aparelho e nunca servem para comparar corpos.</p>
-        <p class="agent-line"><strong>Dir. Vale</strong> — “Preciso saber com quem estou falando e o que o seu corpo aguenta hoje. O resto é comigo.”</p>
+  <!-- RECRUTAMENTO: perguntas, uma por tela -->
+  <section id="onboard" class="view" aria-labelledby="obTitle">
+    <div class="ob">
+      <div class="ob-top">
+        <button class="icon-btn" id="obBack" type="button" aria-label="Voltar"><svg class="ic"><use href="#i-left"/></svg></button>
+        <div class="ob-bar" aria-hidden="true"><i id="obFill"></i></div>
+        <span class="ob-count" id="obCount" aria-live="polite">1 de 10</span>
       </div>
-      <form id="profileForm" class="form" novalidate>
-        <div class="field">
-          <label for="fCode">Nome de código</label>
-          <input id="fCode" name="code" type="text" maxlength="14" autocomplete="nickname" placeholder="Como devemos chamar você?">
-        </div>
-        <div class="row">
-          <div class="field">
-            <label for="fAge">Idade</label>
-            <input id="fAge" name="age" type="number" inputmode="numeric" min="12" max="90" placeholder="anos" required>
-            <p class="err" id="eAge" role="alert"></p>
-          </div>
-          <div class="field">
-            <label for="fHeight">Altura <span class="opt">opcional</span></label>
-            <input id="fHeight" name="height" type="number" inputmode="numeric" min="100" max="230" placeholder="cm">
-          </div>
-          <div class="field">
-            <label for="fWeight">Peso <span class="opt">opcional</span></label>
-            <input id="fWeight" name="weight" type="number" inputmode="numeric" min="30" max="250" placeholder="kg">
-          </div>
-        </div>
-        <fieldset class="field">
-          <legend>Experiência com exercício</legend>
-          <div class="seg" id="expSeg">
-            <label><input type="radio" name="exp" value="0" checked><span>Estou começando</span></label>
-            <label><input type="radio" name="exp" value="1"><span>Treino às vezes</span></label>
-            <label><input type="radio" name="exp" value="2"><span>Treino toda semana</span></label>
+      <h2 class="sr-only" id="obTitle">Recrutamento</h2>
+      <form id="obForm" novalidate>
+        <fieldset class="ob-step" data-step="code">
+          <legend class="q">Como devemos chamar você?</legend>
+          <p class="lede">Seu nome de código aparece no plano e nos relatórios.</p>
+          <input id="fCode" class="big-input" type="text" maxlength="14" autocomplete="nickname" placeholder="Nome de código" aria-label="Nome de código">
+          <div class="chips ideas" id="codeIdeas" aria-label="Sugestões">
+            <button type="button">Falcão</button><button type="button">Lince</button><button type="button">Sombra</button><button type="button">Atlas</button><button type="button">Corvo</button>
           </div>
         </fieldset>
-        <fieldset class="field">
-          <legend>Algo que pede cuidado? <span class="opt">voluntário</span></legend>
-          <div class="chips" id="limitChips">
-            <label><input type="checkbox" name="limit" value="joelho"><span>Joelhos</span></label>
-            <label><input type="checkbox" name="limit" value="ombro"><span>Ombros</span></label>
-            <label><input type="checkbox" name="limit" value="lombar"><span>Lombar</span></label>
-            <label><input type="checkbox" name="limit" value="punho"><span>Punhos</span></label>
+
+        <fieldset class="ob-step" data-step="age">
+          <legend class="q">Qual é a sua idade?</legend>
+          <p class="lede">A idade ajusta o volume, o impacto e os avisos de segurança.</p>
+          <div class="stepper">
+            <button type="button" class="icon-btn" data-step-age="-1" aria-label="Diminuir idade"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <input id="fAge" type="number" inputmode="numeric" min="12" max="90" value="30" aria-label="Idade em anos" aria-describedby="eAge">
+            <button type="button" class="icon-btn" data-step-age="1" aria-label="Aumentar idade"><svg class="ic"><use href="#i-plus"/></svg></button>
+          </div>
+          <p class="err" id="eAge" role="alert"></p>
+          <p class="notice" id="ageNotice" hidden></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="body">
+          <legend class="q">Altura e peso</legend>
+          <p class="lede">Opcional. Serve só para proteger suas articulações na escolha dos exercícios. Fica neste aparelho e nunca aparece como número na tela.</p>
+          <div class="pair">
+            <label class="unit"><span>Altura</span><input id="fHeight" type="number" inputmode="numeric" min="100" max="230" placeholder="—"><em>cm</em></label>
+            <label class="unit"><span>Peso</span><input id="fWeight" type="number" inputmode="numeric" min="30" max="250" placeholder="—"><em>kg</em></label>
+          </div>
+          <p class="err" id="eBody" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="exp">
+          <legend class="q">Qual é a sua experiência com exercício?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="exp" value="0" checked><span><b>Estou começando</b><small>Pouca ou nenhuma rotina de treino.</small></span></label>
+            <label class="option"><input type="radio" name="exp" value="1"><span><b>Treino às vezes</b><small>Algumas vezes por mês.</small></span></label>
+            <label class="option"><input type="radio" name="exp" value="2"><span><b>Treino toda semana</b><small>Já tenho ritmo e boa técnica.</small></span></label>
           </div>
         </fieldset>
-        <p class="notice" id="ageNotice" hidden></p>
-        <button class="btn btn-gold btn-wide" type="submit"><span>Emitir credencial</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+
+        <fieldset class="ob-step" data-step="goal">
+          <legend class="q">Qual é o seu objetivo principal?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="goal" value="forca" checked><span><b>Ganhar força</b><small>Menos repetições, mais controle.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="cond"><span><b>Condicionamento</b><small>Fôlego e resistência, em circuito.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="peso"><span><b>Emagrecer com saúde</b><small>Circuitos e mais condicionamento.</small></span></label>
+            <label class="option"><input type="radio" name="goal" value="mob"><span><b>Mobilidade e postura</b><small>Ritmo calmo, amplitude e alongamento.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="days">
+          <legend class="q">Em quais dias você vai treinar?</legend>
+          <p class="lede">Escolha de 2 a 6 dias. Os treinos são distribuídos para não repetir o mesmo em dias seguidos.</p>
+          <div class="days" id="fDays">
+            <label><input type="checkbox" value="0" checked><span>Seg</span></label><label><input type="checkbox" value="1"><span>Ter</span></label><label><input type="checkbox" value="2" checked><span>Qua</span></label><label><input type="checkbox" value="3"><span>Qui</span></label><label><input type="checkbox" value="4" checked><span>Sex</span></label><label><input type="checkbox" value="5"><span>Sáb</span></label><label><input type="checkbox" value="6"><span>Dom</span></label>
+          </div>
+          <p class="days-count" id="daysCount" aria-live="polite"></p>
+          <p class="err" id="eDays" role="alert"></p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="minutes">
+          <legend class="q">Quanto tempo por treino?</legend>
+          <div class="options options-row">
+            <label class="option"><input type="radio" name="minutes" value="15"><span><b>15 min</b><small>Rápido e direto.</small></span></label>
+            <label class="option"><input type="radio" name="minutes" value="25" checked><span><b>25 min</b><small>O equilíbrio.</small></span></label>
+            <label class="option"><input type="radio" name="minutes" value="40"><span><b>40 min</b><small>Treino completo.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="cares">
+          <legend class="q">Alguma área pede cuidado?</legend>
+          <p class="lede">As áreas marcadas recebem versões mais leves e seguras dos exercícios.</p>
+          <div class="chips chips-check" id="fCares">
+            <label><input type="checkbox" value="joelho"><span>Joelhos</span></label>
+            <label><input type="checkbox" value="ombro"><span>Ombros</span></label>
+            <label><input type="checkbox" value="lombar"><span>Lombar</span></label>
+            <label><input type="checkbox" value="punho"><span>Punhos</span></label>
+            <label><input type="checkbox" value="none" id="careNone" checked><span>Nenhuma</span></label>
+          </div>
+          <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="space">
+          <legend class="q">Quanto espaço você tem?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="space" value="ok" checked><span><b>Tenho espaço</b><small>Dá para dar alguns passos para os lados.</small></span></label>
+            <label class="option"><input type="radio" name="space" value="small"><span><b>Espaço pequeno</b><small>Só o tamanho de um tapete.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ob-step" data-step="jump">
+          <legend class="q">Pode pular durante o treino?</legend>
+          <div class="options">
+            <label class="option"><input type="radio" name="jump" value="1" checked><span><b>Posso pular</b><small>Saltos entram no condicionamento.</small></span></label>
+            <label class="option"><input type="radio" name="jump" value="0"><span><b>Prefiro sem impacto</b><small>Bom para apartamento ou articulações sensíveis.</small></span></label>
+          </div>
+        </fieldset>
+
+        <div class="ob-foot">
+          <button class="btn btn-gold btn-wide" id="obNext" type="submit"><span>Avançar</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </div>
       </form>
+    </div>
+  </section>
+
+  <!-- PLANO GERADO -->
+  <section id="plan" class="view" aria-labelledby="planTitle">
+    <div class="page plan">
+      <header class="plan-head">
+        <h2 id="planTitle"></h2>
+        <p class="lede" id="planLede"></p>
+      </header>
+      <section class="plan-week" aria-labelledby="weekT">
+        <h3 id="weekT">Sua semana</h3>
+        <ol class="week7" id="planWeek"></ol>
+      </section>
+      <section class="plan-notes" aria-labelledby="notesT">
+        <h3 id="notesT">Como montamos</h3>
+        <ul id="planNotes"></ul>
+      </section>
+      <div class="plan-tabs" role="tablist" aria-label="Treinos" id="planTabs"></div>
+      <div id="planCards"></div>
+      <div class="plan-actions">
+        <button class="btn btn-ghost" id="redo" type="button">Refazer respostas</button>
+        <button class="btn btn-ghost" id="wipePlan" type="button">Apagar meus dados</button>
+      </div>
+      <p class="fine">Este programa não substitui orientação profissional. Pare diante de dor aguda, tontura ou falta de ar.</p>
     </div>
   </section>
 

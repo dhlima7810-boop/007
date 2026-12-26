@@ -43,7 +43,7 @@
     dock.hidden = !inApp; document.body.classList.toggle('has-dock', inApp);
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
+    if (name === 'plan') renderPlan(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
     const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   function go(name) {
@@ -69,39 +69,157 @@
   if (reduced) { Opening.still(Opening.T.title + 1); showTitle(); } else { Opening.play(); }
   skipBtn.addEventListener('click', () => Opening.skip());
   addEventListener('keydown', (e) => { if (current === 'opening' && !Opening.isDone() && (e.key === 'Escape' || e.key === 'Enter')) Opening.skip(); });
-  $('#startBtn').addEventListener('click', () => { Opening.stop(); go(S().profile ? 'hq' : 'profile'); });
+  $('#startBtn').addEventListener('click', () => { Opening.stop(); if (st2().plan) go('plan'); else startOnboard(); });
 
-  /* ---------- identificação ---------- */
-  const form = $('#profileForm');
+  /* ---------- recrutamento: perguntas, uma por tela ---------- */
+  const KEY2 = 'p007.v2';
+  let st = null;
+  function st2() {
+    if (st) return st;
+    try { st = JSON.parse(localStorage.getItem(KEY2)) || {}; } catch (e) { st = {}; }
+    return st;
+  }
+  function save2() { try { localStorage.setItem(KEY2, JSON.stringify(st)); } catch (e) { /* segue em memória */ } }
+
+  const obForm = $('#obForm'), steps = $$('.ob-step', obForm);
+  let obI = 0;
+  function obShow(i, dir) {
+    obI = Math.max(0, Math.min(steps.length - 1, i));
+    steps.forEach((s, k) => { s.hidden = k !== obI; s.classList.remove('from-left', 'from-right'); });
+    const cur = steps[obI];
+    if (!reduced && dir) { void cur.offsetWidth; cur.classList.add(dir > 0 ? 'from-right' : 'from-left'); }
+    $('#obFill').style.transform = `scaleX(${(obI + 1) / steps.length})`;
+    $('#obCount').textContent = `${obI + 1} de ${steps.length}`;
+    $('span', $('#obNext')).textContent = obI === steps.length - 1 ? 'Gerar meu plano' : 'Avançar';
+    const f = cur.querySelector('input:checked, input:not([type=radio]):not([type=checkbox])') || cur.querySelector('input');
+    if (f && dir) setTimeout(() => f.focus({ preventScroll: true }), 30);
+  }
   function ageNotice() {
     const a = Number($('#fAge').value), n = $('#ageNotice');
     let msg = '';
-    if (a && a < 18) msg = 'Menor de 18: treine com a ciência de um responsável e sem exagerar na carga.';
-    else if (a >= 60) msg = 'Aos 60 ou mais, o programa reduz o volume e destaca as versões mais suaves.';
+    if (a >= 12 && a < 18) msg = 'Menor de 18: treine com a ciência de um responsável e sem exagerar.';
+    else if (a >= 60 && a <= 90) msg = 'A partir de 60, o plano começa com versões mais suaves e aquecimento mais longo.';
     n.hidden = !msg; n.textContent = msg;
   }
-  $('#fAge').addEventListener('input', ageNotice);
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const age = parseInt($('#fAge').value, 10), err = $('#eAge');
-    if (!age || age < 12 || age > 90) {
-      err.textContent = !age ? 'Informe sua idade.' : age < 12 ? 'O programa é para quem tem 12 anos ou mais.' : 'Confira a idade informada.';
-      $('#fAge').setAttribute('aria-invalid', 'true'); $('#fAge').focus(); return;
+  const num = (id) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : null; };
+  const err = (id, msg, field) => { $(id).textContent = msg; if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); } return false; };
+  const clear = (id, ...fields) => { $(id).textContent = ''; fields.forEach((f) => f.removeAttribute('aria-invalid')); return true; };
+  function validate(name) {
+    if (name === 'age') {
+      const a = num('#fAge'), f = $('#fAge');
+      if (!a) return err('#eAge', 'Informe sua idade.', f);
+      if (a < 12) return err('#eAge', 'O programa é para quem tem 12 anos ou mais.', f);
+      if (a > 90) return err('#eAge', 'Confira a idade informada.', f);
+      return clear('#eAge', f);
     }
-    err.textContent = ''; $('#fAge').removeAttribute('aria-invalid');
-    const val = (id) => { const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : null; };
-    S().profile = {
-      code: ($('#fCode').value.trim() || 'Agente').slice(0, 14), age,
-      height: val('#fHeight'), weight: val('#fWeight'),
-      exp: parseInt(form.elements.exp.value, 10),
-      limits: $$('input[name="limit"]:checked').map((i) => i.value)
+    if (name === 'body') {
+      const h = num('#fHeight'), w = num('#fWeight');
+      if (h !== null && (h < 100 || h > 230)) return err('#eBody', 'Altura entre 100 e 230 cm, ou deixe em branco.', $('#fHeight'));
+      if (w !== null && (w < 30 || w > 250)) return err('#eBody', 'Peso entre 30 e 250 kg, ou deixe em branco.', $('#fWeight'));
+      return clear('#eBody', $('#fHeight'), $('#fWeight'));
+    }
+    if (name === 'days') {
+      const n = dayVals().length;
+      if (n < 2) return err('#eDays', 'Escolha pelo menos 2 dias.');
+      if (n > 6) return err('#eDays', 'Deixe pelo menos 1 dia de descanso.');
+      return clear('#eDays');
+    }
+    return true;
+  }
+  const dayVals = () => $$('#fDays input:checked').map((i) => +i.value);
+  function daysCount() { const n = dayVals().length; $('#daysCount').textContent = n === 1 ? '1 dia escolhido' : `${n} dias escolhidos`; }
+  $('#fDays').addEventListener('change', () => { daysCount(); if ($('#eDays').textContent) validate('days'); });
+  $('#fAge').addEventListener('input', ageNotice);
+  $$('[data-step-age]').forEach((b) => b.addEventListener('click', () => {
+    const f = $('#fAge'); f.value = Math.max(12, Math.min(90, (num('#fAge') || 30) + Number(b.dataset.stepAge))); ageNotice(); clear('#eAge', f);
+  }));
+  $('#codeIdeas').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('#fCode').value = b.textContent; $('#fCode').focus(); } });
+  $('#fCares').addEventListener('change', (e) => {
+    const none = $('#careNone');
+    if (e.target === none && none.checked) $$('#fCares input').forEach((i) => { if (i !== none) i.checked = false; });
+    else if (e.target !== none) none.checked = !$$('#fCares input').some((i) => i !== none && i.checked);
+  });
+  $('#obBack').addEventListener('click', () => { if (obI === 0) go(st2().plan ? 'plan' : 'opening'); else obShow(obI - 1, -1); });
+  obForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate(steps[obI].dataset.step)) return;
+    if (obI < steps.length - 1) { obShow(obI + 1, 1); return; }
+    const val = (n) => obForm.elements[n].value;
+    const profile = {
+      code: ($('#fCode').value.trim() || 'Agente').slice(0, 14), age: num('#fAge'),
+      height: num('#fHeight'), weight: num('#fWeight'),
+      exp: +val('exp'), goal: val('goal'), days: dayVals(), minutes: +val('minutes'),
+      cares: $$('#fCares input:checked').map((i) => i.value).filter((v) => v !== 'none'),
+      space: val('space'), jump: val('jump') === '1'
     };
-    save(); go('hq');
+    const s = st2(); s.profile = profile; s.plan = Planner.generate(profile); save2();
+    planTab = 0; go('plan');
   });
-  $('#editProfile').addEventListener('click', () => {
-    const p = S().profile; if (p) { $('#fCode').value = p.code === 'Agente' ? '' : p.code; $('#fAge').value = p.age; $('#fHeight').value = p.height || ''; $('#fWeight').value = p.weight || ''; form.elements.exp.value = String(p.exp); $$('input[name="limit"]').forEach((i) => { i.checked = (p.limits || []).includes(i.value); }); ageNotice(); }
-    go('profile');
+  function fillOnboard() {
+    const p = st2().profile; if (!p) return;
+    $('#fCode').value = p.code === 'Agente' ? '' : p.code; $('#fAge').value = p.age;
+    $('#fHeight').value = p.height || ''; $('#fWeight').value = p.weight || '';
+    ['exp', 'goal', 'minutes', 'space'].forEach((n) => { obForm.elements[n].value = String(p[n]); });
+    obForm.elements.jump.value = p.jump ? '1' : '0';
+    $$('#fDays input').forEach((i) => { i.checked = p.days.includes(+i.value); });
+    $$('#fCares input').forEach((i) => { i.checked = i.value === 'none' ? !p.cares.length : p.cares.includes(i.value); });
+    ageNotice();
+  }
+  function startOnboard() { fillOnboard(); daysCount(); obShow(0); go('onboard'); }
+  obShow(0); daysCount();
+
+  /* ---------- plano gerado ---------- */
+  let planTab = 0;
+  const ORDER = ['A', 'B', 'AB', 'C', 'D'];
+  function renderPlan() {
+    const { profile: p, plan } = st2(); if (!plan) return;
+    const keys = ORDER.filter((k) => plan.workouts[k]);
+    $('#planTitle').textContent = `Seu plano, Agente ${p.code}`;
+    const lvl = ['', 'leve', 'intermediário', 'avançado'][plan.level];
+    $('#planLede').textContent = `${keys.length} treinos montados para você · nível ${lvl} · ${plan.minutes} min por treino · fase 1 de 3.`;
+    $('#planWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
+      const x = plan.week.find((w) => w.day === i);
+      return `<li class="${x ? 'on' : ''}"><span class="wd">${d}</span>${x ? x.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${k === 'AB' ? 'A+B' : k}</b>`).join('') : '<span class="rest"><span aria-hidden="true">—</span><span class="sr-only">descanso</span></span>'}</li>`;
+    }).join('');
+    $('#planNotes').innerHTML = plan.notes.map((n) => `<li>${n}</li>`).join('');
+    $('#planTabs').innerHTML = keys.map((k, i) => {
+      const w = plan.workouts[k];
+      return `<button type="button" role="tab" id="pt-${k}" aria-controls="pc-${k}" aria-selected="${i === planTab}" tabindex="${i === planTab ? 0 : -1}"><span class="lt">${k === 'AB' ? 'A+B' : k}</span><span class="nm">${w.name}</span></button>`;
+    }).join('');
+    $('#planCards').innerHTML = keys.map((k, i) => {
+      const w = plan.workouts[k];
+      const row = (it) => `<li><span class="nm">${it.name}</span><span class="dose">${Planner.doseText(it, w)}</span>${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="mus">${it.muscles}</span></li>`;
+      return `<article class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
+        <header><p class="wk">Treino ${k === 'AB' ? 'A+B' : k}${w.optional ? ' · opcional' : ''}</p><h3>${w.name}</h3><p class="focus">${w.focus}</p>
+          <p class="meta"><span>≈ ${w.minutes} min</span><span>${w.items.length} exercícios</span></p></header>
+        <p class="fmt">${Planner.formatText(w)}</p>
+        <p class="warm"><b>Aquecimento · ${w.warm} min</b> Marcha no lugar, círculos de ombros e de quadril, gato-e-vaca.</p>
+        <ol class="wlist">${w.items.map(row).join('')}</ol>
+        ${w.finisher ? `<p class="fin-t">${w.finisher.label} · 1 volta</p><ol class="wlist">${w.finisher.items.map(row).join('')}</ol>` : ''}
+        <p class="warm"><b>Volta à calma · ${w.cool} min</b> Respiração lenta e alongamento das partes trabalhadas.</p>
+      </article>`;
+    }).join('');
+  }
+  function setPlanTab(i, focus) {
+    const tabs = $$('#planTabs button'); planTab = (i + tabs.length) % tabs.length;
+    tabs.forEach((b, k) => { const on = k === planTab; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+    $$('#planCards .wcard').forEach((c, k) => { c.hidden = k !== planTab; });
+    if (focus) tabs[planTab].focus();
+  }
+  $('#planTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPlanTab($$('#planTabs button').indexOf(b)); });
+  $('#planTabs').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); setPlanTab(planTab + 1, true); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setPlanTab(planTab - 1, true); }
   });
+  $('#redo').addEventListener('click', startOnboard);
+  let wipe2 = false;
+  $('#wipePlan').addEventListener('click', (e) => {
+    const b = e.currentTarget;
+    if (!wipe2) { wipe2 = true; b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { wipe2 = false; b.textContent = 'Apagar meus dados'; }, 4000); return; }
+    st = {}; try { localStorage.removeItem(KEY2); } catch (_) {}
+    location.reload();
+  });
+  $('#editProfile').addEventListener('click', startOnboard);
 
   /* ---------- progresso ---------- */
   const dossierById = (id) => DOSSIERS.find((d) => d.id === id);
@@ -345,6 +463,6 @@
   });
 
   /* ---------- início ---------- */
-  window.__p007 = { go, S, Opening, Figure, openSheet };
+  window.__p007 = { go, S, st2, Planner, Opening, Figure, openSheet };
   // dados já existentes: a abertura continua sendo a porta de entrada
 })();

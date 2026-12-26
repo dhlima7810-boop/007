@@ -38,3 +38,11 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - Mais exercícios por dossiê e variações por nível.
 - Retratos dos personagens (hoje são insígnias com monograma).
 - Sincronização do histórico entre aparelhos (hoje só local).
+
+## Gerador de treino (Etapa 1)
+- As perguntas aparecem uma por tela: nome de código, idade, altura e peso, experiência, objetivo, dias, tempo, cuidados, espaço e impacto.
+- Com as respostas, o app monta os treinos **A Superiores**, **B Inferiores**, **C Condicionamento** e **D Abdômen** (opcional), além da semana. Com 2 dias por semana, o A e o B viram um treino de corpo todo.
+- As regras estão em `GERADOR.md`. O código está em `src/bank.js` (exercícios) e `src/planner.js` (motor).
+- Teste automático: `node tests/gerador.test.js`. Ele confere as regras em mais de 500 mil perfis.
+- Os dados ficam só no aparelho (`localStorage`, chave `p007.v2`).
+
