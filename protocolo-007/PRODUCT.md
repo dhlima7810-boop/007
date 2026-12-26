@@ -16,4 +16,4 @@
 
 **Segurança:** altura e peso são opcionais, ficam no aparelho e não são usados para comparar corpos. Idade, experiência e limitações (voluntárias) ajustam volume e alternativas. Menores de 18 recebem aviso para treinar com um responsável.
 
-**Limites honestos desta entrega:** as demonstrações são animações vetoriais (não vídeos filmados); cada exercício aceita um campo `video` para trocar pela gravação real. A abertura é original, inspirada no gênero, e não reproduz cena de nenhum filme.
+**Limites honestos desta entrega:** as demonstrações são animações vetoriais (não vídeos filmados); cada exercício aceita um campo `video` para trocar pela gravação real. A abertura é original (íris de câmera abrindo e fechando, com clarão, sem personagem) e não reproduz cena de nenhum filme.

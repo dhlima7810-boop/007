@@ -8,7 +8,7 @@ Abra `protocolo-007/index.html` no navegador. Não precisa instalar nada.
 
 ## O que tem
 
-- **Abertura cinematográfica** (≈ 9 s, com "Pular abertura"): íris de lente que se abre sobre um agente de terno em silhueta, que caminha, ajusta o paletó e fecha a lente sobre o título. É uma abertura original, inspirada no gênero; não reproduz cena de nenhum filme.
+- **Abertura cinematográfica** (≈ 6 s, com "Pular abertura"): íris de câmera com nove lâminas que abre, revela a luz da lente com reflexo anamórfico, fecha e estoura num clarão antes do título. Original, inspirada no gênero; não reproduz cena de nenhum filme.
 - **Identificação do agente:** nome de código, idade, experiência e, opcionalmente, altura, peso e áreas que pedem cuidado. Tudo fica só no aparelho (`localStorage`).
 - **Central de operações:** próxima missão sugerida, briefings dos agentes (Dir. Vale e Ag. Lira) e semana de operação.
 - **Dossiês A, B e C** (3 exercícios cada), com **deslize horizontal** (ou setas / teclado ← →).
