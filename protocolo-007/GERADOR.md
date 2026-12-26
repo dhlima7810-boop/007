@@ -1,6 +1,6 @@
 # PROTOCOLO 007 — Plano do gerador de treino (parte 1 do app)
 
-**O que faz:** a pessoa informa os dados dela e o app monta **três treinos sob medida**:
+**O que faz:** a pessoa informa os dados dela e o app monta **quatro treinos sob medida**:
 - **Treino A · Superiores** (peito, costas, ombros, braços)
 - **Treino B · Inferiores** (coxas, glúteos, panturrilhas)
 - **Treino C · Condicionamento** (fôlego, coração, resistência)
@@ -24,11 +24,13 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 | 7 | Dias por semana | **sim** | 2, 3, 4, 5 ou 6, e quais dias |
 | 8 | Tempo por treino | **sim** | 15, 25 ou 40 min |
 | 9 | Áreas que pedem cuidado | não | joelho / ombro / lombar / punho |
-| 10 | Onde vai treinar | não | espaço pequeno / tenho espaço *(espaço pequeno tira deslocamentos)* |
-| — | Pode pular e barulho? | não | sim / prefiro sem impacto *(útil para apartamento)* |
+| 10 | Espaço para treinar | não | pequeno / tenho espaço *(pequeno tira afundo alternado, patinador e boxe com deslocamento)* |
+| 11 | Pode pular? | não | sim / prefiro sem impacto *(útil para apartamento)* |
+
+Sem altura ou peso, o app simplesmente não usa a regra do IMC; nada mais muda.
 
 ## 2. O que o app calcula a partir disso
-- **Nível de partida** (1 a 3): vem da experiência. Desce um nível se: idade abaixo de 16 ou a partir de 60, ou se marcou alguma área de cuidado.
+- **Nível de partida** (1 a 3): vem da experiência. Desce um nível (nunca abaixo de 1) se a idade é abaixo de 18 ou a partir de 60, ou se marcou alguma área de cuidado.
 - **Modo sem impacto** (sem saltos): liga se a pessoa pediu, se tem 55 anos ou mais, se marcou joelho, ou se o IMC calculado com altura e peso for 30 ou mais.
   - O IMC **nunca aparece na tela** e nunca vira julgamento. Ele só serve para proteger as articulações.
 - **Tamanho do treino**: 15 min = 4 exercícios · 25 min = 5 · 40 min = 6 (mais aquecimento e volta à calma).
@@ -39,7 +41,7 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 |----------|-----------|----------|---------|
 | Força | menos repetições, descida lenta (3 s) | 75–90 s | série por série |
 | Condicionamento | tempo (30–45 s) | 20–30 s | **circuito** (um exercício atrás do outro) |
-| Emagrecer com saúde | moderado (12–15 ou 30–40 s) | 30–45 s | circuito, com mais um bloco de condicionamento |
+| Emagrecer com saúde | moderado (12–15 ou 30–40 s; no nível 1, 8–10) | 30–45 s | circuito; nos treinos de 25 e 40 min, termina com um bloco curto de condicionamento |
 | Mobilidade e postura | posições mantidas e amplitude | 30 s | ritmo calmo, mais alongamento no fim |
 
 ## 3. Banco de exercícios (cada um com versões mais leve e mais difícil)
@@ -51,7 +53,7 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 | Flexão inclinada / declinada | mãos na cadeira → pés na cadeira | cadeira | punho |
 | Flexão pike (ombros) | pike com joelhos dobrados → pike completa | — | ombro |
 | Mergulho de tríceps | na cadeira, pernas dobradas → pernas esticadas | cadeira | ombro, punho |
-| Remada com toalha | toalha presa na porta, corpo pouco inclinado → mais inclinado → uma mão | toalha | lombar, ombro |
+| Remada com toalha | toalha presa na porta, corpo pouco inclinado → mais inclinado → uma mão *(porta bem fechada, puxando no sentido em que ela fecha)* | toalha | lombar, ombro |
 | Elevação de braços em Y-T-W (ombros) | em pé → deitado de bruços → com pausa de 3 s | — | ombro |
 | Superman (costas) | braços ao lado → braços à frente | — | lombar |
 | Prancha com toque no ombro | joelhos → completa | — | punho |
@@ -78,6 +80,9 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 | Boxe de sombra | sim (golpes no ar) | com deslocamento |
 | Patinador | passo cruzado | salto lateral |
 
+- Com **punho** marcado: escalador e burpee viram versões com as mãos na cadeira, ou são trocados por boxe de sombra.
+- Com **joelho** marcado: sempre a coluna sem impacto, e agachamento só até onde não incomodar.
+
 **Abdômen (Treino D)**
 | Exercício | Leve → médio → difícil | Cuidado com |
 |---|---|---|
@@ -93,6 +98,11 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 - Com **cuidado na lombar**, o app prioriza inseto morto, prancha nos joelhos e abdominal curto, e evita elevação de pernas e canoa.
 - **Formato:** circuito de 3 ou 4 exercícios, de 2 a 3 voltas, com 30 a 40 s de exercício e 20 s de descanso.
 
+**Aquecimento e volta à calma (em todos os treinos)**
+- **Aquecimento**, 3 min (5 min a partir de 60 anos): marcha no lugar, círculos de ombros, círculos de quadril, gato-e-vaca e o primeiro exercício do treino feito bem leve.
+- **Volta à calma**, 2 min: respiração lenta e alongamento das partes trabalhadas (peito na parede, posterior de coxa, quadríceps em pé, gato-e-vaca).
+- No objetivo **mobilidade e postura**, a volta à calma sobe para 5 min e entram rotação torácica, alongamento de quadril (afundo baixo) e postura da criança.
+
 ## 4. Regras de escolha
 1. Para cada treino, o app pega os exercícios daquele grupo.
 2. Se a área de cuidado bate com o exercício, **troca pela versão mais leve**. Se nem a mais leve serve, troca de exercício. Exemplo: punho → flexão vira flexão na parede ou com punho fechado.
@@ -106,16 +116,16 @@ Os três primeiros são a base. O D pode ser feito sozinho ou logo depois de out
 |------|-------------|
 | 2 | Corpo todo leve (A+B) · Condicionamento (C) com um pouco de superiores |
 | 3 | A · B · C |
-| 4 | A · B · C · A |
+| 4 | A · B · C · A, e na semana seguinte A · B · C · B (alterna) |
 | 5 | A · B · C · A · B |
 | 6 | A · B · C · A · B · C |
-**Treino D:** o app sugere colocá-lo depois do A e do C, de 2 a 3 vezes por semana. Também dá para fazê-lo sozinho num dia livre, e ele nunca conta como falta se for pulado.
+**Treino D:** o app sugere colocá-lo depois do A e do C, 2 a 3 vezes por semana (1 a 2 vezes para quem está começando). Também dá para fazê-lo sozinho num dia livre, e ele nunca conta como falta se for pulado.
 
-Os dias de descanso ficam entre os treinos de força sempre que possível (nunca A ou B dois dias seguidos).
+Os dias de descanso ficam entre os treinos sempre que possível, e o **mesmo treino nunca cai em dois dias seguidos**.
 
 ## 6. Evolução
 - Depois de cada treino: **leve / na medida / pesado**.
-  - **2 "leves" seguidos**: mais repetições, depois mais uma série e depois a versão mais difícil.
+  - **2 "leves" seguidos no mesmo treino**: mais repetições, depois mais uma série e depois a versão mais difícil.
   - **1 "pesado"**: tira uma série do próximo treino.
 - **Fases de 4 semanas**: Fase 1 é adaptação, Fase 2 aumenta o volume, Fase 3 aumenta a intensidade. Na troca de fase o app faz 3 perguntas rápidas e gera o plano de novo.
 - **Refazer as respostas** a qualquer momento gera o plano de novo e mantém o histórico.
@@ -136,11 +146,11 @@ Os dias de descanso ficam entre os treinos de força sempre que possível (nunca
 
 **Perfil 2:** 62 anos, 1,60 m, 85 kg, começando, objetivo emagrecer com saúde, 3 dias, 15 min, joelho.
 - Nível 1, modo sem impacto (idade, joelho e IMC).
-- **A:** flexão na parede 2×10 · remada com toalha 2×10 · elevação de braços em Y em pé 2×12 · superman 2×8.
-- **B:** sentar e levantar da cadeira, amplitude curta, 2×8 · ponte de glúteos 2×10 · panturrilha com apoio 2×12 · elevação lateral deitado 2×10.
+- **A** (em circuito, 40 s de descanso): flexão na parede 2×10 · remada com toalha 2×10 · elevação de braços em Y em pé 2×10 · superman 2×8.
+- **B** (em circuito): sentar e levantar da cadeira, amplitude curta, 2×8 · ponte de glúteos 2×10 · panturrilha com apoio 2×12 · elevação lateral deitado 2×10.
 - **C** (circuito, 2 voltas, 30 s de exercício e 30 s de descanso): marcha rápida · passo lateral com braços · boxe de sombra · escalador com mãos na cadeira.
 - **D · Abdômen:** inseto morto só com pernas 2×8 · prancha nos joelhos 2×20 s · abdominal curto 2×10.
-- **Semana:** seg A + D · qua B · sex C.
+- **Semana:** seg A + D · qua B · sex C. O D entra 1 vez porque é iniciante.
 
 ## 9. Decisões
 - ✔ Sem pergunta de sexo.
