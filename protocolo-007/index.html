@@ -1390,6 +1390,9 @@ const Planner = (() => {
     const noImpact = why.length > 0;
     if (noImpact) notes.push(`Sem saltos: ${why.filter((x, i, a) => a.indexOf(x) === i).join(', ')}.`);
     if (p.space === 'small') notes.push('Espaço pequeno: nenhum exercício precisa de deslocamento.');
+    if (bmi && bmi < 18.5) notes.push(p.goal === 'peso'
+      ? 'Seu peso já está no lado baixo para a sua altura: em vez de perder peso, o melhor é ganhar força e comer bem. Vale conversar com um médico ou nutricionista.'
+      : 'Seu peso está no lado baixo para a sua altura: priorize ganhar força, coma bem e durma bem. Se puder, converse com um médico ou nutricionista.');
     if (p.age < 18) notes.push('Menor de 18: treine com a ciência de um responsável e sem exagerar.');
     if (p.age >= 60) notes.push('A partir de 60: aquecimento mais longo e versões mais suaves por padrão.');
     return { level, noImpact, cares, notes, bmi };
