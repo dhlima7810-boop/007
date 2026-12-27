@@ -1030,3 +1030,24 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-even
 @keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
 .r-visual, .x-demo { box-shadow: inset 0 0 60px rgba(0,0,0,.8); }
+
+/* silhueta anatômica v2 (referência do usuário) */
+.body-svg .fig { filter: drop-shadow(0 0 1.6px rgba(240,240,240,.95)) drop-shadow(0 0 14px rgba(232,232,232,.22)); }
+.body-svg .b-body { fill: url(#bgBody); }
+.body-svg .b-head { fill: #1f2124; }
+.body-svg .b-hair { fill: #0e0f11; }
+.body-svg .b-face { fill: none; stroke: #050506; stroke-width: 2.4; stroke-linecap: round; }
+.body-svg .m { fill: url(#bgMus); stroke: #17191c; stroke-width: 3.2; stroke-linejoin: round; filter: none; }
+.body-svg .m.n { fill: url(#bgMus); opacity: .7; }
+.body-svg .m.on { fill: url(#bgOn); stroke: #2b2112; filter: drop-shadow(0 0 6px rgba(232,200,120,.55)); animation: mGlow2 2.8s ease-in-out infinite; }
+@keyframes mGlow2 { 50% { filter: drop-shadow(0 0 12px rgba(245,215,145,.85)); } }
+.body-svg .fig-t { font: 600 15px var(--cond); letter-spacing: .26em; fill: rgba(232,230,223,.5); text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) { .body-svg .m.on { animation: none; } }
+.lib-map { grid-template-columns: minmax(0, 340px) 1fr; }
+@media (max-width: 600px) { .lib-body { max-width: 340px; } }
+.body-svg .b-head { fill: url(#bgHead); }
+.body-svg .b-ears { fill: #232529; }
+.body-svg .b-face { fill: none; stroke: #070708; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.body-svg .m.n { fill: #5d6167; opacity: 1; }
+.body-svg [data-m="joelho"], .body-svg .m.n path { cursor: default; }
+.body-svg .m:not(.n):hover { fill: rgba(240,214,150,.75); }

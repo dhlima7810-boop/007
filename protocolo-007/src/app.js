@@ -817,8 +817,12 @@
     const fn = FILTERS.find((x) => x[0] === libFilter);
     $('#libMapT').textContent = F2G[libFilter] ? `Filtrando: ${fn[1]} · toque de novo para limpar` : 'Toque num músculo para filtrar';
   }
+  const partName = (el) => { const g = el && el.closest('.m'); const t = g && g.querySelector('title'); return t ? t.textContent.replace(' (trabalhado)', '') : ''; };
+  $('#libBody').addEventListener('pointerover', (e) => { const n = partName(e.target); if (n) $('#libMapT').textContent = n; });
+  $('#libBody').addEventListener('pointerleave', () => renderLibMap());
   $('#libBody').addEventListener('click', (e) => {
-    const g = e.target.closest('[data-m]'); if (!g) return;
+    const g = e.target.closest('[data-m]');
+    if (!g) { const n = partName(e.target); if (n) $('#libMapT').textContent = `${n}: não tem filtro próprio`; return; }
     const f = G2F[g.dataset.m]; libFilter = libFilter === f ? 'todos' : f;
     $$('#libChips button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === libFilter))); renderLibrary();
   });

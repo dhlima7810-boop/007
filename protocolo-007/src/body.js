@@ -1,7 +1,8 @@
 /* ===== Silhueta anatômica (frente e costas) =====
-   Desenho próprio em SVG: contorno do corpo com contorno luminoso e cada músculo separado,
-   sombreado em degradê. Body.muscles(treino) descobre os grupos que o treino trabalha (pelo campo
-   "muscles" do banco) e Body.svg(grupos) acende esses grupos em dourado. */
+   Desenho próprio em SVG, baseado na referência enviada pelo usuário: braços abertos, corpo coberto de
+   músculos separados por traços escuros, joelhos marcados e contorno luminoso. Body.muscles(treino)
+   descobre os grupos que o treino trabalha e Body.svg(grupos) acende esses grupos em dourado.
+   Cada parte tem nome (aparece ao passar o mouse e no leitor de tela). */
 const Body = (() => {
   const MAP = [[/Peito/i, ['peito']], [/Costas|Dorsal|Trapézio/i, ['costas']], [/Ombro/i, ['ombros']], [/Tríceps/i, ['triceps']], [/Bíceps/i, ['biceps']],
     [/Braço/i, ['biceps', 'triceps']], [/Abdômen|Core/i, ['abdomen']], [/Oblíquo/i, ['obliquos']], [/Glúteo|Quadril/i, ['gluteos']], [/Coxa|Quadríceps|Perna/i, ['quad']],
@@ -13,50 +14,64 @@ const Body = (() => {
     (w.items || []).forEach((it) => { const b = all.find((x) => x.id === it.id); if (b) of(b.muscles).forEach((g) => out.add(g)); });
     return out;
   }
+  const NAMES = { peito: 'Peito', costas: 'Costas', ombros: 'Ombros', triceps: 'Tríceps', biceps: 'Bíceps', abdomen: 'Abdômen', obliquos: 'Oblíquos', gluteos: 'Glúteos',
+    quad: 'Coxas (quadríceps)', posterior: 'Posterior da coxa', pant: 'Panturrilhas', lombar: 'Lombar', ante: 'Antebraço', joelho: 'Joelho', pesc: 'Pescoço', trap: 'Trapézio' };
 
-  // metade esquerda do contorno (a direita é espelhada em x = 100)
-  const OUTLINE = 'M100 76L92 78C80 84 66 86 56 92C44 98 40 112 40 126C38 142 36 158 34 172C32 190 28 206 24 224C22 236 18 244 16 254C10 262 8 274 12 286C16 294 24 292 28 282C30 272 32 262 36 254C42 236 48 216 52 196C54 182 56 168 58 156L62 150C64 176 66 196 64 214C62 226 62 236 64 248C62 270 60 296 62 320C64 340 66 352 66 362C64 380 62 398 66 414C68 426 70 436 70 444C64 450 60 456 64 460L90 460C90 452 88 446 86 440C88 420 90 398 88 380C88 370 90 362 92 354C94 330 96 306 98 286L100 280Z';
-  const DELT = 'M58 94C46 98 42 112 42 128C46 136 52 138 56 134C58 120 62 106 66 98Z';
-  const ARM = 'M44 138C40 152 38 166 40 180C44 186 50 184 52 176C54 162 56 150 56 140C52 136 48 135 44 138Z';
-  const FORE = 'M38 190C34 204 30 220 28 236C32 240 38 238 40 232C44 218 48 204 50 192C46 186 40 186 38 190Z';
+  // metade esquerda do contorno, braços abertos (a direita é espelhada em x = 150)
+  const OUTLINE = 'M150 95L132 98C130 110 128 118 124 122C108 128 88 130 72 136C58 142 50 156 48 172C46 196 42 222 40 246C36 268 30 296 26 320C22 336 18 348 16 358C8 368 0 384 2 400C2 410 6 418 10 424C16 428 22 420 24 410C28 400 30 392 34 386C36 376 40 368 44 360C52 332 60 304 66 280C70 262 74 244 78 228C82 214 86 200 92 196C96 220 100 244 102 268C102 288 100 304 98 322C94 350 92 380 96 410C98 428 102 440 104 452C100 478 98 504 104 534C108 548 110 556 110 566C102 572 96 580 100 588L142 588C142 578 140 570 138 562C140 536 142 506 140 482C140 468 142 458 144 450C146 420 148 390 150 356Z';
+  const HEAD = 'M150 12C174 12 184 28 184 50C184 66 180 78 172 86C166 92 158 97 150 98C142 97 134 92 128 86C120 78 116 66 116 50C116 28 126 12 150 12Z';
+  const HAIR_F = 'M150 7C177 7 190 22 188 46C184 35 175 28 162 25C152 30 138 30 127 28C119 32 115 38 112 47C110 22 123 7 150 7Z';
+  const HAIR_B = 'M150 7C177 7 189 24 187 50C185 62 181 70 175 75C167 71 158 69 150 69C142 69 133 71 125 75C119 70 115 62 113 50C111 24 123 7 150 7Z';
+  const DELT = 'M84 136C64 140 50 156 48 176C47 196 50 210 56 218C64 204 72 190 80 178C86 166 92 156 98 148C94 142 90 138 84 136Z';
+  const UPPER = 'M56 222C50 236 44 252 42 266C49 273 62 270 68 262C74 248 79 234 82 222C84 208 76 202 69 204C62 207 58 213 56 222Z';
+  const FORE = ['ante', 'M40 276C33 296 27 318 23 340C27 350 36 352 41 344C48 324 55 304 61 284C58 273 45 269 40 276ZM62 282C57 302 51 322 45 346C50 352 56 348 58 340C64 320 70 302 73 284C71 275 64 275 62 282Z'];
   const FRONT = [
-    ['costas', 'M92 80C82 86 70 88 60 92C72 95 84 97 96 99Z'], ['ombros', DELT],
-    ['peito', 'M98 100C86 98 72 100 64 106C60 118 60 132 66 140C78 146 90 144 98 138Z'],
-    ['biceps', ARM], ['', FORE],
-    ['abdomen', 'M98 148L87 148C85 155 85 162 87 168L98 168ZM98 172L87 172C85 179 85 186 87 192L98 192ZM98 196L87 196C85 205 86 213 89 221L98 221ZM98 225L90 225C91 243 94 260 98 272Z'],
-    ['obliquos', 'M82 150C74 152 68 158 66 168C66 186 66 204 68 220C74 224 80 224 84 220C82 196 82 172 82 150Z'],
-    ['quad', 'M66 262C62 284 62 308 66 330C70 342 76 344 78 336C78 310 76 284 72 262ZM76 258C72 280 72 306 78 332C84 342 90 340 92 330C94 306 92 280 88 258C84 252 80 252 76 258ZM92 296C88 312 88 328 92 340C96 344 98 336 98 326C98 314 96 302 92 296ZM98 262C93 270 91 282 91 292L98 294Z'],
-    ['pant', 'M68 372C64 388 64 404 68 418C72 422 74 414 74 404C74 390 72 378 68 372ZM86 372C82 384 82 400 84 414C88 418 90 410 90 398C90 386 88 378 86 372Z']];
+    ['pesc', 'M134 98L146 124L140 127L130 102Z'],
+    ['trap', 'M128 112C124 120 116 126 106 129C96 131 88 133 82 136C102 138 122 136 140 131Z'],
+    ['ombros', DELT],
+    ['peito', 'M148 138C126 136 102 140 90 150C84 164 84 182 90 196C104 210 128 210 148 202Z'],
+    ['biceps', UPPER], FORE,
+    ['obliquos', 'M92 206C90 228 94 252 98 276C104 294 112 304 118 312L118 214C108 212 100 210 92 206Z'],
+    ['abdomen', 'M148 210L124 210C120 222 120 232 122 240L148 240ZM148 244L122 244C119 256 119 266 122 274L148 274ZM148 278L122 278C120 290 121 300 124 308L148 308ZM148 312L125 312C128 330 136 346 148 352Z'],
+    ['quad', 'M100 338C94 366 94 396 100 424C104 436 110 438 112 428C112 400 110 370 106 344ZM110 334C106 364 108 398 114 428C118 438 126 438 130 428C132 398 130 366 124 338C120 328 114 328 110 334ZM132 398C127 412 127 428 132 438C138 444 144 438 144 428C144 414 140 404 132 398ZM140 350C134 362 130 378 130 394C136 384 144 372 149 360Z'],
+    ['joelho', 'M118 442C126 442 132 448 132 456C132 464 126 470 118 470C110 470 104 464 104 456C104 448 110 442 118 442Z'],
+    ['pant', 'M102 478C98 500 99 520 104 542C110 548 118 542 118 528C118 506 116 490 112 480C109 473 104 472 102 478ZM124 472C118 490 118 512 124 534C132 542 142 530 142 512C142 494 136 480 124 472Z']];
   const BACK = [
-    ['costas', 'M100 74C92 80 80 86 62 92C74 102 88 112 100 124Z'], ['ombros', DELT],
-    ['costas', 'M98 128C88 116 76 110 66 106C70 120 82 132 98 138Z'],
-    ['costas', 'M64 116C60 136 62 160 68 186C76 200 88 207 98 209L98 142C88 130 76 120 64 116Z'],
-    ['triceps', ARM], ['', FORE],
-    ['lombar', 'M98 213C90 213 82 211 76 207C76 222 80 236 90 244L98 246Z'],
-    ['gluteos', 'M98 250C86 244 72 246 66 258C62 274 66 292 78 298C88 300 96 296 98 290Z'],
-    ['posterior', 'M66 302C62 320 64 342 70 356C76 360 80 352 80 340C80 322 78 308 76 302ZM82 302C80 320 82 340 88 354C92 358 96 350 96 340C96 322 94 308 90 302Z'],
-    ['pant', 'M68 368C62 382 64 400 72 408C78 404 80 392 80 380C78 372 74 366 68 368ZM84 368C80 380 82 396 88 406C92 402 94 390 92 378C90 370 88 366 84 368Z']];
-  const MIR = 'matrix(-1 0 0 1 200 0)';
+    ['trap', 'M150 98C140 108 128 118 116 124C100 130 88 134 80 138C100 148 126 170 150 196Z'],
+    ['ombros', DELT],
+    ['costas', 'M100 150C94 162 94 178 100 188C112 184 126 182 140 186C128 170 114 158 100 150ZM94 194C94 218 98 244 104 268C116 282 132 290 148 294L148 214C132 202 114 194 94 194Z'],
+    ['triceps', UPPER], FORE,
+    ['lombar', 'M148 298C134 296 120 290 108 282C108 300 112 316 124 326C132 330 140 330 148 330Z'],
+    ['gluteos', 'M148 334C128 326 106 330 98 348C92 368 98 388 116 396C132 400 144 394 148 386Z'],
+    ['posterior', 'M98 400C94 420 96 440 102 454C108 458 116 452 118 440C118 422 116 406 112 400ZM120 402C118 422 120 442 126 454C132 458 142 452 144 440C146 422 142 406 134 400Z'],
+    ['joelho', 'M106 460C116 466 130 466 142 460C134 472 114 472 106 460Z'],
+    ['pant', 'M102 478C94 498 96 520 110 536C120 528 124 510 123 492C120 482 112 474 102 478ZM126 476C121 494 124 514 134 530C144 520 146 500 142 486C139 478 132 474 126 476Z']];
+  const MIR = 'matrix(-1 0 0 1 300 0)';
   const pair = (d) => `<path d="${d}"/><path d="${d}" transform="${MIR}"/>`;
-  function fig(list, on, face) {
-    return `<g class="b-base"><path d="${OUTLINE}"/><path d="${OUTLINE}" transform="${MIR}"/><ellipse cx="100" cy="42" rx="21" ry="27"/><path d="M90 62h20v18H90z"/></g>
-      ${face ? '' : '<path class="b-face" d="M100 24v34"/>'}
-      ${list.map(([g, d]) => `<g class="m${g ? '' : ' n'}${g && on.has(g) ? ' on' : ''}"${g ? ` data-m="${g}"` : ''}>${pair(d)}</g>`).join('')}`;
+  const GROUPS = new Set(['peito', 'costas', 'ombros', 'triceps', 'biceps', 'abdomen', 'obliquos', 'gluteos', 'quad', 'posterior', 'pant', 'lombar']);
+  // trapézio da frente conta como costas; pescoço, antebraço e joelho são só referência visual
+  const groupOf = (k) => (k === 'trap' ? 'costas' : GROUPS.has(k) ? k : null);
+  function fig(list, on, back) {
+    const face = back ? '' : `<g class="b-face"><path d="M133 47q7-3 13 0M154 47q7-3 13 0"/><path d="M150 54l-3 15q3 2 6 0"/><path d="M142 80q8 3 16 0"/></g>`;
+    return `<g class="b-body"><path d="${OUTLINE}"/><path d="${OUTLINE}" transform="${MIR}"/><path d="M134 88h32v16h-32z"/></g>
+      <g class="b-ears"><ellipse cx="116" cy="56" rx="5" ry="10"/><ellipse cx="184" cy="56" rx="5" ry="10"/></g>
+      <path class="b-head" d="${HEAD}"/><path class="b-hair" d="${back ? HAIR_B : HAIR_F}"/>${face}
+      ${list.map(([k, d]) => { const g = groupOf(k), lit = g && on.has(g);
+        return `<g class="m${g ? '' : ' n'}${lit ? ' on' : ''}"${g ? ` data-m="${g}"` : ''}><title>${NAMES[k]}${lit ? ' (trabalhado)' : ''}</title>${pair(d)}</g>`; }).join('')}`;
   }
-  const NAMES = { peito: 'peito', costas: 'costas', ombros: 'ombros', triceps: 'tríceps', biceps: 'bíceps', abdomen: 'abdômen', obliquos: 'oblíquos', gluteos: 'glúteos', quad: 'coxas', posterior: 'posterior da coxa', pant: 'panturrilhas', lombar: 'lombar' };
   function svg(on, label) {
     on = on || new Set();
-    const txt = label || (on.size ? `Músculos trabalhados: ${[...on].map((g) => NAMES[g]).join(', ')}` : 'Silhueta do corpo');
-    return `<svg class="body-svg" viewBox="0 0 420 484" role="img" aria-label="${txt}">
+    const txt = label || (on.size ? `Músculos trabalhados: ${[...on].map((g) => NAMES[g].toLowerCase()).join(', ')}` : 'Silhueta do corpo');
+    return `<svg class="body-svg" viewBox="0 0 640 626" role="img" aria-label="${txt}">
       <defs>
-        <linearGradient id="bgBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34363a"/><stop offset="1" stop-color="#17181a"/></linearGradient>
-        <linearGradient id="bgMus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8f96"/><stop offset="1" stop-color="#4a4d52"/></linearGradient>
-        <linearGradient id="bgOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e0a4"/><stop offset=".55" stop-color="#d2b06a"/><stop offset="1" stop-color="#9c7a3c"/></linearGradient>
-        <radialGradient id="bgLight" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="bgBody" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="590"><stop offset="0" stop-color="#7d8288"/><stop offset=".45" stop-color="#3c3f44"/><stop offset="1" stop-color="#1b1c1f"/></linearGradient>
+        <linearGradient id="bgMus" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="560"><stop offset="0" stop-color="#b3b8be"/><stop offset=".5" stop-color="#7c8087"/><stop offset="1" stop-color="#55585e"/></linearGradient>
+        <linearGradient id="bgOn" gradientUnits="userSpaceOnUse" x1="0" y1="110" x2="0" y2="560"><stop offset="0" stop-color="#f9e5ae"/><stop offset=".5" stop-color="#e0bf78"/><stop offset="1" stop-color="#b48d48"/></linearGradient>
+        <radialGradient id="bgHead" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#17181b"/></radialGradient>
       </defs>
-      <g class="fig">${fig(FRONT, on, true)}</g>
-      <g class="fig" transform="translate(220 0)">${fig(BACK, on, false)}</g>
-      <text x="100" y="480" class="fig-t">FRENTE</text><text x="320" y="480" class="fig-t">COSTAS</text></svg>`;
+      <g class="fig" transform="translate(10 4)">${fig(FRONT, on, false)}</g>
+      <g class="fig" transform="translate(330 4)">${fig(BACK, on, true)}</g>
+      <text x="160" y="622" class="fig-t">FRENTE</text><text x="480" y="622" class="fig-t">COSTAS</text></svg>`;
   }
-  return { muscles, svg, of };
+  return { muscles, svg, of, NAMES };
 })();
