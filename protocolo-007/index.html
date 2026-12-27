@@ -1028,6 +1028,26 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .cred-mid h3 { font-size: clamp(1.3rem, 5.4vw, 1.8rem); line-height: 1.05; word-break: break-word; }
 @media (max-width: 600px) { .lib-body { max-width: 230px; } }
 
+/* ===== silhueta anatômica ===== */
+.body-svg .fig { filter: drop-shadow(0 0 1.2px rgba(232,230,223,.85)) drop-shadow(0 0 10px rgba(232,230,223,.18)); }
+.body-svg .b-base { fill: url(#bgBase); stroke: none; }
+.body-svg .b-face { fill: none; stroke: rgba(0,0,0,.55); stroke-width: 1.4; stroke-linecap: round; }
+.body-svg .m { fill: url(#bgMus); stroke: #0e0f10; stroke-width: 1.6; stroke-linejoin: round; transition: fill .5s, filter .5s; filter: none; animation: none; }
+.body-svg .m.n { fill: url(#bgMus); opacity: .85; }
+.body-svg .m.on { fill: url(#bgOn); stroke: #2a2010; filter: drop-shadow(0 0 4px rgba(226,196,120,.55)); animation: mGlow 2.8s ease-in-out infinite; }
+@keyframes mGlow { 50% { filter: drop-shadow(0 0 9px rgba(240,210,140,.8)); } }
+.body-svg .fig-t { font: 600 11px var(--cond); letter-spacing: .24em; fill: rgba(232,230,223,.45); text-anchor: middle; }
+@media (prefers-reduced-motion: reduce) { .body-svg .m.on { animation: none; } }
+
+/* ===== realismo: granulação de filme e vinheta ===== */
+body::after { content: ""; position: fixed; inset: -50%; z-index: 100; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 1.2s steps(6) infinite; }
+body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0,0,0,.45) 100%); }
+@keyframes grain { 0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); } 60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+.r-visual, .x-demo { box-shadow: inset 0 0 60px rgba(0,0,0,.8); }
+
 </style>
 </head>
 <body>
@@ -2368,6 +2388,29 @@ const Figure = (() => {
     ctx.stroke(); ctx.restore();
   }
 
+  // segmento afunilado de a até b (raios ra → rb), com barriga do músculo e sombreamento
+  function seg(ctx, a, b, ra, rb, bulge, on, alpha = 1, glow = 1) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const m = [a[0] + dx * 0.42, a[1] + dy * 0.42], rm = Math.max(ra, rb) * bulge, ang = Math.atan2(ny, nx);
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(a[0] + nx * ra, a[1] + ny * ra);
+    ctx.quadraticCurveTo(m[0] + nx * rm * 1.08, m[1] + ny * rm * 1.08, b[0] + nx * rb, b[1] + ny * rb);
+    ctx.arc(b[0], b[1], rb, ang, ang + Math.PI, true);
+    ctx.quadraticCurveTo(m[0] - nx * rm * 1.08, m[1] - ny * rm * 1.08, a[0] - nx * ra, a[1] - ny * ra);
+    ctx.arc(a[0], a[1], ra, ang + Math.PI, ang, true);
+    ctx.closePath();
+    // luz vinda de cima: o lado com normal para cima fica mais claro
+    const up = ny < 0 ? 1 : -1;
+    const gr = ctx.createLinearGradient(m[0] + nx * rm * up, m[1] + ny * rm * up, m[0] - nx * rm * up, m[1] - ny * rm * up);
+    if (on) { gr.addColorStop(0, '#f8e4ab'); gr.addColorStop(0.5, '#d4b16a'); gr.addColorStop(1, '#8a6a32'); }
+    else { gr.addColorStop(0, '#8e9298'); gr.addColorStop(0.45, '#4c4f55'); gr.addColorStop(1, '#1b1c1f'); }
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.shadowColor = on ? `rgba(240,206,130,${0.9 * glow})` : 'rgba(232,230,223,.55)'; ctx.shadowBlur = on ? 6 * glow : 2.5;
+    ctx.strokeStyle = on ? 'rgba(255,236,180,.95)' : 'rgba(232,230,223,.8)'; ctx.lineWidth = 0.42; ctx.stroke();
+    ctx.restore();
+  }
+
   function focusPoints(j, kinds) {
     const along = (t) => [j.hip[0] + (j.sh[0] - j.hip[0]) * t, j.hip[1] + (j.sh[1] - j.hip[1]) * t];
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -2392,6 +2435,16 @@ const Figure = (() => {
     ctx.scale(s, s);
     ctx.translate(-VIEW.x, -VIEW.y);
 
+    // luz de palco: um foco vindo do alto e uma névoa leve, como num estúdio
+    const sx = VIEW.x + VIEW.w / 2, top = VIEW.y;
+    const spot = ctx.createRadialGradient(sx, G, 2, sx, G - 20, VIEW.h * 0.9);
+    spot.addColorStop(0, 'rgba(255,236,190,0.16)'); spot.addColorStop(0.5, 'rgba(184,154,85,0.06)'); spot.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = spot; ctx.fillRect(VIEW.x, top, VIEW.w, VIEW.h);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const cone = ctx.createLinearGradient(sx, top, sx, G);
+    cone.addColorStop(0, 'rgba(255,240,205,0.10)'); cone.addColorStop(1, 'rgba(255,240,205,0)');
+    ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(sx - 8, top); ctx.lineTo(sx + 8, top); ctx.lineTo(sx + 46, G); ctx.lineTo(sx - 46, G); ctx.closePath(); ctx.fill();
+    ctx.restore();
     // chão, com régua discreta
     const g = ctx.createLinearGradient(0, G - 1, 0, VIEW.y + VIEW.h);
     g.addColorStop(0, 'rgba(184,154,85,0.16)'); g.addColorStop(1, 'rgba(184,154,85,0)');
@@ -2418,23 +2471,24 @@ const Figure = (() => {
       ctx.fillStyle = rg; ctx.fillRect(pt[0] - 16, pt[1] - 16, 32, 32);
     });
 
-    const FAR = 0.5;
-    // membros do lado de trás
-    bone(ctx, [j.shoulder, j.eB, j.hB], 3.6, IVORY, FAR);
-    bone(ctx, [j.hip, j.kB, j.aB, j.tB], 4.6, IVORY, FAR);
-    // tronco e pescoço
-    bone(ctx, [j.hip, j.sh], 9.5, IVORY, 0.92);
-    bone(ctx, [j.sh, [j.sh[0] + j.dir[0] * 3, j.sh[1] + j.dir[1] * 3]], 4, IVORY, 1);
-    // membros da frente
-    bone(ctx, [j.hip, j.kA, j.aA], 5.4, IVORY, 1);
-    bone(ctx, [j.aA, j.tA], 3.6, IVORY, 1);
-    bone(ctx, [j.shoulder, j.eA, j.hA], 4.2, IVORY, 1);
-    // articulações em dourado
-    ctx.fillStyle = GOLD;
-    [j.kA, j.eA].forEach((q) => { ctx.beginPath(); ctx.arc(q[0], q[1], 1.2, 0, Math.PI * 2); ctx.fill(); });
+    // corpo com volume: segmentos afunilados, sombreados como se a luz viesse do alto, com contorno luminoso
+    const F = new Set(ex.focus || []), glowA = 0.55 + 0.45 * (ex.hold ? 0.5 + 0.5 * Math.sin(time * 2.4) : effort);
+    const torsoOn = F.has('chest') || F.has('core') || F.has('back'), legOn = F.has('quads'), hipOn = F.has('glutes');
+    const FAR = 0.55;
+    seg(ctx, j.shoulder, j.eB, 2.1, 1.6, 1.12, false, FAR); seg(ctx, j.eB, j.hB, 1.6, 1.0, 1.08, false, FAR);
+    seg(ctx, j.hip, j.kB, 3.0, 2.0, 1.1, legOn, FAR, glowA); seg(ctx, j.kB, j.aB, 2.1, 1.1, 1.18, false, FAR); seg(ctx, j.aB, j.tB, 1.1, 0.8, 1, false, FAR);
+    seg(ctx, j.hip, [j.hip[0] + (j.sh[0] - j.hip[0]) * 0.25, j.hip[1] + (j.sh[1] - j.hip[1]) * 0.25], 4.4, 4.0, 1, hipOn, 1, glowA);
+    seg(ctx, [j.hip[0] + (j.sh[0] - j.hip[0]) * 0.15, j.hip[1] + (j.sh[1] - j.hip[1]) * 0.15], j.sh, 3.9, 5.2, 1.04, torsoOn, 1, glowA);
+    seg(ctx, j.sh, [j.sh[0] + j.dir[0] * 3.2, j.sh[1] + j.dir[1] * 3.2], 1.9, 1.7, 1, false, 1);
+    seg(ctx, j.hip, j.kA, 3.1, 2.1, 1.12, legOn, 1, glowA); seg(ctx, j.kA, j.aA, 2.2, 1.15, 1.2, false, 1); seg(ctx, j.aA, j.tA, 1.15, 0.8, 1, false, 1);
+    seg(ctx, j.shoulder, j.eA, 2.3, 1.7, 1.14, false, 1); seg(ctx, j.eA, j.hA, 1.7, 1.05, 1.08, false, 1);
     // cabeça
-    ctx.fillStyle = IVORY; ctx.strokeStyle = '#090909'; ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.arc(j.head[0], j.head[1], 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.save();
+    const hg = ctx.createRadialGradient(j.head[0] - 1.8, j.head[1] - 2, 0.5, j.head[0], j.head[1], 5.6);
+    hg.addColorStop(0, '#6a6d73'); hg.addColorStop(1, '#1c1d20');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(j.head[0], j.head[1], 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'rgba(232,230,223,.6)'; ctx.shadowBlur = 3; ctx.strokeStyle = 'rgba(232,230,223,.85)'; ctx.lineWidth = 0.45; ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
@@ -2922,6 +2976,10 @@ const Globe = (() => {
       const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.5);
       g.addColorStop(0, 'rgba(184,154,85,0.10)'); g.addColorStop(0.6, 'rgba(184,154,85,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // atmosfera: halo que vaza da borda do globo
+      const at = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.22);
+      at.addColorStop(0, 'rgba(226,196,130,0.32)'); at.addColorStop(0.35, 'rgba(184,154,85,0.12)'); at.addColorStop(1, 'rgba(184,154,85,0)');
+      ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); ctx.fill();
       // esfera
       const sg = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
       sg.addColorStop(0, '#1c1a15'); sg.addColorStop(1, '#0b0b0a');
@@ -2938,6 +2996,18 @@ const Globe = (() => {
         ctx.fillStyle = `rgba(232,230,223,${(a * 0.85).toFixed(3)})`;
         ctx.fillRect(cx + q[2] * R - ds / 2, cy - q[1] * R - ds / 2, ds, ds);
       }
+      // luz do sol: lado iluminado em cima à esquerda, sombra e brilho especular
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      const sh = ctx.createRadialGradient(cx - R * 0.45, cy - R * 0.5, R * 0.1, cx + R * 0.2, cy + R * 0.25, R * 1.35);
+      sh.addColorStop(0, 'rgba(255,240,210,0.10)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.6)');
+      ctx.fillStyle = sh; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const sp = ctx.createRadialGradient(cx - R * 0.42, cy - R * 0.46, 0, cx - R * 0.42, cy - R * 0.46, R * 0.35);
+      sp.addColorStop(0, 'rgba(255,248,230,0.16)'); sp.addColorStop(1, 'rgba(255,248,230,0)');
+      ctx.fillStyle = sp; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const rim = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R);
+      rim.addColorStop(0, 'rgba(226,196,130,0)'); rim.addColorStop(1, 'rgba(226,196,130,0.22)');
+      ctx.fillStyle = rim; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
       // varredura de radar
       if (!o.reduced) {
         const sw = (t * 0.6) % (Math.PI * 2);
@@ -3050,9 +3120,10 @@ const Globe = (() => {
   return { create };
 })();
 
-/* ===== Silhueta do corpo (frente e costas) =====
-   Desenho próprio em SVG, com cada grupo muscular separado. Body.muscles(treino) descobre quais grupos
-   o treino trabalha (pelo campo "muscles" do banco) e Body.svg(grupos) acende esses grupos em dourado. */
+/* ===== Silhueta anatômica (frente e costas) =====
+   Desenho próprio em SVG: contorno do corpo com contorno luminoso e cada músculo separado,
+   sombreado em degradê. Body.muscles(treino) descobre os grupos que o treino trabalha (pelo campo
+   "muscles" do banco) e Body.svg(grupos) acende esses grupos em dourado. */
 const Body = (() => {
   const MAP = [[/Peito/i, ['peito']], [/Costas|Dorsal|Trapézio/i, ['costas']], [/Ombro/i, ['ombros']], [/Tríceps/i, ['triceps']], [/Bíceps/i, ['biceps']],
     [/Braço/i, ['biceps', 'triceps']], [/Abdômen|Core/i, ['abdomen']], [/Oblíquo/i, ['obliquos']], [/Glúteo|Quadril/i, ['gluteos']], [/Coxa|Quadríceps|Perna/i, ['quad']],
@@ -3064,32 +3135,50 @@ const Body = (() => {
     (w.items || []).forEach((it) => { const b = all.find((x) => x.id === it.id); if (b) of(b.muscles).forEach((g) => out.add(g)); });
     return out;
   }
-  // formas do lado esquerdo; o direito é espelhado
-  const E = (g, cx, cy, rx, ry) => [g, `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`];
-  const P = (g, d) => [g, `<path d="${d}"/>`];
+
+  // metade esquerda do contorno (a direita é espelhada em x = 100)
+  const OUTLINE = 'M100 76L92 78C80 84 66 86 56 92C44 98 40 112 40 126C38 142 36 158 34 172C32 190 28 206 24 224C22 236 18 244 16 254C10 262 8 274 12 286C16 294 24 292 28 282C30 272 32 262 36 254C42 236 48 216 52 196C54 182 56 168 58 156L62 150C64 176 66 196 64 214C62 226 62 236 64 248C62 270 60 296 62 320C64 340 66 352 66 362C64 380 62 398 66 414C68 426 70 436 70 444C64 450 60 456 64 460L90 460C90 452 88 446 86 440C88 420 90 398 88 380C88 370 90 362 92 354C94 330 96 306 98 286L100 280Z';
+  const DELT = 'M58 94C46 98 42 112 42 128C46 136 52 138 56 134C58 120 62 106 66 98Z';
+  const ARM = 'M44 138C40 152 38 166 40 180C44 186 50 184 52 176C54 162 56 150 56 140C52 136 48 135 44 138Z';
+  const FORE = 'M38 190C34 204 30 220 28 236C32 240 38 238 40 232C44 218 48 204 50 192C46 186 40 186 38 190Z';
   const FRONT = [
-    P('', 'M50 4c6 0 9.5 5 9.5 12S56 29 50 29s-9.5-6-9.5-13S44 4 50 4z'), P('', 'M45.5 28h9v6h-9z'),
-    E('ombros', 30.5, 40, 7.2, 7), P('peito', 'M49.4 35.5H37q-3.6 8 .2 16.5 7.4 3.2 12.2.3z'),
-    E('biceps', 26.5, 54, 4.8, 10), E('', 23.5, 76, 4.2, 11), P('obliquos', 'M37 54.5l4.4 1.6v28.5l-3.8 1.6q-4.2-16 -.6-31.7z'),
-    P('', 'M37.8 87h24.4l-3 11.5H40.8z'), E('quad', 42.6, 118, 7.6, 19.5), E('pant', 41.6, 159, 5.2, 14.5), P('', 'M37 175h9l1 6h-11.5z')];
-  const ABS = [['abdomen', '<path d="M42.6 55.5h14.8v29.5q-7.4 3-14.8 0z"/>']];
+    ['costas', 'M92 80C82 86 70 88 60 92C72 95 84 97 96 99Z'], ['ombros', DELT],
+    ['peito', 'M98 100C86 98 72 100 64 106C60 118 60 132 66 140C78 146 90 144 98 138Z'],
+    ['biceps', ARM], ['', FORE],
+    ['abdomen', 'M98 148L87 148C85 155 85 162 87 168L98 168ZM98 172L87 172C85 179 85 186 87 192L98 192ZM98 196L87 196C85 205 86 213 89 221L98 221ZM98 225L90 225C91 243 94 260 98 272Z'],
+    ['obliquos', 'M82 150C74 152 68 158 66 168C66 186 66 204 68 220C74 224 80 224 84 220C82 196 82 172 82 150Z'],
+    ['quad', 'M66 262C62 284 62 308 66 330C70 342 76 344 78 336C78 310 76 284 72 262ZM76 258C72 280 72 306 78 332C84 342 90 340 92 330C94 306 92 280 88 258C84 252 80 252 76 258ZM92 296C88 312 88 328 92 340C96 344 98 336 98 326C98 314 96 302 92 296ZM98 262C93 270 91 282 91 292L98 294Z'],
+    ['pant', 'M68 372C64 388 64 404 68 418C72 422 74 414 74 404C74 390 72 378 68 372ZM86 372C82 384 82 400 84 414C88 418 90 410 90 398C90 386 88 378 86 372Z']];
   const BACK = [
-    P('', 'M50 4c6 0 9.5 5 9.5 12S56 29 50 29s-9.5-6-9.5-13S44 4 50 4z'), P('costas', 'M50 27.5L37.5 36.5h12.5z'),
-    E('ombros', 30.5, 40, 7.2, 7), P('costas', 'M37.6 37.5l11.8 0 0 33-9 2.2q-5.6-17-2.8-35.2z'), E('triceps', 26.5, 54, 4.8, 10), E('', 23.5, 76, 4.2, 11),
-    E('gluteos', 43.4, 96, 7.6, 8), E('posterior', 42.4, 122, 7.2, 17.5), E('pant', 41.6, 157, 5.8, 14), P('', 'M37 175h9l1 6h-11.5z')];
-  const LOMBAR = [['lombar', '<path d="M43.2 72.5h13.6v13H43.2z"/>']];
-  function side(list, on) {
-    return list.map(([g, s]) => `<g class="m${g && on.has(g) ? ' on' : ''}${g ? '' : ' base'}"${g ? ` data-m="${g}"` : ''}>${s}<g transform="matrix(-1 0 0 1 100 0)">${s}</g></g>`).join('');
+    ['costas', 'M100 74C92 80 80 86 62 92C74 102 88 112 100 124Z'], ['ombros', DELT],
+    ['costas', 'M98 128C88 116 76 110 66 106C70 120 82 132 98 138Z'],
+    ['costas', 'M64 116C60 136 62 160 68 186C76 200 88 207 98 209L98 142C88 130 76 120 64 116Z'],
+    ['triceps', ARM], ['', FORE],
+    ['lombar', 'M98 213C90 213 82 211 76 207C76 222 80 236 90 244L98 246Z'],
+    ['gluteos', 'M98 250C86 244 72 246 66 258C62 274 66 292 78 298C88 300 96 296 98 290Z'],
+    ['posterior', 'M66 302C62 320 64 342 70 356C76 360 80 352 80 340C80 322 78 308 76 302ZM82 302C80 320 82 340 88 354C92 358 96 350 96 340C96 322 94 308 90 302Z'],
+    ['pant', 'M68 368C62 382 64 400 72 408C78 404 80 392 80 380C78 372 74 366 68 368ZM84 368C80 380 82 396 88 406C92 402 94 390 92 378C90 370 88 366 84 368Z']];
+  const MIR = 'matrix(-1 0 0 1 200 0)';
+  const pair = (d) => `<path d="${d}"/><path d="${d}" transform="${MIR}"/>`;
+  function fig(list, on, face) {
+    return `<g class="b-base"><path d="${OUTLINE}"/><path d="${OUTLINE}" transform="${MIR}"/><ellipse cx="100" cy="42" rx="21" ry="27"/><path d="M90 62h20v18H90z"/></g>
+      ${face ? '' : '<path class="b-face" d="M100 24v34"/>'}
+      ${list.map(([g, d]) => `<g class="m${g ? '' : ' n'}${g && on.has(g) ? ' on' : ''}"${g ? ` data-m="${g}"` : ''}>${pair(d)}</g>`).join('')}`;
   }
+  const NAMES = { peito: 'peito', costas: 'costas', ombros: 'ombros', triceps: 'tríceps', biceps: 'bíceps', abdomen: 'abdômen', obliquos: 'oblíquos', gluteos: 'glúteos', quad: 'coxas', posterior: 'posterior da coxa', pant: 'panturrilhas', lombar: 'lombar' };
   function svg(on, label) {
     on = on || new Set();
-    const names = { peito: 'peito', costas: 'costas', ombros: 'ombros', triceps: 'tríceps', biceps: 'bíceps', abdomen: 'abdômen', obliquos: 'oblíquos', gluteos: 'glúteos', quad: 'coxas', posterior: 'posterior da coxa', pant: 'panturrilhas', lombar: 'lombar' };
-    const txt = label || (on.size ? `Músculos trabalhados: ${[...on].map((g) => names[g]).join(', ')}` : 'Silhueta do corpo');
-    const one = (g) => `<g class="m${on.has(g[0]) ? ' on' : ''}" data-m="${g[0]}">${g[1]}</g>`;
-    return `<svg class="body-svg" viewBox="0 0 214 196" role="img" aria-label="${txt}">
-      <g class="fig">${side(FRONT, on)}${ABS.map(one).join('')}<path class="ab-lines" d="M50 56v28M43 65h14M43 74h14"/></g>
-      <g class="fig" transform="translate(114 0)">${side(BACK, on)}${LOMBAR.map(one).join('')}<path class="ab-lines" d="M50 37v34"/></g>
-      <text x="50" y="195" class="fig-t">FRENTE</text><text x="164" y="195" class="fig-t">COSTAS</text></svg>`;
+    const txt = label || (on.size ? `Músculos trabalhados: ${[...on].map((g) => NAMES[g]).join(', ')}` : 'Silhueta do corpo');
+    return `<svg class="body-svg" viewBox="0 0 420 484" role="img" aria-label="${txt}">
+      <defs>
+        <linearGradient id="bgBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34363a"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+        <linearGradient id="bgMus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b8f96"/><stop offset="1" stop-color="#4a4d52"/></linearGradient>
+        <linearGradient id="bgOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e0a4"/><stop offset=".55" stop-color="#d2b06a"/><stop offset="1" stop-color="#9c7a3c"/></linearGradient>
+        <radialGradient id="bgLight" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g class="fig">${fig(FRONT, on, true)}</g>
+      <g class="fig" transform="translate(220 0)">${fig(BACK, on, false)}</g>
+      <text x="100" y="480" class="fig-t">FRENTE</text><text x="320" y="480" class="fig-t">COSTAS</text></svg>`;
   }
   return { muscles, svg, of };
 })();

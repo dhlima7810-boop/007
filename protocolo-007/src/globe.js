@@ -54,6 +54,10 @@ const Globe = (() => {
       const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.5);
       g.addColorStop(0, 'rgba(184,154,85,0.10)'); g.addColorStop(0.6, 'rgba(184,154,85,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // atmosfera: halo que vaza da borda do globo
+      const at = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.22);
+      at.addColorStop(0, 'rgba(226,196,130,0.32)'); at.addColorStop(0.35, 'rgba(184,154,85,0.12)'); at.addColorStop(1, 'rgba(184,154,85,0)');
+      ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2); ctx.fill();
       // esfera
       const sg = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
       sg.addColorStop(0, '#1c1a15'); sg.addColorStop(1, '#0b0b0a');
@@ -70,6 +74,18 @@ const Globe = (() => {
         ctx.fillStyle = `rgba(232,230,223,${(a * 0.85).toFixed(3)})`;
         ctx.fillRect(cx + q[2] * R - ds / 2, cy - q[1] * R - ds / 2, ds, ds);
       }
+      // luz do sol: lado iluminado em cima à esquerda, sombra e brilho especular
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      const sh = ctx.createRadialGradient(cx - R * 0.45, cy - R * 0.5, R * 0.1, cx + R * 0.2, cy + R * 0.25, R * 1.35);
+      sh.addColorStop(0, 'rgba(255,240,210,0.10)'); sh.addColorStop(0.55, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,0.6)');
+      ctx.fillStyle = sh; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const sp = ctx.createRadialGradient(cx - R * 0.42, cy - R * 0.46, 0, cx - R * 0.42, cy - R * 0.46, R * 0.35);
+      sp.addColorStop(0, 'rgba(255,248,230,0.16)'); sp.addColorStop(1, 'rgba(255,248,230,0)');
+      ctx.fillStyle = sp; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const rim = ctx.createRadialGradient(cx, cy, R * 0.82, cx, cy, R);
+      rim.addColorStop(0, 'rgba(226,196,130,0)'); rim.addColorStop(1, 'rgba(226,196,130,0.22)');
+      ctx.fillStyle = rim; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
       // varredura de radar
       if (!o.reduced) {
         const sw = (t * 0.6) % (Math.PI * 2);

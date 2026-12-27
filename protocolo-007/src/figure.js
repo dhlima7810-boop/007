@@ -64,6 +64,29 @@ const Figure = (() => {
     ctx.stroke(); ctx.restore();
   }
 
+  // segmento afunilado de a até b (raios ra → rb), com barriga do músculo e sombreamento
+  function seg(ctx, a, b, ra, rb, bulge, on, alpha = 1, glow = 1) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    const m = [a[0] + dx * 0.42, a[1] + dy * 0.42], rm = Math.max(ra, rb) * bulge, ang = Math.atan2(ny, nx);
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(a[0] + nx * ra, a[1] + ny * ra);
+    ctx.quadraticCurveTo(m[0] + nx * rm * 1.08, m[1] + ny * rm * 1.08, b[0] + nx * rb, b[1] + ny * rb);
+    ctx.arc(b[0], b[1], rb, ang, ang + Math.PI, true);
+    ctx.quadraticCurveTo(m[0] - nx * rm * 1.08, m[1] - ny * rm * 1.08, a[0] - nx * ra, a[1] - ny * ra);
+    ctx.arc(a[0], a[1], ra, ang + Math.PI, ang, true);
+    ctx.closePath();
+    // luz vinda de cima: o lado com normal para cima fica mais claro
+    const up = ny < 0 ? 1 : -1;
+    const gr = ctx.createLinearGradient(m[0] + nx * rm * up, m[1] + ny * rm * up, m[0] - nx * rm * up, m[1] - ny * rm * up);
+    if (on) { gr.addColorStop(0, '#f8e4ab'); gr.addColorStop(0.5, '#d4b16a'); gr.addColorStop(1, '#8a6a32'); }
+    else { gr.addColorStop(0, '#8e9298'); gr.addColorStop(0.45, '#4c4f55'); gr.addColorStop(1, '#1b1c1f'); }
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.shadowColor = on ? `rgba(240,206,130,${0.9 * glow})` : 'rgba(232,230,223,.55)'; ctx.shadowBlur = on ? 6 * glow : 2.5;
+    ctx.strokeStyle = on ? 'rgba(255,236,180,.95)' : 'rgba(232,230,223,.8)'; ctx.lineWidth = 0.42; ctx.stroke();
+    ctx.restore();
+  }
+
   function focusPoints(j, kinds) {
     const along = (t) => [j.hip[0] + (j.sh[0] - j.hip[0]) * t, j.hip[1] + (j.sh[1] - j.hip[1]) * t];
     const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
@@ -88,6 +111,16 @@ const Figure = (() => {
     ctx.scale(s, s);
     ctx.translate(-VIEW.x, -VIEW.y);
 
+    // luz de palco: um foco vindo do alto e uma névoa leve, como num estúdio
+    const sx = VIEW.x + VIEW.w / 2, top = VIEW.y;
+    const spot = ctx.createRadialGradient(sx, G, 2, sx, G - 20, VIEW.h * 0.9);
+    spot.addColorStop(0, 'rgba(255,236,190,0.16)'); spot.addColorStop(0.5, 'rgba(184,154,85,0.06)'); spot.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = spot; ctx.fillRect(VIEW.x, top, VIEW.w, VIEW.h);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const cone = ctx.createLinearGradient(sx, top, sx, G);
+    cone.addColorStop(0, 'rgba(255,240,205,0.10)'); cone.addColorStop(1, 'rgba(255,240,205,0)');
+    ctx.fillStyle = cone; ctx.beginPath(); ctx.moveTo(sx - 8, top); ctx.lineTo(sx + 8, top); ctx.lineTo(sx + 46, G); ctx.lineTo(sx - 46, G); ctx.closePath(); ctx.fill();
+    ctx.restore();
     // chão, com régua discreta
     const g = ctx.createLinearGradient(0, G - 1, 0, VIEW.y + VIEW.h);
     g.addColorStop(0, 'rgba(184,154,85,0.16)'); g.addColorStop(1, 'rgba(184,154,85,0)');
@@ -114,23 +147,24 @@ const Figure = (() => {
       ctx.fillStyle = rg; ctx.fillRect(pt[0] - 16, pt[1] - 16, 32, 32);
     });
 
-    const FAR = 0.5;
-    // membros do lado de trás
-    bone(ctx, [j.shoulder, j.eB, j.hB], 3.6, IVORY, FAR);
-    bone(ctx, [j.hip, j.kB, j.aB, j.tB], 4.6, IVORY, FAR);
-    // tronco e pescoço
-    bone(ctx, [j.hip, j.sh], 9.5, IVORY, 0.92);
-    bone(ctx, [j.sh, [j.sh[0] + j.dir[0] * 3, j.sh[1] + j.dir[1] * 3]], 4, IVORY, 1);
-    // membros da frente
-    bone(ctx, [j.hip, j.kA, j.aA], 5.4, IVORY, 1);
-    bone(ctx, [j.aA, j.tA], 3.6, IVORY, 1);
-    bone(ctx, [j.shoulder, j.eA, j.hA], 4.2, IVORY, 1);
-    // articulações em dourado
-    ctx.fillStyle = GOLD;
-    [j.kA, j.eA].forEach((q) => { ctx.beginPath(); ctx.arc(q[0], q[1], 1.2, 0, Math.PI * 2); ctx.fill(); });
+    // corpo com volume: segmentos afunilados, sombreados como se a luz viesse do alto, com contorno luminoso
+    const F = new Set(ex.focus || []), glowA = 0.55 + 0.45 * (ex.hold ? 0.5 + 0.5 * Math.sin(time * 2.4) : effort);
+    const torsoOn = F.has('chest') || F.has('core') || F.has('back'), legOn = F.has('quads'), hipOn = F.has('glutes');
+    const FAR = 0.55;
+    seg(ctx, j.shoulder, j.eB, 2.1, 1.6, 1.12, false, FAR); seg(ctx, j.eB, j.hB, 1.6, 1.0, 1.08, false, FAR);
+    seg(ctx, j.hip, j.kB, 3.0, 2.0, 1.1, legOn, FAR, glowA); seg(ctx, j.kB, j.aB, 2.1, 1.1, 1.18, false, FAR); seg(ctx, j.aB, j.tB, 1.1, 0.8, 1, false, FAR);
+    seg(ctx, j.hip, [j.hip[0] + (j.sh[0] - j.hip[0]) * 0.25, j.hip[1] + (j.sh[1] - j.hip[1]) * 0.25], 4.4, 4.0, 1, hipOn, 1, glowA);
+    seg(ctx, [j.hip[0] + (j.sh[0] - j.hip[0]) * 0.15, j.hip[1] + (j.sh[1] - j.hip[1]) * 0.15], j.sh, 3.9, 5.2, 1.04, torsoOn, 1, glowA);
+    seg(ctx, j.sh, [j.sh[0] + j.dir[0] * 3.2, j.sh[1] + j.dir[1] * 3.2], 1.9, 1.7, 1, false, 1);
+    seg(ctx, j.hip, j.kA, 3.1, 2.1, 1.12, legOn, 1, glowA); seg(ctx, j.kA, j.aA, 2.2, 1.15, 1.2, false, 1); seg(ctx, j.aA, j.tA, 1.15, 0.8, 1, false, 1);
+    seg(ctx, j.shoulder, j.eA, 2.3, 1.7, 1.14, false, 1); seg(ctx, j.eA, j.hA, 1.7, 1.05, 1.08, false, 1);
     // cabeça
-    ctx.fillStyle = IVORY; ctx.strokeStyle = '#090909'; ctx.lineWidth = 0.8;
-    ctx.beginPath(); ctx.arc(j.head[0], j.head[1], 5.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.save();
+    const hg = ctx.createRadialGradient(j.head[0] - 1.8, j.head[1] - 2, 0.5, j.head[0], j.head[1], 5.6);
+    hg.addColorStop(0, '#6a6d73'); hg.addColorStop(1, '#1c1d20');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(j.head[0], j.head[1], 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.shadowColor = 'rgba(232,230,223,.6)'; ctx.shadowBlur = 3; ctx.strokeStyle = 'rgba(232,230,223,.85)'; ctx.lineWidth = 0.45; ctx.stroke();
+    ctx.restore();
 
     ctx.restore();
   }
