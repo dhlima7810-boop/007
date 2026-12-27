@@ -105,3 +105,14 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
   - apagar tudo segurando o botão.
 - Testes: `node tests/fases.test.js`.
 
+## O vilão: LETARGO (Etapa 6, estrutura)
+- **Ameaça** (ponto LETARGO no mapa da Central): ficha da organização de Viktor Torpor, influência geral e os 3 tenentes.
+- **Tenentes**: A Hesitação (Treino A), O Cansaço (Treino B) e A Rotina (Treino C), cada um com barra de influência.
+  - Cada treino feito tira 20% do tenente ligado a ele: cerca de 5 semanas cumprindo o plano para vencer os três.
+  - Depois de 3 dias sem treinar, a influência volta a subir devagar (sem passar de 100%). Tenente vencido não volta.
+- **Dossiê do tenente**: tarjas pretas que você toca para revelar e o botão **Enfrentar**, que abre o treino dele.
+- **Interceptações**: na primeira vez e quando você some (3 dias ou mais), chega uma mensagem do vilão, decifrada letra a letra, com a resposta da equipe e o botão **Responder com um treino**.
+- **Confronto final**: com os três tenentes vencidos, abre uma missão especial com o melhor de cada treino (circuito de 3 voltas).
+- **Vitória**: relatório da queda da LETARGO, medalha "Queda da LETARGO" e nova temporada, mais difícil (cada treino tira 15%, depois 12%).
+- Regras em `src/vilao.js`; testes em `node tests/vilao.test.js`.
+

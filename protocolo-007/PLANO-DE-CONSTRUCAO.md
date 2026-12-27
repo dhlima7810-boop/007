@@ -105,7 +105,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 6 · O vilão (LETARGO)
+## Etapa 6 · O vilão (LETARGO) ✔ estrutura pronta
 - **Ameaça:** ficha da organização e os 3 tenentes (Hesitação, Cansaço e Rotina), cada um com sua barra de influência.
 - **Tenente:** dossiê com tarjas pretas para arrastar e revelar, e botão "Enfrentar" que abre o treino ligado a ele.
 - **Interceptações:** mensagens do vilão quando você some, decifradas letra a letra, com resposta da equipe.

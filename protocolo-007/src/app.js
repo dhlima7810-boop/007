@@ -45,7 +45,7 @@
     dock.hidden = !tab; document.body.classList.toggle('has-dock', !!tab);
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'phase') renderPhase(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
+    if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'phase') renderPhase(); if (name === 'threat') renderThreat(); if (name === 'lieutenant') renderLieutenant(); if (name === 'intercept') renderIntercept(); if (name === 'victory') renderVictory(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
     const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   // navegação: durante a transição, o último destino pedido é o que vale
@@ -269,6 +269,11 @@
       const x = EXTRAS[key];
       return { key, title: x.name, short: x.name, letter: '', focus: x.focus, minutes: x.minutes, fmt: 'Uma vez cada, no seu ritmo', warm: 0, cool: 0, sets: 1, rest: 10, format: 'circuit', extra: true,
         items: x.items.map(([id, name, secs, side]) => ({ id, name, secs, side: !!side })) };
+    }
+    if (key === 'confronto' && plan) {
+      const c = Vilao.confront(plan);
+      return { key, title: 'Confronto final · Viktor Torpor', short: 'Confronto final', letter: '', focus: c.focus, minutes: c.minutes, fmt: Planner.formatText(c), warm: c.warm, cool: c.cool,
+        sets: c.sets, rest: c.rest, format: c.format, items: c.items.map((it) => ({ ...it })), raw: c };
     }
     if (key === 'biblioteca') {
       return { key, title: 'Biblioteca', short: 'Biblioteca', letter: '', focus: '', minutes: 0, fmt: '', warm: 0, cool: 0, sets: 1, rest: 0, format: 'circuit', extra: true, library: true,
@@ -604,12 +609,14 @@
     const s = st2(); s.history = s.history || [];
     s.history.push({ at: new Date().toISOString(), key: R.w.key, title: R.w.title, secs: R.secs, feel: R.feel, phase: (s.plan && s.plan.phase) || 1 });
     if (s.plan && s.plan.workouts[R.w.key]) adjAfterRun(R.w.key, R.feel);
-    save2(); toast('Treino salvo no histórico.'); R = null; go('workout');
+    const wasConfront = R.w.key === 'confronto';
+    if (wasConfront) onConfrontWon();
+    save2(); toast(wasConfront ? 'Viktor Torpor caiu.' : 'Treino salvo no histórico.'); R = null; go(wasConfront ? 'victory' : 'workout');
   });
 
   /* ---------- Etapa 4: Central, abas, biblioteca, progresso, agente, configurações ---------- */
   const TABS = ['central', 'trainings', 'library', 'progress', 'agent'];
-  const TAB_OF = { central: 'central', trainings: 'trainings', library: 'library', progress: 'progress', agent: 'agent', plan: 'agent', phase: 'agent' };
+  const TAB_OF = { central: 'central', trainings: 'trainings', library: 'library', progress: 'progress', agent: 'agent', plan: 'agent', phase: 'agent', threat: 'central', lieutenant: 'central', intercept: 'central', victory: 'central' };
   let lastTab = 'central';
   function prefs() { const s = st2(); s.prefs = Object.assign({ vib: true, wake: true, skip: false, time: '15:00', snd: true, rest: 0, calm: false }, s.prefs || {}); return s.prefs; }
   const timeTxt = () => { const [h, m] = prefs().time.split(':'); return m === '00' ? `${+h}h` : `${+h}h${m}`; };
@@ -678,7 +685,8 @@
       today: ti.slot && ti.slot.keys[0] === k && !ti.done.includes(k), done: weekDone.includes(k) }));
     nodes.push({ x: 22, y: 78, go: 'progress', t: 'Progresso', sub: 'Como você está indo' });
     nodes.push({ x: 50, y: 92, go: 'library', t: 'Biblioteca', sub: 'Todos os exercícios' });
-    nodes.push({ x: 82, y: 78, go: 'locked', t: 'Missão especial', sub: 'Em breve', locked: true });
+    const V = Vilao.state(ti.plan, hist(), s.season);
+    nodes.push({ x: 82, y: 78, go: 'threat', t: 'LETARGO', sub: V.won ? 'Derrubada' : V.confrontReady ? 'Confronto liberado' : `Ameaça · ${V.overall}%`, locked: !V.confrontReady && !V.won });
     const hub = { x: 50, y: 52 };
     $('#cMap').innerHTML = `<svg class="c-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       ${nodes.map((n) => `<line x1="${hub.x}" y1="${hub.y}" x2="${n.x}" y2="${n.y}"/>`).join('')}
@@ -703,7 +711,8 @@
     else msg = sw ? `${sw} semana${sw > 1 ? 's' : ''} seguida${sw > 1 ? 's' : ''} cumprindo o plano. Mantenha o ritmo.` : 'Dia de recuperação. Beba água, coma bem e prepare-se para a próxima operação.';
     const due = Fases.due(ti.plan);
     if (due) msg = `Quatro semanas concluídas na Fase ${ti.plan.phase || 1}. Responda 3 perguntas para montar a próxima fase.`;
-    $('#cMsg').innerHTML = `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p>${due ? '<div class="plan-actions"><button class="btn btn-gold" type="button" data-map="phase"><span>Troca de fase</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>' : ''}<p class="c-sign">Dir. Vale · Operações</p>`;
+    const ic = V.interception, icNew = ic && s.readIc !== ic.id;
+    $('#cMsg').innerHTML = (icNew ? `<div class="c-ic"><p class="r-kind">Transmissão interceptada · ${ic.from}</p><p>Uma mensagem da LETARGO chegou.</p><div class="plan-actions"><button class="btn btn-gold" type="button" data-map="intercept"><span>Decifrar</span><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>` : '') + `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p>${due ? '<div class="plan-actions"><button class="btn btn-gold" type="button" data-map="phase"><span>Troca de fase</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>' : ''}<p class="c-sign">Dir. Vale · Operações</p>`;
   }
   $('#central').addEventListener('click', (e) => {
     const r = e.target.closest('[data-run]'); if (r) { curW = r.dataset.run; go('run'); return; }
@@ -711,7 +720,7 @@
     const m = e.target.closest('[data-map]'); if (!m) return;
     const g = m.dataset.map;
     if (g.startsWith('w:')) openWorkout(g.slice(2));
-    else if (g === 'locked') toast('Missão especial: chega numa próxima etapa.');
+    
     else go(g);
   });
 
@@ -772,7 +781,8 @@
       ['Pontual', 'Treinar 5 vezes perto do seu horário', onTime >= 5],
       ['Relatório em dia', 'Marcar o esforço em 10 treinos', H.filter((h) => h.feel).length >= 10],
       ['Fase 2', 'Subir para a fase de volume', (s.maxPhase || (plan && plan.phase) || 1) >= 2],
-      ['Ciclo completo', 'Passar pelas 3 fases', (s.cycles || 0) >= 1]
+      ['Ciclo completo', 'Passar pelas 3 fases', (s.cycles || 0) >= 1],
+      ['Queda da LETARGO', 'Vencer o confronto final', (s.victories || 0) >= 1]
     ];
   }
 
@@ -960,6 +970,79 @@
     b.addEventListener('click', (e) => { if (e.detail === 0) { if (confirm('Apagar todos os dados do PROTOCOLO 007 neste aparelho?')) wipeAll(); } });
     b.addEventListener('contextmenu', (e) => e.preventDefault());
   })();
+
+  /* ---------- Etapa 6: o vilão ---------- */
+  const vil = () => Vilao.state(st2().plan, hist(), st2().season);
+  const bar = (v, lbl) => `<div class="infl-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${lbl}: ${v}%"><i style="transform:scaleX(${v / 100})"></i></div>`;
+  function renderThreat() {
+    const V = vil(); if (!st2().plan) return;
+    $('#thBoss').innerHTML = `<p class="r-kind">Organização · ${Vilao.BOSS.org} · temporada ${V.season.n}</p><h3>${Vilao.BOSS.name}</h3><p>${Vilao.BOSS.about}</p>
+      <p class="infl-lbl"><span>Influência geral</span><b>${V.overall}%</b></p>${bar(V.overall, 'Influência geral da LETARGO')}`;
+    $('#thLts').innerHTML = V.lts.map((l) => `<li><button type="button" class="lt-card${l.defeated ? ' down' : ''}" data-lt="${l.id}">
+      <span class="lt-top"><b>${l.name}</b><small>${l.alias}</small></span><span class="lt-pow">${l.power} Ligado ao ${l.key ? `Treino ${label(l.key)}` : 'qualquer treino'}.</span>
+      <span class="infl-lbl"><span>${l.defeated ? 'Neutralizado' : `Influência · ${l.wins} de ${V.toWin} treinos`}</span><b>${l.infl}%</b></span>${bar(l.infl, `Influência de ${l.name}`)}
+      ${l.defeated ? '<span class="stamp" aria-hidden="true">Neutralizado</span>' : ''}</button></li>`).join('');
+    const c = $('#thConfront');
+    if (V.won) c.innerHTML = `<p class="r-kind">Confronto final</p><h3>A LETARGO caiu nesta temporada</h3><p>Viktor Torpor foi derrubado. A próxima temporada começa quando você quiser.</p>
+      <button class="btn btn-gold" type="button" data-victory><span>Ver o relatório final</span></button>`;
+    else if (V.confrontReady) c.innerHTML = `<p class="r-kind">Confronto final liberado</p><h3>Viktor Torpor está exposto</h3><p>Os três tenentes caíram. Missão especial: o melhor de cada treino, em circuito de 3 voltas.</p>
+      <button class="btn btn-gold btn-wide" type="button" data-confront><span>Começar o confronto</span><svg class="ic"><use href="#i-arrow"/></svg></button>`;
+    else c.innerHTML = `<p class="r-kind">Confronto final · trancado</p><h3>Viktor Torpor</h3><p>Neutralize os três tenentes para expor o chefe. Faltam ${V.lts.filter((l) => !l.defeated).length}.</p>`;
+  }
+  let curLt = null;
+  $('#threat').addEventListener('click', (e) => {
+    const l = e.target.closest('[data-lt]'); if (l) { curLt = l.dataset.lt; go('lieutenant'); return; }
+    if (e.target.closest('[data-confront]')) { curW = 'confronto'; go('workout'); return; }
+    if (e.target.closest('[data-victory]')) go('victory');
+  });
+  function renderLieutenant() {
+    const V = vil(), l = V.lts.find((x) => x.id === curLt); if (!l) return;
+    $('#ltAlias').textContent = l.alias; $('#ltName').textContent = l.name; $('#ltPower').textContent = `${l.power} Ligado ao ${l.key ? `Treino ${label(l.key)}` : 'qualquer treino'}.`;
+    $('#ltInfl').innerHTML = `<p class="infl-lbl"><span>${l.defeated ? 'Neutralizado' : `Influência · cada treino tira ${V.hit}%`}</span><b>${l.infl}%</b></p>${bar(l.infl, `Influência de ${l.name}`)}`;
+    $('#ltDossier').innerHTML = l.dossier.map(([k, v], i) => `<div><dt>${k}</dt><dd><button type="button" class="tarja" aria-expanded="false" aria-label="Revelar: ${k}" data-i="${i}"><span class="tx">${v}</span></button></dd></div>`).join('');
+    const f = $('#ltFight'); f.hidden = l.defeated;
+  }
+  $('#ltDossier').addEventListener('click', (e) => { const t = e.target.closest('.tarja'); if (!t) return; t.setAttribute('aria-expanded', 'true'); t.removeAttribute('aria-label'); t.classList.add('open'); });
+  $('#ltFight').addEventListener('click', () => {
+    const l = vil().lts.find((x) => x.id === curLt), plan = st2().plan; if (!l || !plan) return;
+    const ti = todayInfo();
+    curW = l.key || (ti && ti.slot ? ti.slot.keys[0] : ORDER.find((k) => plan.workouts[k]));
+    go('run');
+  });
+  // interceptação decifrada letra a letra
+  let icT = 0;
+  function renderIntercept() {
+    const V = vil(), m = V.interception; clearInterval(icT);
+    if (!m) { $('#icFrom').textContent = 'Nenhuma mensagem nova'; $('#icText').textContent = 'A frequência está em silêncio. Continue treinando.'; $('#icReply').hidden = true; return; }
+    const s = st2(); s.readIc = m.id; save2();
+    $('#icFrom').textContent = `De: ${m.from} · LETARGO`; $('#icReplyText').textContent = m.reply; $('#icReply').hidden = true;
+    const el = $('#icText'), txt = m.text, G = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*';
+    el.setAttribute('aria-label', txt);
+    if (reduced) { el.textContent = txt; $('#icReply').hidden = false; return; }
+    let i = 0;
+    icT = setInterval(() => {
+      i += 1;
+      el.textContent = txt.slice(0, i) + txt.slice(i).replace(/\S/g, () => G[Math.floor(Math.random() * G.length)]);
+      if (i >= txt.length) { clearInterval(icT); el.textContent = txt; $('#icReply').hidden = false; }
+    }, 35);
+  }
+  $('#icAnswer').addEventListener('click', () => {
+    const plan = st2().plan, ti = todayInfo(); if (!plan) return;
+    curW = ti && ti.slot ? ti.slot.keys[0] : ORDER.find((k) => plan.workouts[k]); go('workout');
+  });
+  function renderVictory() {
+    const s = st2(), last = s.lastVictory || {};
+    $('#vcText').textContent = `Viktor Torpor foi derrubado na temporada ${last.season || 1}. Os três tenentes estão neutralizados. Uma nova temporada começa agora: a LETARGO volta mais forte e cada treino tira menos influência.`;
+    $('#vcStats').innerHTML = [[last.workouts || 0, 'treinos na temporada'], [last.days || 0, 'dias de operação'], [s.victories || 1, 'vitórias']].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  }
+  function onConfrontWon() {
+    const s = st2(), V = vil(), start = V.season.start;
+    const n = hist().filter((h) => new Date(h.at).getTime() >= start).length;
+    s.victories = (s.victories || 0) + 1;
+    s.lastVictory = { season: V.season.n, workouts: n, days: Math.max(1, Math.round((Date.now() - start) / 864e5)) };
+    s.season = { n: V.season.n + 1, start: Date.now() + 1 };
+    save2();
+  }
 
   // abrir o app direto na Central, se a pessoa preferir pular a abertura
   if (prefs().skip && st2().plan) { Opening.stop(); reveal('central'); }

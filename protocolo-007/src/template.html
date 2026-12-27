@@ -459,6 +459,65 @@
     </div>
   </section>
 
+  <!-- AMEAÇA (LETARGO) -->
+  <section id="threat" class="view" aria-labelledby="thTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="central" aria-label="Voltar à Central"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="thTitle">Ameaça</h2>
+      </header>
+      <article class="boss" id="thBoss"></article>
+      <h3 class="sec-t">Tenentes</h3>
+      <ul class="lts" id="thLts"></ul>
+      <section class="confront" id="thConfront"></section>
+    </div>
+  </section>
+
+  <!-- TENENTE -->
+  <section id="lieutenant" class="view" aria-labelledby="ltName">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="threat" aria-label="Voltar à Ameaça"><svg class="ic"><use href="#i-left"/></svg></button>
+        <span class="x-count" id="ltAlias"></span>
+      </header>
+      <h2 id="ltName"></h2>
+      <p class="lede" id="ltPower"></p>
+      <div class="infl" id="ltInfl"></div>
+      <h3 class="sec-t">Dossiê confidencial</h3>
+      <p class="st-line">Toque nas tarjas pretas para revelar.</p>
+      <dl class="redact" id="ltDossier"></dl>
+      <button class="btn btn-gold btn-wide" type="button" id="ltFight"><span>Enfrentar</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <!-- INTERCEPTAÇÃO -->
+  <section id="intercept" class="view" aria-labelledby="icTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="central" aria-label="Voltar à Central"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="icTitle">Mensagem interceptada</h2>
+      </header>
+      <p class="r-kind" id="icFrom"></p>
+      <p class="ic-text" id="icText" aria-live="polite"></p>
+      <div class="ic-reply" id="icReply" hidden>
+        <p class="r-kind">Resposta da equipe</p>
+        <p id="icReplyText"></p>
+        <button class="btn btn-gold" type="button" id="icAnswer"><span>Responder com um treino</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VITÓRIA -->
+  <section id="victory" class="view" aria-labelledby="vcTitle">
+    <div class="page">
+      <p class="r-kind">Relatório final</p>
+      <h2 id="vcTitle">A LETARGO caiu</h2>
+      <p class="lede" id="vcText"></p>
+      <dl class="x-dose" id="vcStats"></dl>
+      <button class="btn btn-gold btn-wide" type="button" data-go="central"><span>Começar a nova temporada</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
   <!-- CENTRAL -->
   <section id="hq" class="view" aria-labelledby="hqTitle">
     <div class="page">

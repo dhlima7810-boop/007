@@ -18,7 +18,7 @@ for fam, style, wt, f in fonts:
     face += (f"@font-face{{font-family:'{fam}';font-style:{style};font-weight:{wt};font-display:swap;"
              f"src:url(data:font/woff2;base64,{b}) format('woff2');}}\n")
 css = (src / "styles.css").read_text()
-js = "\n".join((src / n).read_text() for n in ["data.js", "bank.js", "planner.js", "figure.js", "content.js", "combinado.js", "fases.js", "opening.js", "app.js"])
+js = "\n".join((src / n).read_text() for n in ["data.js", "bank.js", "planner.js", "figure.js", "content.js", "combinado.js", "fases.js", "vilao.js", "opening.js", "app.js"])
 html = (src / "template.html").read_text()
 html = html.replace("/*__FONTS__*/", face).replace("/*__CSS__*/", css).replace("/*__JS__*/", js.replace("</script", "<\\/script"))
 (root / "index.html").write_text(html)
