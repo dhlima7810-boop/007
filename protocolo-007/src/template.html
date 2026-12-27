@@ -341,7 +341,13 @@
     <div class="page">
       <header class="topbar"><h2 id="libTitle">Biblioteca</h2></header>
       <p class="lede">Todos os exercícios do app, com demonstração, passo a passo e versões.</p>
+      <label class="sr-only" for="libSearch">Buscar exercício</label>
+      <input id="libSearch" class="big-input lib-search" type="search" placeholder="Buscar exercício" autocomplete="off">
+      <div class="chips lib-chips" id="libChips" role="group" aria-label="Filtrar por parte do corpo"></div>
+      <p class="st-line" id="libCount" aria-live="polite"></p>
       <div id="libList"></div>
+      <h3 class="sec-t">Guias rápidos</h3>
+      <div class="guides" id="libGuides"></div>
     </div>
   </section>
 
@@ -350,8 +356,13 @@
     <div class="page">
       <header class="topbar"><h2 id="pgTitle">Progresso</h2></header>
       <dl class="x-dose" id="pgStats"></dl>
-      <h3 class="sec-t">Por treino</h3>
+      <h3 class="sec-t">Últimas 8 semanas</h3>
+      <div class="cal" id="pgCal" role="img"></div>
+      <p class="cal-key"><i class="k did"></i>treinou <i class="k miss"></i>treino planejado não feito <i class="k now"></i>hoje</p>
+      <h3 class="sec-t">Evolução por treino</h3>
       <ul class="tlist" id="pgByW"></ul>
+      <h3 class="sec-t">Medalhas</h3>
+      <ul class="medals" id="pgMedals"></ul>
       <h3 class="sec-t">Histórico</h3>
       <ol class="pg-hist" id="pgHist"></ol>
     </div>
@@ -363,10 +374,17 @@
       <header class="topbar"><h2 id="agTitle">Agente</h2>
         <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button></header>
       <article class="cred" id="cred" aria-label="Credencial de agente"></article>
+      <h3 class="sec-t">Meu plano</h3>
+      <section class="ag-plan" id="agPlan"></section>
       <div class="plan-actions">
-        <button class="btn btn-gold" type="button" data-go="plan"><span>Ver meu plano</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-        <button class="btn btn-ghost" type="button" data-go="settings">Configurações</button>
+        <button class="btn btn-gold" type="button" data-go="plan"><span>Ver o plano inteiro</span><svg class="ic"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ghost" type="button" id="agPhase">Responder a troca de fase</button>
       </div>
+      <h3 class="sec-t">Patentes</h3>
+      <ol class="ranks" id="agRanks"></ol>
+      <h3 class="sec-t">Equipe</h3>
+      <ul class="team" id="agTeam"></ul>
+      <div class="plan-actions"><button class="btn btn-ghost" type="button" data-go="settings">Configurações</button></div>
     </div>
   </section>
 
@@ -386,14 +404,58 @@
       <h3 class="sec-t">Dias e horário</h3>
       <p class="st-line" id="stDays"></p>
       <label class="st-row"><span>Horário do treino</span><input type="time" id="stTime" value="15:00"></label>
+      <h3 class="sec-t">Lembrete</h3>
+      <p class="st-line">Baixa um arquivo de calendário: abra no celular e os treinos entram na sua agenda, com aviso 10 min antes, toda semana.</p>
+      <button class="btn btn-ghost" type="button" id="stIcs">Adicionar lembretes à agenda</button>
       <h3 class="sec-t">Durante o treino</h3>
       <label class="st-row"><span>Vibrar nas trocas e no fim do descanso</span><input type="checkbox" id="stVib"></label>
       <label class="st-row"><span>Manter a tela acesa</span><input type="checkbox" id="stWake"></label>
+      <label class="st-row"><span>Sons de contagem</span><input type="checkbox" id="stSnd"></label>
+      <label class="st-row"><span>Descanso padrão</span><select id="stRest"><option value="-15">15 s a menos</option><option value="0">Como no plano</option><option value="15">15 s a mais</option><option value="30">30 s a mais</option></select></label>
+      <h3 class="sec-t">Movimento</h3>
+      <label class="st-row"><span>Reduzir animações (vale ao reabrir o app)</span><input type="checkbox" id="stCalm"></label>
       <h3 class="sec-t">Abertura</h3>
       <label class="st-row"><span>Pular a abertura ao abrir o app</span><input type="checkbox" id="stSkip"></label>
       <h3 class="sec-t">Dados</h3>
-      <p class="st-line">Tudo fica salvo só neste aparelho.</p>
-      <button class="btn btn-ghost" type="button" id="stWipe">Apagar meus dados</button>
+      <p class="st-line">Tudo fica salvo só neste aparelho. Exporte para guardar uma cópia ou passar para outro aparelho.</p>
+      <div class="plan-actions">
+        <button class="btn btn-ghost" type="button" id="stExport">Exportar meus dados</button>
+        <label class="btn btn-ghost st-import">Importar dados<input type="file" id="stImport" accept="application/json,.json" class="sr-only"></label>
+      </div>
+      <button class="btn btn-ghost r-hold st-wipe" type="button" id="stWipe"><i class="r-fill" aria-hidden="true"></i><span>Segure para apagar tudo</span></button>
+    </div>
+  </section>
+
+  <!-- TROCA DE FASE -->
+  <section id="phase" class="view" aria-labelledby="phTitle">
+    <div class="page">
+      <header class="topbar">
+        <button class="icon-btn" type="button" data-go="agent" aria-label="Voltar"><svg class="ic"><use href="#i-left"/></svg></button>
+        <h2 id="phTitle">Troca de fase</h2>
+      </header>
+      <p class="lede" id="phLede"></p>
+      <form id="phForm" novalidate>
+        <fieldset class="ph-q"><legend class="q">Como foram os treinos nessas semanas?</legend>
+          <div class="seg-mini" role="radiogroup">
+            <label><input type="radio" name="phEase" value="facil" class="sr-only"><span>Fáceis</span></label>
+            <label><input type="radio" name="phEase" value="medida" class="sr-only"><span>Na medida</span></label>
+            <label><input type="radio" name="phEase" value="dificil" class="sr-only"><span>Difíceis</span></label>
+          </div></fieldset>
+        <fieldset class="ph-q"><legend class="q">Quantos treinos você conseguiu fazer?</legend>
+          <div class="seg-mini" role="radiogroup">
+            <label><input type="radio" name="phFreq" value="todos" class="sr-only"><span>Todos</span></label>
+            <label><input type="radio" name="phFreq" value="quase" class="sr-only"><span>Quase todos</span></label>
+            <label><input type="radio" name="phFreq" value="poucos" class="sr-only"><span>Poucos</span></label>
+          </div></fieldset>
+        <fieldset class="ph-q"><legend class="q">Apareceu alguma dor nova?</legend>
+          <div class="seg-mini" role="radiogroup">
+            <label><input type="radio" name="phPain" value="nao" class="sr-only"><span>Não</span></label>
+            <label><input type="radio" name="phPain" value="sim" class="sr-only"><span>Sim</span></label>
+          </div></fieldset>
+        <p class="err" id="phErr" role="alert"></p>
+        <button class="btn btn-gold btn-wide" type="submit"><span>Gerar o plano da próxima fase</span></button>
+      </form>
+      <div id="phResult" hidden></div>
     </div>
   </section>
 

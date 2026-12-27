@@ -215,7 +215,7 @@ const Planner = (() => {
   }
   function formatText(w) {
     if (w.format === 'circuit') return `Circuito · ${w.sets} voltas · ${w.rest} s de descanso entre exercícios`;
-    return `${w.sets} séries · ${w.rest} s de descanso${w.tempo ? ' · ' + w.tempo : ''}`;
+    return `${w.sets} ${w.sets === 1 ? 'série' : 'séries'} · ${w.rest} s de descanso${w.tempo ? ' · ' + w.tempo : ''}`;
   }
 
   return { generate, analyze, doseText, formatText, DAY_NAMES, DAY_SHORT, DEFAULT_DAYS, GOAL };

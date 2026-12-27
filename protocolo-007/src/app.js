@@ -3,7 +3,8 @@
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    (() => { try { const x = JSON.parse(localStorage.getItem('p007.v2')); return !!(x && x.prefs && x.prefs.calm); } catch (_) { return false; } })();
   const KEY = 'p007.v1';
 
   /* ---------- estado ---------- */
@@ -44,7 +45,7 @@
     dock.hidden = !tab; document.body.classList.toggle('has-dock', !!tab);
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
-    if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
+    if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'phase') renderPhase(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
     const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   // navegação: durante a transição, o último destino pedido é o que vale
@@ -161,7 +162,7 @@
       cares: $$('#fCares input:checked').map((i) => i.value).filter((v) => v !== 'none'),
       space: val('space'), jump: val('jump') === '1'
     };
-    const s = st2(); s.profile = profile; s.plan = Planner.generate(profile); save2();
+    const s = st2(); s.profile = profile; s.plan = Planner.generate(profile); s.adj = {}; save2();
     planTab = 0; go('plan');
   });
   function fillOnboard() {
@@ -189,7 +190,7 @@
     const lvl = ['', 'leve', 'intermediário', 'avançado'][plan.level];
     $('#planLede').textContent = plan.custom
       ? `${keys.length} treinos: o seu treino com o melhor do plano gerado · cerca de ${plan.minutes} min cada.`
-      : `${keys.length} treinos montados para você · nível ${lvl} · ${plan.minutes} min por treino · fase 1 de 3.`;
+      : `${keys.length} treinos montados para você · nível ${lvl} · ${plan.minutes} min por treino · fase ${plan.phase || 1} de 3.`;
     $('#useCombined').hidden = !!plan.custom;
     $('#planWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
       const x = plan.week.find((w) => w.day === i);
@@ -228,7 +229,7 @@
   });
   $('#redo').addEventListener('click', startOnboard);
   function useCombined() {
-    const s = st2(); s.plan = Combinado.build(); planTab = 0;
+    const s = st2(); s.plan = Combinado.build(); s.adj = {}; planTab = 0;
     const code = $('#fCode').value.trim();
     if (code) s.profile = Object.assign({}, s.profile || {}, { code });
     save2();
@@ -261,7 +262,8 @@
       const w = plan.workouts[key];
       const items = w.items.map((it) => ({ ...it }));
       if (w.finisher) w.finisher.items.forEach((it) => items.push({ ...it, finisher: true, sets: 1 }));
-      return { key, title: `Treino ${label(key)} · ${w.name}`, warmText: w.warmText, coolText: w.coolText, short: w.name, letter: label(key), focus: w.focus, minutes: w.minutes, fmt: Planner.formatText(w), warm: w.warm, cool: w.cool, sets: w.sets, rest: w.rest, format: w.format, optional: w.optional, items, raw: w };
+      const sets = applyAdj(key, items, w.sets), adjN = adjText(adjOf(key));
+      return { key, adjN, title: `Treino ${label(key)} · ${w.name}`, warmText: w.warmText, coolText: w.coolText, short: w.name, letter: label(key), focus: w.focus, minutes: w.minutes, fmt: Planner.formatText(Object.assign({}, w, { sets })), warm: w.warm, cool: w.cool, sets, rest: w.rest, format: w.format, optional: w.optional, items, raw: Object.assign({}, w, { sets }) };
     }
     if (EXTRAS[key]) {
       const x = EXTRAS[key];
@@ -310,7 +312,7 @@
     $('#wTitle').textContent = w.title;
     $('#wFocus').textContent = w.focus;
     $('#wMeta').textContent = `≈ ${w.minutes} min · ${w.items.length} exercícios${w.optional ? ' · opcional' : ''}`;
-    $('#wFmt').textContent = w.fmt;
+    $('#wFmt').textContent = w.fmt + (w.adjN ? ` · Ajuste: ${w.adjN}` : '');
     const n = doneCount2(w);
     $('#wProgTxt').textContent = `${n} de ${w.items.length}`;
     $('#wProg').style.transform = `scaleX(${n / w.items.length})`;
@@ -421,7 +423,7 @@
       if (it.secs && it.side) ['lado direito', 'lado esquerdo'].forEach((side) => steps.push({ type: 'work', it, set, sets, side }));
       else steps.push({ type: 'work', it, set, sets });
     };
-    const rest = (secs) => steps.push({ type: 'rest', secs });
+    const rest = (secs) => steps.push({ type: 'rest', secs: Math.max(10, secs + (prefs().rest || 0)) });
     if (w.format === 'circuit') {
       for (let r = 1; r <= w.sets; r++) main.forEach((it) => { work(it, r, w.sets); rest(w.rest); });
     } else {
@@ -467,7 +469,20 @@
     try { if (navigator.wakeLock && prefs().wake) wake = await navigator.wakeLock.request('screen'); } catch (_) { wake = null; }
     stepTo(0);
   }
-  function buzz(p) { if (!prefs().vib) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} }
+  let actx = null;
+  function beep(f, d) {
+    if (!prefs().snd) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.frequency.value = f; g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d);
+    } catch (_) {}
+  }
+  function buzz(p) {
+    beep(Array.isArray(p) ? 523 : p >= 100 ? 660 : 880, Array.isArray(p) ? 0.35 : 0.09);
+    if (!prefs().vib) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {}
+  }
   function stopTimers() { clearInterval(rTick); rTick = 0; if (rPlayer) { rPlayer.stop(); rPlayer = null; } }
   function demoFor(it, still) {
     const c = CONTENT[it.id] || {};
@@ -587,15 +602,16 @@
   });
   $('#rSave').addEventListener('click', () => {
     const s = st2(); s.history = s.history || [];
-    s.history.push({ at: new Date().toISOString(), key: R.w.key, title: R.w.title, secs: R.secs, feel: R.feel });
+    s.history.push({ at: new Date().toISOString(), key: R.w.key, title: R.w.title, secs: R.secs, feel: R.feel, phase: (s.plan && s.plan.phase) || 1 });
+    if (s.plan && s.plan.workouts[R.w.key]) adjAfterRun(R.w.key, R.feel);
     save2(); toast('Treino salvo no histórico.'); R = null; go('workout');
   });
 
   /* ---------- Etapa 4: Central, abas, biblioteca, progresso, agente, configurações ---------- */
   const TABS = ['central', 'trainings', 'library', 'progress', 'agent'];
-  const TAB_OF = { central: 'central', trainings: 'trainings', library: 'library', progress: 'progress', agent: 'agent', plan: 'agent' };
+  const TAB_OF = { central: 'central', trainings: 'trainings', library: 'library', progress: 'progress', agent: 'agent', plan: 'agent', phase: 'agent' };
   let lastTab = 'central';
-  function prefs() { const s = st2(); s.prefs = Object.assign({ vib: true, wake: true, skip: false, time: '15:00' }, s.prefs || {}); return s.prefs; }
+  function prefs() { const s = st2(); s.prefs = Object.assign({ vib: true, wake: true, skip: false, time: '15:00', snd: true, rest: 0, calm: false }, s.prefs || {}); return s.prefs; }
   const timeTxt = () => { const [h, m] = prefs().time.split(':'); return m === '00' ? `${+h}h` : `${+h}h${m}`; };
   const dayIdx = (d = new Date()) => (d.getDay() + 6) % 7;
   const ymd = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -617,7 +633,7 @@
     }
     return n;
   }
-  const RANKS = [[0, 'Recruta'], [3, 'Operador'], [10, 'Agente de campo'], [25, 'Agente especial'], [50, 'Comandante']];
+  const RANKS = [[0, 'Recruta'], [3, 'Operador'], [10, 'Agente de campo'], [25, 'Agente especial'], [50, 'Comandante'], [100, 'Duplo zero']];
   function rank() {
     const t = hist().length; let i = 0;
     RANKS.forEach((r, k) => { if (t >= r[0]) i = k; });
@@ -685,7 +701,9 @@
     else if (ti.slot && ti.done.length) msg = 'Missão de hoje cumprida. Agora a parte que ninguém vê: comer bem e dormir bem.';
     else if (ti.slot) msg = 'Operação de hoje confirmada. Técnica antes de velocidade; descanse entre as séries.';
     else msg = sw ? `${sw} semana${sw > 1 ? 's' : ''} seguida${sw > 1 ? 's' : ''} cumprindo o plano. Mantenha o ritmo.` : 'Dia de recuperação. Beba água, coma bem e prepare-se para a próxima operação.';
-    $('#cMsg').innerHTML = `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p><p class="c-sign">Dir. Vale · Operações</p>`;
+    const due = Fases.due(ti.plan);
+    if (due) msg = `Quatro semanas concluídas na Fase ${ti.plan.phase || 1}. Responda 3 perguntas para montar a próxima fase.`;
+    $('#cMsg').innerHTML = `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p>${due ? '<div class="plan-actions"><button class="btn btn-gold" type="button" data-map="phase"><span>Troca de fase</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>' : ''}<p class="c-sign">Dir. Vale · Operações</p>`;
   }
   $('#central').addEventListener('click', (e) => {
     const r = e.target.closest('[data-run]'); if (r) { curW = r.dataset.run; go('run'); return; }
@@ -697,43 +715,119 @@
     else go(g);
   });
 
-  /* biblioteca */
+  /* biblioteca: busca, filtros e guias */
   const GROUP_NAME = { A: 'Superiores', B: 'Inferiores', C: 'Condicionamento', D: 'Abdômen', X: 'Do Plano completo' };
+  const FILTERS = [['todos', 'Todos', () => true], ['peito', 'Peito', (x) => /Peito/.test(x.muscles)], ['costas', 'Costas', (x) => /Costas|Lombar/.test(x.muscles)],
+    ['ombros', 'Ombros', (x) => /Ombro/.test(x.muscles)], ['pernas', 'Pernas', (x) => /Coxas|Panturrilha|Posterior|Tornozelo|Quadríceps/.test(x.muscles)],
+    ['gluteos', 'Glúteos', (x) => /Glúteo/.test(x.muscles)], ['abdomen', 'Abdômen', (x) => /Abdômen|Oblíquo/.test(x.muscles) || x.g === 'D'],
+    ['folego', 'Fôlego', (x) => x.g === 'C' || /Coração/.test(x.muscles)], ['semimpacto', 'Sem impacto', (x) => !x.impact]];
+  const GUIDES = [
+    ['Como aquecer', ['3 a 5 minutos antes de todo treino.', 'Marcha no lugar, círculos de ombros e de quadril, gato-e-vaca.', 'Comece devagar e aumente o ritmo aos poucos.']],
+    ['Postura', ['Coluna longa, sem arredondar as costas.', 'Abdômen firme, como quem vai levar um empurrão.', 'Joelhos na direção dos pés; ombros longe das orelhas.']],
+    ['Respiração', ['Solte o ar no esforço (subir, empurrar, puxar).', 'Puxe o ar na volta, com controle.', 'Nunca prenda a respiração, principalmente nas pranchas.']],
+    ['Quando parar', ['Dor aguda ou pontada em articulação.', 'Tontura, enjoo, falta de ar fora do normal ou dor no peito.', 'Cansaço é normal; dor não é. Na dúvida, pare e procure um profissional.']]];
+  let libFilter = 'todos';
   function libItems() {
-    const list = BANK.map((b) => ({ id: b.id, g: b.g, name: Array.isArray(b.v) ? b.v[1] : b.v.low, muscles: b.muscles }))
-      .concat(EXTRA_BANK.map((b) => ({ id: b.id, g: 'X', name: b.v[1], muscles: b.muscles })));
-    return list;
+    return BANK.map((b) => ({ id: b.id, g: b.g, name: Array.isArray(b.v) ? b.v[1] : b.v.low, muscles: b.muscles, impact: b.id === 'burpee' || !!b.move }))
+      .concat(EXTRA_BANK.map((b) => ({ id: b.id, g: 'X', name: b.v[1], muscles: b.muscles, impact: false })));
   }
+  $('#libChips').innerHTML = FILTERS.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === 'todos'}">${n}</button>`).join('');
+  $('#libGuides').innerHTML = GUIDES.map(([t, l]) => `<details class="guide"><summary>${t}</summary><ul class="cautions">${l.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('');
+  const norm = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function renderLibrary() {
-    const items = libItems();
+    const items = libItems(), q = norm($('#libSearch').value.trim()), f = FILTERS.find((x) => x[0] === libFilter)[2];
+    let n = 0;
     $('#libList').innerHTML = Object.keys(GROUP_NAME).map((g) => {
-      const rows = items.map((it, i) => [it, i]).filter(([it]) => it.g === g);
-      return `<h3 class="sec-t">${GROUP_NAME[g]}</h3><ol class="xlist">${rows.map(([it, i]) => `<li><button type="button" class="xrow" data-lib="${i}"><span class="nm">${it.name}</span><span class="dose"></span><span class="why">${it.muscles}</span></button></li>`).join('')}</ol>`;
+      const rows = items.map((it, i) => [it, i]).filter(([it]) => it.g === g && f(it) && (!q || norm(it.name + ' ' + it.muscles).includes(q)));
+      n += rows.length;
+      return rows.length ? `<h3 class="sec-t">${GROUP_NAME[g]}</h3><ol class="xlist">${rows.map(([it, i]) => `<li><button type="button" class="xrow" data-lib="${i}"><span class="nm">${it.name}</span><span class="dose"></span><span class="why">${it.muscles}</span></button></li>`).join('')}</ol>` : '';
     }).join('');
+    $('#libCount').textContent = n ? `${n} exercício${n > 1 ? 's' : ''}` : 'Nenhum exercício encontrado. Tente outra palavra ou outro filtro.';
   }
+  $('#libSearch').addEventListener('input', renderLibrary);
+  $('#libChips').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    libFilter = b.dataset.f; $$('#libChips button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); renderLibrary();
+  });
   $('#library').addEventListener('click', (e) => { const b = e.target.closest('[data-lib]'); if (!b) return; curW = 'biblioteca'; curI = +b.dataset.lib; go('exercise'); });
+
+  /* medalhas */
+  function weeksComplete() { // quantas semanas (desde o primeiro treino) tiveram todos os treinos planejados
+    const plan = st2().plan, H = hist(); if (!plan || !H.length) return 0;
+    let n = 0; const first = weekStart(new Date(H[0].at));
+    for (let s = new Date(first); s <= new Date(); s.setDate(s.getDate() + 7)) if (Object.keys(doneDays(new Date(s))).length >= plan.week.length) n++;
+    return n;
+  }
+  function medals() {
+    const s = st2(), H = hist(), plan = s.plan, keys = plan ? ORDER.filter((k) => plan.workouts[k] && !plan.workouts[k].optional) : [];
+    const [ph, pm] = prefs().time.split(':').map(Number), target = ph * 60 + pm;
+    const onTime = H.filter((h) => { const d = new Date(h.at), m = d.getHours() * 60 + d.getMinutes() - Math.round((h.secs || 0) / 60); return Math.abs(m - target) <= 60; }).length;
+    return [
+      ['Primeira missão', 'Terminar o primeiro treino guiado', H.length >= 1],
+      ['Trio completo', 'Fazer todos os treinos do plano ao menos uma vez', keys.length > 0 && keys.every((k) => H.some((h) => h.key === k))],
+      ['Semana cumprida', 'Fazer todos os treinos de uma semana', weeksComplete() >= 1],
+      ['Três semanas seguidas', 'Cumprir o plano por 3 semanas seguidas', streakWeeks() >= 3],
+      ['Dez treinos', 'Chegar a 10 treinos', H.length >= 10],
+      ['Vinte e cinco treinos', 'Chegar a 25 treinos', H.length >= 25],
+      ['Pontual', 'Treinar 5 vezes perto do seu horário', onTime >= 5],
+      ['Relatório em dia', 'Marcar o esforço em 10 treinos', H.filter((h) => h.feel).length >= 10],
+      ['Fase 2', 'Subir para a fase de volume', (s.maxPhase || (plan && plan.phase) || 1) >= 2],
+      ['Ciclo completo', 'Passar pelas 3 fases', (s.cycles || 0) >= 1]
+    ];
+  }
 
   /* progresso */
   const FEEL_NAME = { leve: 'leve', medida: 'na medida', pesado: 'pesado' };
   const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function renderProgress() {
-    const H = hist(), plan = st2().plan, r = rank();
+    const H = hist(), s = st2(), plan = s.plan, r = rank();
     const total = H.reduce((a, h) => a + (h.secs || 0), 0);
     $('#pgStats').innerHTML = [[H.length, 'treinos'], [Object.keys(doneDays(weekStart())).length + (plan ? `/${plan.week.length}` : ''), 'esta semana'], [streakWeeks(), 'semanas seguidas'], [Math.round(total / 60), 'minutos']]
       .map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+    // calendário: 8 semanas, segunda a domingo
+    const ws = weekStart(), today = new Date(); today.setHours(0, 0, 0, 0);
+    const since = plan ? new Date(plan.created) : today; since.setHours(0, 0, 0, 0);
+    let cells = Planner.DAY_SHORT.map((d) => `<span class="cal-h">${d[0]}</span>`).join(''), did = 0;
+    for (let k = 7; k >= 0; k--) {
+      const w0 = new Date(ws); w0.setDate(w0.getDate() - 7 * k);
+      const dd = doneDays(w0);
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(w0); d.setDate(d.getDate() + i);
+        const planned = plan && plan.week.some((x) => x.day === i);
+        const cls = dd[i] ? 'did' : d.getTime() === today.getTime() ? 'now' : planned && d < today && d >= since ? 'miss' : d > today ? 'fut' : '';
+        if (dd[i]) did++;
+        cells += `<span class="cal-d ${cls}${d.getTime() === today.getTime() ? ' today' : ''}" title="${d.toLocaleDateString('pt-BR')}"></span>`;
+      }
+    }
+    $('#pgCal').innerHTML = cells;
+    $('#pgCal').setAttribute('aria-label', `${did} dia${did === 1 ? '' : 's'} de treino nas últimas 8 semanas`);
+    // evolução por treino
     const keys = plan ? ORDER.filter((k) => plan.workouts[k]) : [];
     $('#pgByW').innerHTML = keys.map((k) => {
-      const hs = H.filter((h) => h.key === k), last = hs[hs.length - 1];
+      const hs = H.filter((h) => h.key === k), last = hs[hs.length - 1], a = adjOf(k);
+      const feels = hs.slice(-3).map((h) => FEEL_NAME[h.feel] || '—').join(' → ');
       return `<li><button type="button" class="tcard" data-w="${k}"><span class="tl">${label(k)}</span><span class="tb"><b>${plan.workouts[k].name}</b>
-        <small>${hs.length} vez${hs.length === 1 ? '' : 'es'}${last ? ` · último: ${new Date(last.at).toLocaleDateString('pt-BR')}${last.feel ? `, ${FEEL_NAME[last.feel]}` : ''}` : ' · ainda não feito'}</small></span><svg class="ic"><use href="#i-right"/></svg></button></li>`;
+        <small>${hs.length} vez${hs.length === 1 ? '' : 'es'}${last ? ` · último: ${new Date(last.at).toLocaleDateString('pt-BR')}` : ' · ainda não feito'}</small>
+        ${feels ? `<small>Esforço: ${feels}</small>` : ''}${adjText(a) ? `<em>${adjText(a)}</em>` : ''}</span><svg class="ic"><use href="#i-right"/></svg></button></li>`;
     }).join('');
-    $('#pgHist').innerHTML = H.length ? H.slice(-30).reverse().map((h) => `<li><b>${h.title}</b><span>${new Date(h.at).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })} · ${mmss(h.secs || 0)}${h.feel ? ` · ${FEEL_NAME[h.feel]}` : ''}</span></li>`).join('')
-      : '<li class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</li>';
+    // medalhas
+    const M = medals(), got = M.filter((m) => m[2]).length;
+    $('#pgMedals').innerHTML = M.map(([t, d, ok]) => `<li class="${ok ? 'got' : 'locked'}"><i aria-hidden="true">${ok ? '★' : '☆'}</i><b>${t}</b><small>${d}</small><span class="sr-only">${ok ? 'conquistada' : 'bloqueada'}</span></li>`).join('');
+    $('#pgMedals').setAttribute('aria-label', `${got} de ${M.length} medalhas`);
+    // histórico com detalhes
+    $('#pgHist').innerHTML = H.length ? H.slice(-30).reverse().map((h) => {
+      const d = new Date(h.at);
+      return `<li><details><summary><b>${h.title}</b><span>${d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })} · ${mmss(h.secs || 0)}${h.feel ? ` · ${FEEL_NAME[h.feel]}` : ''}</span></summary>
+        <p>Terminou às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · duração ${mmss(h.secs || 0)} · esforço ${h.feel ? FEEL_NAME[h.feel] : 'não marcado'}${h.phase ? ` · fase ${h.phase}` : ''}.</p></details></li>`;
+    }).join('') : '<li class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</li>';
     $('#pgTitle').dataset.rank = r.name;
   }
   $('#progress').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
 
-  /* agente: credencial */
+  /* agente: credencial, meu plano, patentes, equipe */
+  const TEAM = [['Dir. Vale', 'Operações', 'Define as operações da semana e acompanha a sua constância.'],
+    ['Ag. Lira', 'Inteligência', 'Lê os seus relatórios de esforço e ajusta repetições e séries.'],
+    ['Dra. Sena', 'Equipe médica', 'Lembra: técnica, descanso, comida e sono. Dor não faz parte do treino.']];
   function renderAgent() {
     const s = st2(), p = s.profile || {}, r = rank(), plan = s.plan;
     const since = new Date((hist()[0] && hist()[0].at) || (plan && plan.created) || Date.now());
@@ -748,27 +842,124 @@
         ${p.age ? `<div><dt>Idade</dt><dd>${p.age} anos</dd></div>` : ''}
       </dl>
       <p class="c-sign">${r.next}</p>`;
+    if (plan) {
+      const ph = plan.phase || 1, due = Fases.due(plan);
+      $('#agPlan').innerHTML = `<p><b>${plan.custom ? 'Plano completo' : 'Plano gerado'}</b> · ${plan.week.map((w) => `${Planner.DAY_SHORT[w.day]} ${w.keys.map(label).join('+')}`).join(' · ')} · ${timeTxt()}</p>
+        <p>Fase ${ph} de 3 · ${Fases.NAMES[ph]}${s.cycles ? ` · ciclo ${s.cycles + 1}` : ''}</p>
+        <p class="st-line">${due ? 'A troca de fase já está liberada.' : `Troca de fase em ${Fases.nextDate(plan).toLocaleDateString('pt-BR')}.`}</p>`;
+      $('#agPhase').hidden = !due;
+    } else { $('#agPlan').innerHTML = '<p>Nenhum plano ainda.</p>'; $('#agPhase').hidden = true; }
+    $('#agRanks').innerHTML = RANKS.map(([n, t]) => `<li class="${r.total >= n ? 'got' : ''}${r.name === t ? ' cur' : ''}"><b>${t}</b><small>${n ? `${n} treinos` : 'início'}</small></li>`).join('');
+    $('#agTeam').innerHTML = TEAM.map(([n, f, l]) => `<li><b>${n} · ${f}</b><span>${l}</span></li>`).join('');
+  }
+  $('#agPhase').addEventListener('click', () => go('phase'));
+
+  /* troca de fase */
+  function renderPhase() {
+    const plan = st2().plan; if (!plan) return;
+    const ph = plan.phase || 1;
+    $('#phLede').textContent = `Você está na Fase ${ph} de 3 (${Fases.NAMES[ph]}). Três perguntas rápidas e o plano da próxima fase é gerado de novo.`;
+    $('#phForm').reset(); $('#phForm').hidden = false; $('#phResult').hidden = true; $('#phErr').textContent = '';
+  }
+  $('#phForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = (n) => { const x = $(`#phForm input[name="${n}"]:checked`); return x && x.value; };
+    const ans = { ease: v('phEase'), freq: v('phFreq'), pain: v('phPain') };
+    if (!ans.ease || !ans.freq || !ans.pain) { $('#phErr').textContent = 'Responda as três perguntas.'; return; }
+    const s = st2(), old = s.plan, d = Fases.decide(ans, old.phase || 1);
+    let base;
+    if (old.custom) base = Combinado.build();
+    else {
+      if (d.levelUp && s.profile) s.profile.exp = Math.min((s.profile.exp || 0) + 1, 2);
+      base = Planner.generate(s.profile);
+    }
+    if (d.levelUp) s.cycles = (s.cycles || 0) + 1;
+    const plan = Fases.apply(base, d.phase, BANK.concat(EXTRA_BANK));
+    plan.phaseStart = Date.now(); plan.created = old.created || plan.created;
+    s.plan = plan; s.maxPhase = Math.max(s.maxPhase || 1, d.phase); s.adj = {};
+    (s.phases = s.phases || []).push({ at: new Date().toISOString(), from: old.phase || 1, to: d.phase, ans });
+    save2();
+    $('#phForm').hidden = true; $('#phResult').hidden = false;
+    $('#phResult').innerHTML = `<p class="r-kind">${d.stay ? 'Fase mantida' : 'Plano atualizado'}</p><h3>Fase ${d.phase} de 3 · ${Fases.NAMES[d.phase]}</h3><p class="lede">${d.msg}</p>
+      <div class="plan-actions"><button class="btn btn-gold" type="button" data-go="plan"><span>Ver o novo plano</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>`;
+    $('[data-go]', $('#phResult')).addEventListener('click', () => go('plan'));
+  });
+
+  /* ajuste pelo esforço marcado (2 "leves" seguidos: +2 repetições · 1 "pesado": uma série a menos no próximo) */
+  function adjOf(k) { const s = st2(); return (s.adj && s.adj[k]) || { reps: 0, minus: false }; }
+  function adjText(a) { return [a.reps ? `+${a.reps} repetições (você marcou leve)` : '', a.minus ? '1 série a menos no próximo (último foi pesado)' : ''].filter(Boolean).join(' · '); }
+  function adjAfterRun(k, feel) {
+    const s = st2(); s.adj = s.adj || {}; const a = Object.assign({ reps: 0, minus: false }, s.adj[k]);
+    a.minus = feel === 'pesado';
+    const fs = hist().filter((h) => h.key === k).slice(-2).map((h) => h.feel);
+    if (fs.length === 2 && fs.every((f) => f === 'leve')) a.reps = Math.min(a.reps + 2, 4);
+    if (feel === 'pesado') a.reps = Math.max(a.reps - 2, 0);
+    s.adj[k] = a;
+  }
+  function applyAdj(k, items, sets) {
+    const a = adjOf(k);
+    if (a.reps) items.forEach((it) => { if (it.reps && !it.finisher) { it.reps += a.reps; if (it.range) it.range = Fases.bumpRange(it.range, a.reps); } });
+    return a.minus ? Math.max(1, sets - 1) : sets;
   }
 
   /* configurações */
   function renderSettings() {
     const s = st2(), plan = s.plan, pr = prefs();
-    $('#stPlan').textContent = plan ? `Em uso: ${plan.custom ? 'Plano completo (o seu treino com o melhor do plano gerado)' : 'Plano gerado pelas suas respostas'}.` : 'Nenhum plano ainda.';
+    $('#stPlan').textContent = plan ? `Em uso: ${plan.custom ? 'Plano completo (o seu treino com o melhor do plano gerado)' : 'Plano gerado pelas suas respostas'} · Fase ${plan.phase || 1} de 3.` : 'Nenhum plano ainda.';
     $('#stDays').textContent = plan ? `Treinos: ${plan.week.map((w) => `${Planner.DAY_NAMES[w.day]} (${w.keys.map(label).join(' + ')})`).join(', ')}.${plan.custom ? '' : ' Para mudar os dias, refaça as perguntas.'}` : '';
     $('#stTime').value = pr.time; $('#stVib').checked = pr.vib; $('#stWake').checked = pr.wake; $('#stSkip').checked = pr.skip;
+    $('#stSnd').checked = pr.snd; $('#stCalm').checked = pr.calm; $('#stRest').value = String(pr.rest);
   }
   $('#stTime').addEventListener('change', (e) => { if (e.target.value) { prefs().time = e.target.value; save2(); toast(`Horário: ${timeTxt()}.`); } });
-  [['#stVib', 'vib'], ['#stWake', 'wake'], ['#stSkip', 'skip']].forEach(([sel, k]) => $(sel).addEventListener('change', (e) => { prefs()[k] = e.target.checked; save2(); }));
+  [['#stVib', 'vib'], ['#stWake', 'wake'], ['#stSkip', 'skip'], ['#stSnd', 'snd'], ['#stCalm', 'calm']].forEach(([sel, k]) => $(sel).addEventListener('change', (e) => { prefs()[k] = e.target.checked; save2(); }));
+  $('#stRest').addEventListener('change', (e) => { prefs().rest = +e.target.value; save2(); });
   $('#stCombined').addEventListener('click', useCombined);
   $('#stRedo').addEventListener('click', startOnboard);
   $('#stBack').addEventListener('click', () => go(lastTab));
-  let stWipe2 = false;
-  $('#stWipe').addEventListener('click', (e) => {
-    const b = e.currentTarget;
-    if (!stWipe2) { stWipe2 = true; b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { stWipe2 = false; b.textContent = 'Apagar meus dados'; }, 4000); return; }
-    try { localStorage.removeItem(KEY2); } catch (_) {}
-    location.reload();
+  function download(name, text, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  $('#stIcs').addEventListener('click', () => {
+    const plan = st2().plan; if (!plan) { toast('Crie um plano primeiro.'); return; }
+    const [h, m] = prefs().time.split(':'), BY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'], pad = (n) => String(n).padStart(2, '0');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const ev = plan.week.map((w) => {
+      const d = new Date(); d.setDate(d.getDate() + ((w.day - dayIdx(d) + 7) % 7));
+      const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+      const title = `PROTOCOLO 007 · ${w.keys.map((k) => wName(k)).join(' + ')}`;
+      return ['BEGIN:VEVENT', `UID:p007-${w.day}-${plan.created}@protocolo007`, `DTSTAMP:${stamp}`, `DTSTART:${day}T${h}${m}00`, 'DURATION:PT45M',
+        `RRULE:FREQ=WEEKLY;BYDAY=${BY[w.day]}`, `SUMMARY:${title}`, 'DESCRIPTION:Abra o PROTOCOLO 007 e toque em Começar.',
+        'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'END:VALARM', 'END:VEVENT'].join('\r\n');
+    });
+    download('protocolo-007-treinos.ics', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PROTOCOLO 007//PT-BR', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n', 'text/calendar');
+    toast('Arquivo baixado. Abra-o para colocar os treinos na agenda.');
   });
+  $('#stExport').addEventListener('click', () => {
+    download(`protocolo-007-dados-${ymd(new Date())}.json`, JSON.stringify({ app: 'protocolo-007', v: 2, at: new Date().toISOString(), data: st2() }, null, 2), 'application/json');
+    toast('Dados exportados.');
+  });
+  $('#stImport').addEventListener('change', (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const j = JSON.parse(rd.result);
+        if (j.app !== 'protocolo-007' || !j.data || typeof j.data !== 'object') throw new Error('formato');
+        localStorage.setItem(KEY2, JSON.stringify(j.data)); toast('Dados importados.'); setTimeout(() => location.reload(), 600);
+      } catch (_) { toast('Arquivo não reconhecido. Use um arquivo exportado pelo PROTOCOLO 007.'); }
+    };
+    rd.readAsText(f); e.target.value = '';
+  });
+  (() => { // segurar para apagar tudo
+    const b = $('#stWipe'), fill = $('.r-fill', b); let t = 0;
+    const cancel = () => { clearTimeout(t); fill.style.transition = 'transform .2s'; fill.style.transform = 'scaleX(0)'; };
+    const wipeAll = () => { try { localStorage.removeItem(KEY2); localStorage.removeItem(KEY); } catch (_) {} location.reload(); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); fill.style.transition = 'transform 1500ms linear'; fill.style.transform = 'scaleX(1)'; t = setTimeout(wipeAll, 1500); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, cancel));
+    b.addEventListener('click', (e) => { if (e.detail === 0) { if (confirm('Apagar todos os dados do PROTOCOLO 007 neste aparelho?')) wipeAll(); } });
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+  })();
 
   // abrir o app direto na Central, se a pessoa preferir pular a abertura
   if (prefs().skip && st2().plan) { Opening.stop(); reveal('central'); }

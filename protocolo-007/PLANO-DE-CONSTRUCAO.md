@@ -87,7 +87,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 5 · Biblioteca, Progresso e Agente
+## Etapa 5 · Biblioteca, Progresso e Agente ✔ estrutura pronta (visual depois)
 - **Biblioteca:** todos os exercícios com busca e filtros (peito, costas, ombros, pernas, glúteos, abdômen, fôlego, sem impacto) e guias curtos (aquecer, postura, respiração, quando parar).
 - **Progresso:**
   - resumo de treinos feitos, tempo total, sequência e evolução por treino;

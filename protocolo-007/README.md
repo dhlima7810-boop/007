@@ -82,3 +82,26 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - **Configurações**: trocar de plano, refazer as perguntas, horário do treino, vibração, tela acesa, pular a abertura e apagar os dados.
 - Ficou para a fase da interface: as transições (íris a partir do toque, onda nos botões, títulos que se decifram) e a animação da credencial.
 
+## Biblioteca, Progresso, Agente e fases (Etapa 5, estrutura)
+- **Biblioteca**:
+  - busca por nome ou músculo e filtros (peito, costas, ombros, pernas, glúteos, abdômen, fôlego, sem impacto);
+  - guias rápidos: como aquecer, postura, respiração e quando parar.
+- **Progresso**:
+  - resumo de treinos, semana, semanas seguidas e minutos;
+  - calendário das últimas 8 semanas, marcando os treinos planejados que ficaram sem fazer;
+  - evolução por treino (últimos esforços e ajustes);
+  - 10 medalhas, conquistadas e bloqueadas;
+  - histórico com detalhes.
+- **Ajuste pelo esforço**: dois "leve" seguidos no mesmo treino dão +2 repetições (até +4); um "pesado" tira uma série do próximo treino.
+- **Agente**: credencial, **Meu plano** (semana, fase atual e data da troca de fase), patentes de Recruta a Duplo zero e a equipe.
+- **Fases** (`src/fases.js`):
+  - Fase 1 adaptação, Fase 2 volume (+1 série e +5 s nos exercícios por tempo), Fase 3 intensidade (versões mais difíceis);
+  - a cada 4 semanas, 3 perguntas decidem se você avança, repete a fase (treinos difíceis, poucos treinos ou dor nova) ou começa um novo ciclo um nível acima.
+- **Configurações** novas:
+  - sons de contagem e descanso padrão (±15/30 s);
+  - reduzir animações;
+  - **lembrete**: arquivo de calendário com os treinos da semana e aviso 10 min antes;
+  - exportar e importar dados;
+  - apagar tudo segurando o botão.
+- Testes: `node tests/fases.test.js`.
+

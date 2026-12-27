@@ -583,3 +583,54 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
 .st-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--gold); }
 .st-row input[type="time"] { background: var(--graphite-lo); color: var(--ivory); border: 1px solid var(--line); padding: 8px 10px; font: inherit; color-scheme: dark; }
 #settings .sec-t { margin-top: 28px; }
+
+/* ===== Etapa 5: biblioteca, progresso, agente, fases (visual provisório) ===== */
+.lib-search { width: 100%; margin: 14px 0 10px; }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-chips button { min-height: 40px; padding: 8px 12px; border: 1px solid var(--line); font-size: .88rem; }
+.lib-chips button[aria-pressed="true"] { background: var(--gold); color: var(--black); border-color: var(--gold); }
+#libCount { margin-top: 10px; }
+.guides { display: grid; gap: 6px; }
+.guide { border: 1px solid var(--line); padding: 0 14px; }
+.guide summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+.guide ul { padding-bottom: 12px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.cal-h { text-align: center; font-size: .72rem; color: var(--ivory-dim); }
+.cal-d { aspect-ratio: 1; border: 1px solid var(--line); background: var(--graphite-lo); }
+.cal-d.did { background: var(--gold); border-color: var(--gold); }
+.cal-d.miss { border-color: rgba(184,154,85,.5); background: repeating-linear-gradient(45deg, transparent 0 3px, rgba(184,154,85,.25) 3px 4px); }
+.cal-d.fut { opacity: .35; }
+.cal-d.today { outline: 2px solid var(--ivory); outline-offset: -2px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 10px; font-size: .82rem; color: var(--ivory-dim); }
+.cal-key .k { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--line); }
+.cal-key .k.did { background: var(--gold); } .cal-key .k.miss { background: repeating-linear-gradient(45deg, transparent 0 2px, rgba(184,154,85,.5) 2px 3px); } .cal-key .k.now { outline: 2px solid var(--ivory); }
+.medals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.medals li { display: grid; gap: 2px; padding: 12px; border: 1px solid var(--line); }
+.medals li i { font-style: normal; font-size: 1.3rem; color: var(--gold); }
+.medals li.locked { opacity: .5; }
+.medals li.got { border-color: var(--gold); }
+.medals small { color: var(--ivory-dim); }
+.pg-hist details summary { display: grid; gap: 2px; cursor: pointer; list-style: none; }
+.pg-hist details p { margin-top: 6px; color: var(--ivory-dim); font-size: .9rem; }
+.ag-plan { border: 1px solid var(--line); padding: 14px 16px; display: grid; gap: 4px; }
+.ranks { display: grid; gap: 4px; }
+.ranks li { display: flex; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); opacity: .5; }
+.ranks li.got { opacity: 1; }
+.ranks li.cur { border-color: var(--gold); color: var(--gold-hi); }
+.ranks small { color: var(--ivory-dim); }
+.team { display: grid; gap: 8px; }
+.team li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+.team span { color: var(--ivory-dim); }
+.st-row select { background: var(--graphite-lo); color: var(--ivory); border: 1px solid var(--line); padding: 8px 10px; font: inherit; }
+.st-import { cursor: pointer; }
+.st-wipe { margin-top: 12px; }
+.ph-q { border: 0; padding: 0; margin: 22px 0 0; }
+.ph-q .seg-mini { width: 100%; }
+.ph-q label { flex: 1; display: grid; }
+.ph-q label span { display: grid; place-items: center; min-height: 48px; padding: 8px; text-align: center; cursor: pointer; }
+.ph-q input:checked + span { background: var(--gold); color: var(--black); }
+.ph-q input:focus-visible + span { outline: 2px solid var(--ivory); outline-offset: -2px; }
+#phForm[hidden], #phResult[hidden], #agPhase[hidden] { display: none; }
+#phForm .btn-wide { margin-top: 24px; }
+.lib-search { min-height: 48px; padding: 10px 14px; font-size: 1rem; background: var(--graphite-lo); color: var(--ivory); border: 1px solid var(--line); }
+.cal { max-width: 320px; }
