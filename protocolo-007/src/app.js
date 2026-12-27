@@ -810,7 +810,20 @@
   $('#libChips').innerHTML = FILTERS.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === 'todos'}">${n}</button>`).join('');
   $('#libGuides').innerHTML = GUIDES.map(([t, l]) => `<details class="guide"><summary>${t}</summary><ul class="cautions">${l.map((x) => `<li>${x}</li>`).join('')}</ul></details>`).join('');
   const norm = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const F2G = { peito: ['peito'], costas: ['costas', 'lombar', 'biceps'], ombros: ['ombros', 'triceps'], pernas: ['quad', 'posterior', 'pant'], gluteos: ['gluteos'], abdomen: ['abdomen', 'obliquos'] };
+  const G2F = {"peito": "peito", "costas": "costas", "lombar": "costas", "ombros": "ombros", "triceps": "ombros", "biceps": "costas", "abdomen": "abdomen", "obliquos": "abdomen", "gluteos": "gluteos", "quad": "pernas", "posterior": "pernas", "pant": "pernas"};
+  function renderLibMap() {
+    $('#libBody').innerHTML = Body.svg(new Set(F2G[libFilter] || []), 'Mapa do corpo: toque num músculo para filtrar');
+    const fn = FILTERS.find((x) => x[0] === libFilter);
+    $('#libMapT').textContent = F2G[libFilter] ? `Filtrando: ${fn[1]} · toque de novo para limpar` : 'Toque num músculo para filtrar';
+  }
+  $('#libBody').addEventListener('click', (e) => {
+    const g = e.target.closest('[data-m]'); if (!g) return;
+    const f = G2F[g.dataset.m]; libFilter = libFilter === f ? 'todos' : f;
+    $$('#libChips button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.f === libFilter))); renderLibrary();
+  });
   function renderLibrary() {
+    renderLibMap();
     const items = libItems(), q = norm($('#libSearch').value.trim()), f = FILTERS.find((x) => x[0] === libFilter)[2];
     let n = 0;
     $('#libList').innerHTML = Object.keys(GROUP_NAME).map((g) => {
@@ -945,16 +958,20 @@
     const s = st2(), p = s.profile || {}, r = rank(), plan = s.plan;
     const since = new Date((hist()[0] && hist()[0].at) || (plan && plan.created) || Date.now());
     const id = String((plan && plan.created) || 7).slice(-6);
-    $('#cred').innerHTML = `<p class="r-kind">Credencial de agente · Nº ${id}</p>
-      <h3>${p.code ? `Agente ${p.code}` : 'Agente'}</h3>
+    const nx = RANKS.find((x) => x[0] > r.total), pv = RANKS.filter((x) => x[0] <= r.total).pop();
+    const rp = nx ? (r.total - pv[0]) / (nx[0] - pv[0]) : 1, RC = 2 * Math.PI * 30;
+    const bars = Array.from(id + id).map((c, i) => `<i style="width:${1 + (+c % 3)}px;margin-right:${1 + ((+c + i) % 2)}px"></i>`).join('');
+    $('#cred').innerHTML = `<div class="cred-top"><p class="r-kind">Credencial de agente · Nº ${id}</p><span class="cred-chip" aria-hidden="true"></span></div>
+      <div class="cred-mid"><div class="cred-photo" aria-hidden="true"><svg viewBox="0 0 60 70"><circle cx="30" cy="24" r="12"/><path d="M8 70c2-16 11-24 22-24s20 8 22 24"/></svg></div>
+      <div><h3>${p.code ? `Agente ${p.code}` : 'Agente'}</h3><p class="cred-rank">${r.name}</p></div>
+      <div class="cred-gauge" role="img" aria-label="${Math.round(rp * 100)}% do caminho até ${nx ? nx[1] : 'o fim'}"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" class="g-bg"/><circle cx="36" cy="36" r="30" class="g-fg" style="stroke-dasharray:${RC};stroke-dashoffset:${RC * (1 - rp)}"/></svg><b data-count="${Math.round(rp * 100)}" data-fmt="pct">${Math.round(rp * 100)}%</b></div></div>
       <dl class="cred-dl">
-        <div><dt>Patente</dt><dd>${r.name}</dd></div>
         <div><dt>Treinos</dt><dd>${r.total}</dd></div>
         <div><dt>Plano</dt><dd>${plan ? (plan.custom ? 'Plano completo' : 'Plano gerado') : '—'}</dd></div>
         <div><dt>Desde</dt><dd>${since.toLocaleDateString('pt-BR')}</dd></div>
         ${p.age ? `<div><dt>Idade</dt><dd>${p.age} anos</dd></div>` : ''}
       </dl>
-      <p class="c-sign">${r.next}</p>`;
+      <div class="cred-foot"><span class="cred-bar" aria-hidden="true">${bars}</span><span class="c-sign">${r.next}</span></div>`;
     if (plan) {
       const ph = plan.phase || 1, due = Fases.due(plan);
       $('#agPlan').innerHTML = `<p><b>${plan.custom ? 'Plano completo' : 'Plano gerado'}</b> · ${plan.week.map((w) => `${Planner.DAY_SHORT[w.day]} ${w.keys.map(label).join('+')}`).join(' · ')} · ${timeTxt()}</p>
@@ -1086,7 +1103,7 @@
   const bar = (v, lbl) => `<div class="infl-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${lbl}: ${v}%"><i style="transform:scaleX(${v / 100})"></i></div>`;
   function renderThreat() {
     const V = vil(); if (!st2().plan) return;
-    $('#thBoss').innerHTML = `<p class="r-kind">Organização · ${Vilao.BOSS.org} · temporada ${V.season.n}</p><h3>${Vilao.BOSS.name}</h3><p>${Vilao.BOSS.about}</p>
+    $('#thBoss').innerHTML = `<div class="boss-face" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bf-ring"/><circle cx="50" cy="50" r="30" class="bf-ring2"/><path class="bf-head" d="M50 22c10 0 16 8 16 19 0 9-5 16-9 19v5c10 3 20 9 23 22H20c3-13 13-19 23-22v-5c-4-3-9-10-9-19 0-11 6-19 16-19z"/><path class="bf-x" d="M50 2v18M50 80v18M2 50h18M80 50h18"/></svg><i class="bf-scan"></i></div><p class="r-kind">Organização · ${Vilao.BOSS.org} · temporada ${V.season.n}</p><h3>${Vilao.BOSS.name}</h3><p>${Vilao.BOSS.about}</p>
       <p class="infl-lbl"><span>Influência geral</span><b>${V.overall}%</b></p>${bar(V.overall, 'Influência geral da LETARGO')}`;
     $('#thLts').innerHTML = V.lts.map((l) => `<li><button type="button" class="lt-card${l.defeated ? ' down' : ''}" data-lt="${l.id}">
       <span class="lt-top"><b>${l.name}</b><small>${l.alias}</small></span><span class="lt-pow">${l.power} Ligado ao ${l.key ? `Treino ${label(l.key)}` : 'qualquer treino'}.</span>
@@ -1112,7 +1129,16 @@
     $('#ltDossier').innerHTML = l.dossier.map(([k, v], i) => `<div><dt>${k}</dt><dd><button type="button" class="tarja" aria-expanded="false" aria-label="Revelar: ${k}" data-i="${i}"><span class="tx">${v}</span></button></dd></div>`).join('');
     const f = $('#ltFight'); f.hidden = l.defeated;
   }
-  $('#ltDossier').addEventListener('click', (e) => { const t = e.target.closest('.tarja'); if (!t) return; t.setAttribute('aria-expanded', 'true'); t.removeAttribute('aria-label'); t.classList.add('open'); });
+  // tarjas: toque para revelar ou arraste o dedo por cima para raspar
+  const openTarja = (t) => { t.setAttribute('aria-expanded', 'true'); t.removeAttribute('aria-label'); t.classList.add('open'); t.style.removeProperty('--rev'); Fx.tick(900, 0.08, 0.05); };
+  let tDrag = null;
+  $('#ltDossier').addEventListener('pointerdown', (e) => { const t = e.target.closest('.tarja'); if (!t || t.classList.contains('open')) return; tDrag = { t, x: e.clientX, moved: false }; });
+  addEventListener('pointermove', (e) => {
+    if (!tDrag) return; const r = tDrag.t.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    if (Math.abs(e.clientX - tDrag.x) > 6) { tDrag.moved = true; tDrag.t.classList.add('scrub'); tDrag.t.style.setProperty('--rev', k.toFixed(3)); if (k > 0.85) { openTarja(tDrag.t); tDrag = null; } }
+  });
+  addEventListener('pointerup', () => { if (tDrag && tDrag.moved) { tDrag.t.classList.remove('scrub'); tDrag.t.style.removeProperty('--rev'); } tDrag = null; });
+  $('#ltDossier').addEventListener('click', (e) => { const t = e.target.closest('.tarja'); if (t && !t.classList.contains('open')) openTarja(t); });
   $('#ltFight').addEventListener('click', () => {
     const l = vil().lts.find((x) => x.id === curLt), plan = st2().plan; if (!l || !plan) return;
     const ti = todayInfo();
@@ -1143,6 +1169,7 @@
   function renderVictory() {
     const s = st2(), last = s.lastVictory || {};
     $('#vcText').textContent = `Viktor Torpor foi derrubado na temporada ${last.season || 1}. Os três tenentes estão neutralizados. Uma nova temporada começa agora: a LETARGO volta mais forte e cada treino tira menos influência.`;
+    const vb = $('#vcBurst'); vb.innerHTML = '<span class="vc-stamp">Neutralizado</span>' + Array.from({ length: 24 }, (_, i) => `<i style="--a:${i * 15}deg;--d:${60 + (i * 37) % 70}px;--t:${(i % 5) * 0.04}s"></i>`).join('');
     $('#vcStats').innerHTML = [[last.workouts || 0, 'treinos na temporada'], [last.days || 0, 'dias de operação'], [s.victories || 1, 'vitórias']].map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
   }
   function onConfrontWon() {

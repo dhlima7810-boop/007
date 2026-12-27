@@ -367,6 +367,7 @@
       <p class="lede">Todos os exercícios do app, com demonstração, passo a passo e versões.</p>
       <label class="sr-only" for="libSearch">Buscar exercício</label>
       <input id="libSearch" class="big-input lib-search" type="search" placeholder="Buscar exercício" autocomplete="off">
+      <div class="lib-map" id="libMap"><div class="lib-body" id="libBody"></div><p class="lib-map-t" id="libMapT">Toque num músculo para filtrar</p></div>
       <div class="chips lib-chips" id="libChips" role="group" aria-label="Filtrar por parte do corpo"></div>
       <p class="st-line" id="libCount" aria-live="polite"></p>
       <div id="libList"></div>
@@ -516,7 +517,7 @@
       <p class="lede" id="ltPower"></p>
       <div class="infl" id="ltInfl"></div>
       <h3 class="sec-t">Dossiê confidencial</h3>
-      <p class="st-line">Toque nas tarjas pretas para revelar.</p>
+      <p class="st-line">Toque nas tarjas pretas ou arraste o dedo por cima para revelar.</p>
       <dl class="redact" id="ltDossier"></dl>
       <button class="btn btn-gold btn-wide" type="button" id="ltFight"><span>Enfrentar</span><svg class="ic"><use href="#i-arrow"/></svg></button>
     </div>
@@ -529,6 +530,8 @@
         <button class="icon-btn" type="button" data-go="central" aria-label="Voltar à Central"><svg class="ic"><use href="#i-left"/></svg></button>
         <h2 id="icTitle">Mensagem interceptada</h2>
       </header>
+      <div class="ic-wave" aria-hidden="true"><i style="--d:0"></i><i style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i><i style="--d:4"></i><i style="--d:5"></i><i style="--d:6"></i><i style="--d:7"></i><i style="--d:8"></i><i style="--d:9"></i><i style="--d:10"></i><i style="--d:11"></i><i style="--d:12"></i><i style="--d:13"></i><i style="--d:14"></i><i style="--d:15"></i><i style="--d:16"></i><i style="--d:17"></i><i style="--d:18"></i><i style="--d:19"></i><i style="--d:20"></i><i style="--d:21"></i><i style="--d:22"></i><i style="--d:23"></i><i style="--d:24"></i><i style="--d:25"></i><i style="--d:26"></i><i style="--d:27"></i><i style="--d:28"></i><i style="--d:29"></i><i style="--d:30"></i><i style="--d:31"></i></div>
+      <p class="ic-freq" aria-hidden="true">Frequência 147.007 MHz · canal criptografado</p>
       <p class="r-kind" id="icFrom"></p>
       <p class="ic-text" id="icText" aria-live="polite"></p>
       <div class="ic-reply" id="icReply" hidden>
@@ -542,6 +545,7 @@
   <!-- VITÓRIA -->
   <section id="victory" class="view" aria-labelledby="vcTitle">
     <div class="page">
+      <div class="vc-burst" id="vcBurst" aria-hidden="true"></div>
       <p class="r-kind">Relatório final</p>
       <h2 id="vcTitle">A LETARGO caiu</h2>
       <p class="lede" id="vcText"></p>
