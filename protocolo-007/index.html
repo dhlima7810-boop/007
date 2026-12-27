@@ -1061,6 +1061,19 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-even
 .lib-map { grid-template-columns: minmax(0, 380px) 1fr; }
 @media (max-width: 600px) { .lib-map { grid-template-columns: 1fr; text-align: center; } .lib-map .lib-body { max-width: 100%; } }
 
+/* ===== realismo: material dos cartões (luz de cima, borda que pega luz, sombra profunda) ===== */
+.c-target, .c-weekcard, .wcard, .tcard, .chart-card, .xrow, .lt-card, .lib-map, .tile, .c-today, .q-btn, .boss, .confront, .guide, .c-msg {
+  box-shadow: inset 0 1px 0 rgba(255,250,235,.07), inset 0 -24px 40px -30px rgba(0,0,0,.7), 0 22px 44px -24px rgba(0,0,0,.95), 0 2px 6px rgba(0,0,0,.4);
+}
+.tile, .wcard, .c-target, .lt-card { background-image: radial-gradient(130% 80% at 20% -10%, rgba(255,240,205,.06), transparent 55%); }
+.c-today:not(.rest) { box-shadow: inset 0 1px 0 rgba(255,250,225,.45), inset 0 -30px 50px -30px rgba(80,55,10,.55), 0 26px 50px -22px rgba(160,120,40,.45), 0 2px 8px rgba(0,0,0,.5); }
+.tile-n { background: linear-gradient(180deg, #f8e6b4 0%, #d9b66c 60%, #a88440 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 18px rgba(212,184,114,.22)); }
+/* vilão: retrato com luz de recorte vermelha */
+.boss-face { box-shadow: 0 0 0 1px rgba(200,70,55,.35), 0 0 30px rgba(170,40,30,.35), inset 0 0 20px rgba(0,0,0,.9); }
+.boss-face .bf-rim { fill: none; stroke: #e0503c; stroke-width: 1.2; stroke-linecap: round; opacity: .8; filter: drop-shadow(0 0 2px #e0503c); }
+.boss { box-shadow: inset 0 1px 0 rgba(255,140,120,.12), inset 0 0 60px rgba(120,20,15,.25), 0 24px 50px -22px rgba(120,20,10,.6); }
+.tarja { background-image: linear-gradient(180deg, #141414, #060606); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 0 rgba(0,0,0,.6); }
+
 </style>
 </head>
 <body>
@@ -4630,7 +4643,7 @@ const Opening = (() => {
   const bar = (v, lbl) => `<div class="infl-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}" aria-label="${lbl}: ${v}%"><i style="transform:scaleX(${v / 100})"></i></div>`;
   function renderThreat() {
     const V = vil(); if (!st2().plan) return;
-    $('#thBoss').innerHTML = `<div class="boss-face" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="bf-ring"/><circle cx="50" cy="50" r="30" class="bf-ring2"/><path class="bf-head" d="M50 22c10 0 16 8 16 19 0 9-5 16-9 19v5c10 3 20 9 23 22H20c3-13 13-19 23-22v-5c-4-3-9-10-9-19 0-11 6-19 16-19z"/><path class="bf-x" d="M50 2v18M50 80v18M2 50h18M80 50h18"/></svg><i class="bf-scan"></i></div><p class="r-kind">Organização · ${Vilao.BOSS.org} · temporada ${V.season.n}</p><h3>${Vilao.BOSS.name}</h3><p>${Vilao.BOSS.about}</p>
+    $('#thBoss').innerHTML = `<div class="boss-face" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="bfLit" cx=".72" cy=".3" r=".8"><stop offset="0" stop-color="#5a2a24"/><stop offset=".45" stop-color="#1d0d0b"/><stop offset="1" stop-color="#050303"/></radialGradient><radialGradient id="bfBg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#3a1512"/><stop offset="1" stop-color="#0a0505"/></radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#bfBg)"/><circle cx="50" cy="50" r="44" class="bf-ring"/><circle cx="50" cy="50" r="30" class="bf-ring2"/><path class="bf-head" fill="url(#bfLit)" d="M50 22c10 0 16 8 16 19 0 9-5 16-9 19v5c10 3 20 9 23 22H20c3-13 13-19 23-22v-5c-4-3-9-10-9-19 0-11 6-19 16-19z"/><path class="bf-rim" d="M57 23c6 3 9 10 9 18 0 9-5 16-9 19v5c10 3 20 9 23 22"/><path class="bf-x" d="M50 2v18M50 80v18M2 50h18M80 50h18"/></svg><i class="bf-scan"></i></div><p class="r-kind">Organização · ${Vilao.BOSS.org} · temporada ${V.season.n}</p><h3>${Vilao.BOSS.name}</h3><p>${Vilao.BOSS.about}</p>
       <p class="infl-lbl"><span>Influência geral</span><b>${V.overall}%</b></p>${bar(V.overall, 'Influência geral da LETARGO')}`;
     $('#thLts').innerHTML = V.lts.map((l) => `<li><button type="button" class="lt-card${l.defeated ? ' down' : ''}" data-lt="${l.id}">
       <span class="lt-top"><b>${l.name}</b><small>${l.alias}</small></span><span class="lt-pow">${l.power} Ligado ao ${l.key ? `Treino ${label(l.key)}` : 'qualquer treino'}.</span>

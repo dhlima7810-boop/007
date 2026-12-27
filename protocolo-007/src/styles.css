@@ -1043,3 +1043,16 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-even
 
 .lib-map { grid-template-columns: minmax(0, 380px) 1fr; }
 @media (max-width: 600px) { .lib-map { grid-template-columns: 1fr; text-align: center; } .lib-map .lib-body { max-width: 100%; } }
+
+/* ===== realismo: material dos cartões (luz de cima, borda que pega luz, sombra profunda) ===== */
+.c-target, .c-weekcard, .wcard, .tcard, .chart-card, .xrow, .lt-card, .lib-map, .tile, .c-today, .q-btn, .boss, .confront, .guide, .c-msg {
+  box-shadow: inset 0 1px 0 rgba(255,250,235,.07), inset 0 -24px 40px -30px rgba(0,0,0,.7), 0 22px 44px -24px rgba(0,0,0,.95), 0 2px 6px rgba(0,0,0,.4);
+}
+.tile, .wcard, .c-target, .lt-card { background-image: radial-gradient(130% 80% at 20% -10%, rgba(255,240,205,.06), transparent 55%); }
+.c-today:not(.rest) { box-shadow: inset 0 1px 0 rgba(255,250,225,.45), inset 0 -30px 50px -30px rgba(80,55,10,.55), 0 26px 50px -22px rgba(160,120,40,.45), 0 2px 8px rgba(0,0,0,.5); }
+.tile-n { background: linear-gradient(180deg, #f8e6b4 0%, #d9b66c 60%, #a88440 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 18px rgba(212,184,114,.22)); }
+/* vilão: retrato com luz de recorte vermelha */
+.boss-face { box-shadow: 0 0 0 1px rgba(200,70,55,.35), 0 0 30px rgba(170,40,30,.35), inset 0 0 20px rgba(0,0,0,.9); }
+.boss-face .bf-rim { fill: none; stroke: #e0503c; stroke-width: 1.2; stroke-linecap: round; opacity: .8; filter: drop-shadow(0 0 2px #e0503c); }
+.boss { box-shadow: inset 0 1px 0 rgba(255,140,120,.12), inset 0 0 60px rgba(120,20,15,.25), 0 24px 50px -22px rgba(120,20,10,.6); }
+.tarja { background-image: linear-gradient(180deg, #141414, #060606); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 0 rgba(0,0,0,.6); }
