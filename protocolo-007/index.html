@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Protocolo 007">
 <meta name="description" content="PROTOCOLO 007 — treino em casa, sem equipamento, apresentado como uma operação. Alcance seus sonhos.">
 <title>PROTOCOLO 007 — Alcance seus sonhos</title>
 <style>
@@ -1073,6 +1080,10 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-even
 .boss-face .bf-rim { fill: none; stroke: #e0503c; stroke-width: 1.2; stroke-linecap: round; opacity: .8; filter: drop-shadow(0 0 2px #e0503c); }
 .boss { box-shadow: inset 0 1px 0 rgba(255,140,120,.12), inset 0 0 60px rgba(120,20,15,.25), 0 24px 50px -22px rgba(120,20,10,.6); }
 .tarja { background-image: linear-gradient(180deg, #141414, #060606); box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 1px 0 rgba(0,0,0,.6); }
+/* acessibilidade: medalha bloqueada apaga só o ícone, o texto continua legível */
+.medals li.locked { opacity: 1; }
+.medals li.locked .md-ic { opacity: .4; }
+.medals li.locked small, .medals li.locked b { color: var(--ivory-dim); }
 
 </style>
 </head>
@@ -1105,11 +1116,12 @@ body::before { content: ""; position: fixed; inset: 0; z-index: 99; pointer-even
 <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
 <main id="main">
+  <h1 class="sr-only">PROTOCOLO 007 · Alcance seus sonhos</h1>
   <!-- ABERTURA -->
   <section id="opening" class="view is-active" aria-label="Abertura">
     <canvas id="stage" aria-hidden="true"></canvas>
     <div class="title-card" id="titleCard" aria-live="polite">
-      <h1 class="wordmark"><span class="wm-top">Protocolo</span><span class="wm-num">007</span></h1>
+      <p class="wordmark" aria-hidden="true"><span class="wm-top">Protocolo</span><span class="wm-num">007</span></p>
       <p class="tagline">Alcance seus sonhos</p>
       <p class="subline">Uma missão começa quando você decide avançar.</p>
       <button class="btn btn-gold" id="startBtn" type="button"><span>Iniciar operação</span><svg class="ic"><use href="#i-arrow"/></svg></button>
@@ -3747,7 +3759,7 @@ const Opening = (() => {
     $('#planCards').innerHTML = keys.map((k, i) => {
       const w = plan.workouts[k];
       const row = (it) => `<li><span class="nm">${it.name}</span><span class="dose">${Planner.doseText(it, w)}</span>${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="mus">${it.muscles}</span></li>`;
-      return `<article class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
+      return `<div class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
         <header><p class="wk">Treino ${k === 'AB' ? 'A+B' : k}${w.optional ? ' · opcional' : ''}</p><h3>${w.name}</h3><p class="focus">${w.focus}</p>
           <p class="meta"><span>≈ ${w.minutes} min</span><span>${w.items.length} exercícios</span></p></header>
         <p class="fmt">${Planner.formatText(w)}</p>
@@ -3756,7 +3768,7 @@ const Opening = (() => {
         ${w.finisher ? `<p class="fin-t">${w.finisher.label} · 1 volta</p><ol class="wlist">${w.finisher.items.map(row).join('')}</ol>` : ''}
         <p class="warm"><b>Volta à calma · ${w.cool} min</b> ${w.coolText || 'Respiração lenta e alongamento das partes trabalhadas.'}</p>
         <button class="btn btn-gold" type="button" data-open-w="${k}"><span>Abrir treino ${k === 'AB' ? 'A+B' : k}</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-      </article>`;
+      </div>`;
     }).join('');
   }
   function setPlanTab(i, focus) {
@@ -4967,6 +4979,10 @@ const Opening = (() => {
 
   /* ---------- início ---------- */
   window.__p007 = { go, S, st2, Planner, Opening, Figure, openSheet };
+  // instalável e offline quando servido por http(s); aberto como arquivo, já funciona sem internet
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
   // dados já existentes: a abertura continua sendo a porta de entrada
 })();
 

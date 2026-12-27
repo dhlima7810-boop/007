@@ -211,7 +211,7 @@
     $('#planCards').innerHTML = keys.map((k, i) => {
       const w = plan.workouts[k];
       const row = (it) => `<li><span class="nm">${it.name}</span><span class="dose">${Planner.doseText(it, w)}</span>${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="mus">${it.muscles}</span></li>`;
-      return `<article class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
+      return `<div class="wcard" role="tabpanel" id="pc-${k}" aria-labelledby="pt-${k}" ${i === planTab ? '' : 'hidden'}>
         <header><p class="wk">Treino ${k === 'AB' ? 'A+B' : k}${w.optional ? ' · opcional' : ''}</p><h3>${w.name}</h3><p class="focus">${w.focus}</p>
           <p class="meta"><span>≈ ${w.minutes} min</span><span>${w.items.length} exercícios</span></p></header>
         <p class="fmt">${Planner.formatText(w)}</p>
@@ -220,7 +220,7 @@
         ${w.finisher ? `<p class="fin-t">${w.finisher.label} · 1 volta</p><ol class="wlist">${w.finisher.items.map(row).join('')}</ol>` : ''}
         <p class="warm"><b>Volta à calma · ${w.cool} min</b> ${w.coolText || 'Respiração lenta e alongamento das partes trabalhadas.'}</p>
         <button class="btn btn-gold" type="button" data-open-w="${k}"><span>Abrir treino ${k === 'AB' ? 'A+B' : k}</span><svg class="ic"><use href="#i-arrow"/></svg></button>
-      </article>`;
+      </div>`;
     }).join('');
   }
   function setPlanTab(i, focus) {
@@ -1431,5 +1431,9 @@
 
   /* ---------- início ---------- */
   window.__p007 = { go, S, st2, Planner, Opening, Figure, openSheet };
+  // instalável e offline quando servido por http(s); aberto como arquivo, já funciona sem internet
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
   // dados já existentes: a abertura continua sendo a porta de entrada
 })();

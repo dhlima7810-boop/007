@@ -113,7 +113,7 @@ Os outros documentos detalham cada parte:
 
 ---
 
-## Etapa 7 · Acabamento e entrega
+## Etapa 7 · Acabamento e entrega ✔
 - **Testes completos no celular e no computador:** todas as páginas, todos os botões, deslizar, treino guiado do início ao fim, sem erros.
 - **Acessibilidade:** contraste, uso pelo teclado, leitor de tela e movimento reduzido.
 - **Funciona sem internet:** um único arquivo `index.html`, que também pode ser instalado na tela inicial do celular, como um app.
