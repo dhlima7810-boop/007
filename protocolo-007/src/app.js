@@ -46,7 +46,9 @@
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
     if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'phase') renderPhase(); if (name === 'threat') renderThreat(); if (name === 'lieutenant') renderLieutenant(); if (name === 'intercept') renderIntercept(); if (name === 'victory') renderVictory(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
-    const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); Fx.decrypt(h); }
+    Fx.countAll(v);
+    if (name === 'central') { if (globe) globe.start(); } else if (globe) globe.stop();
   }
   // navegação: durante a transição, o último destino pedido é o que vale
   let navTo = null, navBusy = false;
@@ -57,11 +59,16 @@
     const wipe = $('#wipe');
     if (reduced || !wipe.animate) { reveal(name); return; }
     navBusy = true; navTo = name;
-    const o = { duration: 420, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
-    wipe.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], o).onfinish = () => {
+    // íris: o preto fecha a partir do ponto tocado e a nova tela abre em círculo, como a lente da abertura
+    const t = Fx.lastTap(), R = Math.hypot(Math.max(t.x, innerWidth - t.x), Math.max(t.y, innerHeight - t.y));
+    const e = 'cubic-bezier(.76,0,.24,1)';
+    wipe.style.setProperty('--ix', `${t.x}px`); wipe.style.setProperty('--iy', `${t.y}px`);
+    wipe.animate([{ clipPath: `circle(0px at ${t.x}px ${t.y}px)` }, { clipPath: `circle(${R}px at ${t.x}px ${t.y}px)` }], { duration: 380, easing: e, fill: 'forwards' }).onfinish = () => {
       if (navTo !== current) reveal(navTo);
-      wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], Object.assign({}, o, { duration: 520 })).onfinish = () => {
-        wipe.getAnimations().forEach((a) => a.cancel()); wipe.style.clipPath = 'inset(0 100% 0 0)';
+      wipe.getAnimations().forEach((a) => a.cancel());
+      const v = $('#' + current), cx = innerWidth / 2, cy = innerHeight / 2, R2 = Math.hypot(cx, cy);
+      v.animate([{ clipPath: `circle(0px at ${cx}px ${cy}px)`, filter: 'brightness(2.2)' }, { clipPath: `circle(${R2 * 0.35}px at ${cx}px ${cy}px)`, filter: 'brightness(1.3)', offset: 0.35 }, { clipPath: `circle(${R2}px at ${cx}px ${cy}px)`, filter: 'brightness(1)' }],
+        { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => {
         navBusy = false;
         if (navTo !== current) go(navTo);
       };
@@ -304,9 +311,23 @@
   }
   function renderTrainings() {
     const plan = st2().plan; if (!plan) return;
-    $('#tList').innerHTML = ORDER.filter((k) => plan.workouts[k]).map((k) => tCard(getW(k), label(k))).join('');
+    const ws = weekStart(), dd = doneDays(ws), today = dayIdx(), weekDone = Object.values(dd).flat();
+    $('#trWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
+      const slot = plan.week.find((w) => w.day === i), date = new Date(ws); date.setDate(date.getDate() + i);
+      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${dd[i] ? ' did' : ''}"><span class="wd">${d}</span><span class="dn">${date.getDate()}</span><i aria-hidden="true"></i>${slot ? `<span class="sr-only">treino ${slot.keys.map(label).join(' e ')}${dd[i] ? ', feito' : ''}</span>` : ''}</li>`;
+    }).join('');
+    const doneN = Object.keys(dd).length;
+    $('#trWeekT').textContent = `Semana ${weekNo(plan)} · ${doneN} de ${plan.week.length} feitos`;
+    $('#tList').innerHTML = ORDER.filter((k) => plan.workouts[k]).map((k) => { const w = getW(k), slot = plan.week.find((x) => x.keys.includes(k));
+      const sets = w.items.reduce((a, it) => a + (it.sets || w.sets || 1), 0), ok = weekDone.includes(k);
+      return `<li><button type="button" class="wcard${ok ? ' ok' : ''}" data-w="${k}" data-tilt>
+        <span class="wc-h"><b>Treino ${label(k)}</b><small>${w.short}</small>${slot ? `<em>${Planner.DAY_NAMES[slot.day]}</em>` : ''}${ok ? '<svg class="ic wc-ok" aria-label="feito nesta semana"><use href="#i-check"/></svg>' : ''}</span>
+        <span class="wc-body">${Body.svg(Body.muscles(w))}</span>
+        <span class="wc-dl"><span><svg class="ic"><use href="#i-clock"/></svg>${w.minutes} min</span><span><svg class="ic"><use href="#i-train"/></svg>${w.items.length} exercícios</span><span><svg class="ic"><use href="#i-layers"/></svg>${sets} séries</span></span>
+      </button></li>`; }).join('');
     $('#xList').innerHTML = ['aquecimento', 'alongamento', 'rapido'].map((k) => tCard(getW(k), '')).join('');
   }
+  function weekNo(plan) { return Math.max(1, Math.floor((Date.now() - (plan.phaseStart || plan.created || Date.now())) / (7 * 864e5)) + 1); }
   let curW = null, curI = 0, xPlayer = null;
   function openWorkout(key) { curW = key; go('workout'); }
   $('#trainings').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
@@ -328,7 +349,7 @@
       const d = !!doneMap()[`${w.key}:${it.id}`];
       return `<li><button type="button" class="xrow${d ? ' done' : ''}" data-i="${i}">
         <span class="nm">${it.name}</span><span class="dose">${doseOf(it, w)}</span>
-        ${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="xtick">${d ? "✓" : ""}</span></button></li>`;
+        ${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="xtick">${d ? '<svg class="ic"><use href="#i-check"/></svg>' : ''}</span></button></li>`;
     };
     const main = w.items.filter((it) => !it.finisher), fin = w.items.filter((it) => it.finisher);
     $('#wList').innerHTML = main.map((it) => row(it, w.items.indexOf(it))).join('');
@@ -512,7 +533,7 @@
       const first = nextWork(i).it;
       $('#rName').textContent = first.name; $('#rSub').textContent = 'Primeiro exercício';
       demoFor(first, true);
-      $('#rMain').hidden = true; $('#rPause').hidden = true;
+      $('#rMain').hidden = true; $('#rPause').hidden = true; setPills(0);
       timed(s.secs, (left) => { $('#rBig').textContent = left > 0 ? String(left) : 'Já!'; if (left > 0) buzz(30); });
     } else if (s.type === 'work') {
       const it = s.it, w = R.w;
@@ -520,6 +541,7 @@
       $('#rName').textContent = it.name;
       const setTxt = s.sets > 1 ? `${w.format === 'circuit' ? 'Volta' : 'Série'} ${s.set} de ${s.sets}` : '';
       $('#rSub').textContent = [setTxt, s.side].filter(Boolean).join(' · ');
+      setPills(s.sets, s.set, false);
       $('#rWhy').textContent = it.why ? `Lembrete: ${it.why}.` : '';
       demoFor(it, false);
       $('#rMain').hidden = false;
@@ -539,6 +561,7 @@
       $('#rName').textContent = nw ? `Próximo: ${nw.it.name}` : 'Descanso';
       $('#rSub').textContent = nw && nw.sets > 1 ? `${R.w.format === 'circuit' ? 'Volta' : 'Série'} ${nw.set} de ${nw.sets}${nw.side ? ' · ' + nw.side : ''}` : (nw && nw.side) || '';
       if (nw) demoFor(nw.it, true);
+      if (nw) setPills(nw.sets, nw.set, true); else setPills(0);
       $('#rRing').hidden = false; $('#rPlus').hidden = false; $('#rMain').hidden = false;
       $('span', $('#rMain')).textContent = 'Pular descanso';
       R.total = s.secs;
@@ -676,33 +699,49 @@
         <p class="lede">O músculo se recupera no descanso.${n ? ` Próximo: ${wName(n.slot.keys[0])}, ${n.inDays === 1 ? 'amanhã' : Planner.DAY_NAMES[n.slot.day].toLowerCase()} às ${timeTxt()}.` : ''}</p>
         <div class="plan-actions"><button class="btn btn-ghost" type="button" data-open-w="alongamento">Alongamento leve</button></div>`;
     }
-    $('#cToday').innerHTML = html;
-    // mapa de operações
+    $('#cToday').innerHTML = html; $('#cToday').classList.toggle('rest', !ti.slot || ti.done.includes(ti.slot.keys[0]));
+    // globo de operações: cada treino é um alvo no mapa-múndi
     const keys = ORDER.filter((k) => ti.plan.workouts[k]);
-    const weekDone = Object.values(doneDays(weekStart())).flat();
-    const POS = [[18, 26], [50, 14], [82, 30], [64, 52]];
-    const nodes = keys.map((k, i) => ({ x: POS[i][0], y: POS[i][1], go: `w:${k}`, t: `Treino ${label(k)}`, sub: ti.plan.workouts[k].name,
-      today: ti.slot && ti.slot.keys[0] === k && !ti.done.includes(k), done: weekDone.includes(k) }));
-    nodes.push({ x: 22, y: 78, go: 'progress', t: 'Progresso', sub: 'Como você está indo' });
-    nodes.push({ x: 50, y: 92, go: 'library', t: 'Biblioteca', sub: 'Todos os exercícios' });
+    const ws = weekStart(), dd = doneDays(ws), weekDone = Object.values(dd).flat();
     const V = Vilao.state(ti.plan, hist(), s.season);
-    nodes.push({ x: 82, y: 78, go: 'threat', t: 'LETARGO', sub: V.won ? 'Derrubada' : V.confrontReady ? 'Confronto liberado' : `Ameaça · ${V.overall}%`, locked: !V.confrontReady && !V.won });
-    const hub = { x: 50, y: 52 };
-    $('#cMap').innerHTML = `<svg class="c-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      ${nodes.map((n) => `<line x1="${hub.x}" y1="${hub.y}" x2="${n.x}" y2="${n.y}"/>`).join('')}
-      ${keys.slice(1).map((k, i) => `<line class="seq" x1="${nodes[i].x}" y1="${nodes[i].y}" x2="${nodes[i + 1].x}" y2="${nodes[i + 1].y}"/>`).join('')}</svg>
-      <span class="c-hub" style="left:${hub.x}%;top:${hub.y}%" aria-hidden="true">007</span>
-      ${nodes.map((n) => `<button type="button" class="c-node${n.today ? ' today' : ''}${n.done ? ' done' : ''}${n.locked ? ' locked' : ''}" style="left:${n.x}%;top:${n.y}%" data-map="${n.go}"
-        aria-label="${n.t}, ${n.sub}${n.today ? ', treino de hoje' : ''}${n.done ? ', feito nesta semana' : ''}">
-        <i aria-hidden="true">${n.done ? '✓' : ''}</i><b>${n.t}</b><small>${n.today ? 'Hoje' : n.sub}</small></button>`).join('')}`;
-    // semana
-    const dd = doneDays(weekStart()), today = dayIdx();
+    const todayKey = ti.slot && !ti.done.includes(ti.slot.keys[0]) ? ti.slot.keys[0] : null;
+    targets = keys.map((k) => { const [lat, lon, city] = SITES[k]; const w = ti.plan.workouts[k];
+      return { id: `w:${k}`, k, lat, lon, city, t: `Operação ${label(k)}`, sub: w.name, today: k === todayKey, done: weekDone.includes(k), w }; });
+    targets.push({ id: 'threat', lat: 73.5, lon: 95, city: 'Base no Ártico', t: 'LETARGO', sub: V.won ? 'Derrubada' : V.confrontReady ? 'Confronto liberado' : `Ameaça · ${V.overall}%`, threat: !V.won, V });
+    if (!globe) {
+      globe = Globe.create($('#globe'), $('#gLayer'), { reduced, base: [-15.8, -47.9] });
+      $('#gLayer').addEventListener('click', (e) => { const b = e.target.closest('[data-pin]'); if (b) pickTarget(b.dataset.pin, true); });
+      $('#gTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pin]'); if (b) pickTarget(b.dataset.pin, true); });
+      hudTimer();
+    }
+    globe.setMarkers(targets.map((m) => ({ lat: m.lat, lon: m.lon, today: m.today, done: m.done, threat: m.threat,
+      html: `<button type="button" class="g-pin${m.today ? ' today' : ''}${m.done ? ' done' : ''}${m.threat ? ' threat' : ''}" data-pin="${m.id}" aria-label="${m.t}, ${m.sub}${m.today ? ', treino de hoje' : ''}${m.done ? ', feito nesta semana' : ''}"><b>${m.t}</b><small>${m.today ? 'Hoje' : m.done ? 'Cumprida' : m.sub}</small></button>` })));
+    $('#gTabs').innerHTML = targets.map((m) => `<button type="button" class="g-tab${m.threat ? ' threat' : ''}" data-pin="${m.id}" aria-pressed="false"><i aria-hidden="true"></i>${m.k ? `Op. ${label(m.k)}` : 'LETARGO'}</button>`).join('');
+    if (!reduced) globe.start(); else globe.still();
+    pickTarget(selTarget && targets.some((t) => t.id === selTarget) ? selTarget : (todayKey ? `w:${todayKey}` : targets[0].id), false);
+    // números da semana
+    const need = ti.plan.week.length, doneN = Object.keys(dd).length;
+    const mins = Math.round(hist().filter((h) => new Date(h.at) >= ws).reduce((a, h) => a + (h.secs || 0), 0) / 60);
+    const r = rank(), sw = streakWeeks();
+    $('#cTiles').innerHTML = [[doneN, `de ${need}`, 'Treinos', 'nesta semana'], [mins, 'min', 'Tempo', 'nesta semana'], [sw, sw === 1 ? 'semana' : 'semanas', 'Sequência', 'cumprindo o plano'], [r.total, '', 'Total', r.name]]
+      .map(([v, u, t, sub]) => `<div class="tile" data-tilt><span class="tile-t">${t}</span><b class="tile-n"><span data-count="${v}">${v}</span>${u ? `<small>${u}</small>` : ''}</b><span class="tile-s">${sub}</span></div>`).join('');
+    // anel da semana
+    const pct = need ? Math.min(1, doneN / need) : 0, C = 2 * Math.PI * 52;
+    $('#cRing').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${doneN} de ${need} treinos feitos nesta semana">
+      <circle cx="60" cy="60" r="52" class="ring-bg"/>${Array.from({ length: 60 }, (_, i) => `<line x1="60" y1="2" x2="60" y2="${i % 5 ? 5 : 8}" transform="rotate(${i * 6} 60 60)" class="ring-tk"/>`).join('')}
+      <circle cx="60" cy="60" r="52" class="ring-fg" style="stroke-dasharray:${C};stroke-dashoffset:${C};--off:${C * (1 - pct)}"/></svg>
+      <span class="ring-n"><b data-count="${Math.round(pct * 100)}" data-fmt="pct">${Math.round(pct * 100)}%</b><small>da semana</small></span>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = $('#cRing .ring-fg'); if (f) f.style.strokeDashoffset = f.style.getPropertyValue('--off'); }));
+    // faixa da semana
+    const today = dayIdx();
     $('#cWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
-      const slot = ti.plan.week.find((w) => w.day === i), did = dd[i];
-      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${did ? ' did' : ''}"><span class="wd">${d}</span>${slot ? slot.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${label(k)}</b>`).join('') : '<span class="rest"><span aria-hidden="true">—</span><span class="sr-only">descanso</span></span>'}${did ? '<small class="wt">feito ✓</small>' : ''}</li>`;
+      const slot = ti.plan.week.find((w) => w.day === i), did = dd[i], date = new Date(ws); date.setDate(date.getDate() + i);
+      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${did ? ' did' : ''}"><span class="wd">${d}</span><span class="dn">${date.getDate()}</span>${slot ? slot.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${label(k)}</b>`).join('') : '<span class="rest"><span class="sr-only">descanso</span></span>'}${did ? '<svg class="ic wt" aria-label="feito"><use href="#i-check"/></svg>' : ''}</li>`;
     }).join('');
-    const r = rank(), sw = streakWeeks(), doneN = Object.keys(dd).length;
-    $('#cStats').textContent = `${doneN} de ${ti.plan.week.length} treinos nesta semana · ${sw} semana${sw === 1 ? '' : 's'} seguida${sw === 1 ? '' : 's'} · patente: ${r.name} (${r.next})`;
+    $('#cStats').textContent = `Patente ${r.name} · ${r.next}`;
+    // atalhos
+    $('#cQuick').innerHTML = [['progress', 'i-report', 'Progresso', `${hist().length} registros`], ['library', 'i-book', 'Biblioteca', 'todos os exercícios'], ['threat', 'i-target', 'LETARGO', V.won ? 'derrubada' : V.confrontReady ? 'confronto liberado' : `ameaça ${V.overall}%`], ['plan', 'i-agent', 'Meu plano', `Fase ${ti.plan.phase || 1}`]]
+      .map(([g, ic, t, sub]) => `<button type="button" class="q-btn${g === 'threat' && !V.won ? ' q-threat' : ''}" data-map="${g}" data-tilt><svg class="ic"><use href="#${ic}"/></svg><b>${t}</b><small>${sub}</small></button>`).join('');
     // mensagem da equipe
     let msg;
     if (!hist().length) msg = 'Bem-vindo à Central. A primeira missão é a mais importante: faça o aquecimento e priorize a técnica.';
@@ -713,6 +752,34 @@
     if (due) msg = `Quatro semanas concluídas na Fase ${ti.plan.phase || 1}. Responda 3 perguntas para montar a próxima fase.`;
     const ic = V.interception, icNew = ic && s.readIc !== ic.id;
     $('#cMsg').innerHTML = (icNew ? `<div class="c-ic"><p class="r-kind">Transmissão interceptada · ${ic.from}</p><p>Uma mensagem da LETARGO chegou.</p><div class="plan-actions"><button class="btn btn-gold" type="button" data-map="intercept"><span>Decifrar</span><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>` : '') + `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p>${due ? '<div class="plan-actions"><button class="btn btn-gold" type="button" data-map="phase"><span>Troca de fase</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>' : ''}<p class="c-sign">Dir. Vale · Operações</p>`;
+  }
+  let globe = null, targets = [], selTarget = null;
+  const SITES = { A: [51.5, -0.13, 'Londres'], B: [-33.92, 18.42, 'Cidade do Cabo'], AB: [51.5, -0.13, 'Londres'], C: [35.68, 139.69, 'Tóquio'], D: [40.71, -74.0, 'Nova York'] };
+  function fmtCoord(lat, lon) { const f = (v, p, n) => `${Math.floor(Math.abs(v))}°${String(Math.round((Math.abs(v) % 1) * 60)).padStart(2, '0')}′${v >= 0 ? p : n}`; return `${f(lat, 'N', 'S')} ${f(lon, 'L', 'O')}`; }
+  function hudTimer() { const c = $('#hudClock'); const up = () => { if (current === 'central') c.textContent = new Date().toLocaleTimeString('pt-BR'); }; up(); setInterval(up, 1000); }
+  function pickTarget(id, focus) {
+    const m = targets.find((t) => t.id === id); if (!m) return;
+    selTarget = id;
+    $$('#gLayer .g-pin').forEach((b) => b.classList.toggle('sel', b.dataset.pin === id));
+    $$('#gTabs .g-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pin === id)));
+    if (focus && globe) globe.focus(m.lat, m.lon);
+    $('#hudCoord').textContent = fmtCoord(m.lat, m.lon); $('#hudOp').textContent = m.k ? `OP·${label(m.k)}` : 'OP·LTG';
+    let body;
+    if (m.k) {
+      const w = m.w, ok = m.done;
+      body = `<p class="tg-k">${m.city} · ${fmtCoord(m.lat, m.lon)}</p><h3>${m.t} <span>${w.name}</span></h3>
+        <div class="tg-row"><div class="tg-body">${Body.svg(Body.muscles(w))}</div>
+        <dl class="tg-dl"><div><dt>Tempo</dt><dd>${w.minutes} min</dd></div><div><dt>Exercícios</dt><dd>${w.items.length}</dd></div><div><dt>Status</dt><dd>${ok ? 'Cumprida' : m.today ? 'Hoje' : 'Disponível'}</dd></div></dl></div>
+        <div class="plan-actions">${ok ? '' : `<button class="btn btn-gold" type="button" data-run="${m.k}"><span>${m.today ? 'Começar agora' : 'Começar'}</span><svg class="ic"><use href="#i-arrow"/></svg></button>`}<button class="btn btn-ghost" type="button" data-open-w="${m.k}">Ver treino</button></div>`;
+    } else {
+      const V = m.V;
+      body = `<p class="tg-k tg-red">${m.city} · ${fmtCoord(m.lat, m.lon)}</p><h3>LETARGO <span>${Vilao.BOSS.name}</span></h3>
+        <p class="tg-p">${V.won ? 'Organização derrubada nesta temporada.' : V.confrontReady ? 'Os três tenentes caíram. O chefe está exposto.' : `Influência geral em ${V.overall}%. ${V.lts.filter((l) => l.defeated).length} de 3 tenentes neutralizados.`}</p>
+        <div class="infl-bar"><i style="transform:scaleX(${V.overall / 100})"></i></div>
+        <div class="plan-actions"><button class="btn ${V.confrontReady && !V.won ? 'btn-gold' : 'btn-ghost'}" type="button" data-map="threat"><span>Abrir dossiê</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>`;
+    }
+    const box = $('#cTarget'); box.classList.remove('swap'); void box.offsetWidth; box.innerHTML = body; box.classList.add('swap');
+    box.classList.toggle('red', !m.k);
   }
   $('#central').addEventListener('click', (e) => {
     const r = e.target.closest('[data-run]'); if (r) { curW = r.dataset.run; go('run'); return; }
@@ -792,25 +859,51 @@
   function renderProgress() {
     const H = hist(), s = st2(), plan = s.plan, r = rank();
     const total = H.reduce((a, h) => a + (h.secs || 0), 0);
-    $('#pgStats').innerHTML = [[H.length, 'treinos'], [Object.keys(doneDays(weekStart())).length + (plan ? `/${plan.week.length}` : ''), 'esta semana'], [streakWeeks(), 'semanas seguidas'], [Math.round(total / 60), 'minutos']]
-      .map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
-    // calendário: 8 semanas, segunda a domingo
-    const ws = weekStart(), today = new Date(); today.setHours(0, 0, 0, 0);
+    // cartões 2×2 com números grandes
+    const firstAt = H.length ? new Date(H[0].at) : null;
+    const avgMin = H.length ? Math.round(H.reduce((a, h) => { const d = new Date(h.at); return a + d.getHours() * 60 + d.getMinutes(); }, 0) / H.length) : null;
+    let goal = 0;
+    if (plan) { const ps = plan.phaseStart || plan.created, wk = Math.max(1, Math.ceil((Date.now() - ps) / (7 * 864e5))), want = Math.min(4, wk) * plan.week.length;
+      goal = Math.min(100, Math.round(100 * H.filter((h) => new Date(h.at).getTime() >= ps).length / (4 * plan.week.length))); void want; }
+    const sw = streakWeeks(), best = Math.max(sw, longestWeeks());
+    $('#pgStats').innerHTML = [
+      ['i-flame', 'Sequência', sw, sw === 1 ? 'semana' : 'semanas', `Recorde: ${best}`],
+      ['i-check', 'Total de treinos', H.length, '', firstAt ? `Desde ${firstAt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}` : 'Comece hoje'],
+      ['i-clock', 'Horário médio', avgMin == null ? 0 : Math.floor(avgMin / 60), '', avgMin == null ? 'sem dados' : 'em que você treina'],
+      ['i-medal', 'Meta da fase', goal, '%', `Fase ${(plan && plan.phase) || 1} · 4 semanas`]]
+      .map(([ic, t, v, u, sub], i) => `<div class="tile" data-tilt><span class="tile-t"><svg class="ic"><use href="#${ic}"/></svg>${t}</span><b class="tile-n">${i === 2 && avgMin != null ? `<span>${String(Math.floor(avgMin / 60)).padStart(2, '0')}:${String(avgMin % 60).padStart(2, '0')}</span>` : `<span data-count="${v}">${v}</span>${u ? `<small>${u}</small>` : ''}`}</b>${i === 3 ? `<span class="tile-bar"><i style="transform:scaleX(${goal / 100})"></i></span>` : ''}<span class="tile-s">${sub}</span></div>`).join('');
+    // calendário de quadradinhos: colunas = semanas, linhas = segunda a domingo
+    const NW = innerWidth < 600 ? 12 : 20, ws = weekStart(), today = new Date(); today.setHours(0, 0, 0, 0);
     const since = plan ? new Date(plan.created) : today; since.setHours(0, 0, 0, 0);
-    let cells = Planner.DAY_SHORT.map((d) => `<span class="cal-h">${d[0]}</span>`).join(''), did = 0;
-    for (let k = 7; k >= 0; k--) {
-      const w0 = new Date(ws); w0.setDate(w0.getDate() - 7 * k);
-      const dd = doneDays(w0);
+    const end = new Date(ws); end.setDate(end.getDate() - 7 * heatOff * NW);
+    const secsOf = {}; H.forEach((h) => { const d = new Date(h.at); d.setHours(0, 0, 0, 0); secsOf[d.getTime()] = (secsOf[d.getTime()] || 0) + (h.secs || 600); });
+    let cells = Planner.DAY_SHORT.map((d, i) => `<span class="hm-h" style="grid-row:${i + 1};grid-column:1">${d[0]}</span>`).join(''), did = 0, k = 0;
+    for (let c = NW - 1; c >= 0; c--) {
+      const w0 = new Date(end); w0.setDate(w0.getDate() - 7 * c);
       for (let i = 0; i < 7; i++) {
         const d = new Date(w0); d.setDate(d.getDate() + i);
-        const planned = plan && plan.week.some((x) => x.day === i);
-        const cls = dd[i] ? 'did' : d.getTime() === today.getTime() ? 'now' : planned && d < today && d >= since ? 'miss' : d > today ? 'fut' : '';
-        if (dd[i]) did++;
-        cells += `<span class="cal-d ${cls}${d.getTime() === today.getTime() ? ' today' : ''}" title="${d.toLocaleDateString('pt-BR')}"></span>`;
+        const sec = secsOf[d.getTime()] || 0, planned = plan && plan.week.some((x) => x.day === i);
+        const lv = sec ? (sec >= 1200 ? 3 : sec >= 600 ? 2 : 1) : 0;
+        const cls = lv ? `l${lv}` : d > today ? 'fut' : planned && d >= since && d < today ? 'miss' : '';
+        if (lv) did++;
+        cells += `<span class="hm-d ${cls}${d.getTime() === today.getTime() ? ' today' : ''}" style="grid-row:${i + 1};grid-column:${NW - c + 1};--i:${k++}" title="${d.toLocaleDateString('pt-BR')}${lv ? ` · ${Math.round(sec / 60)} min` : ''}"></span>`;
       }
     }
-    $('#pgCal').innerHTML = cells;
-    $('#pgCal').setAttribute('aria-label', `${did} dia${did === 1 ? '' : 's'} de treino nas últimas 8 semanas`);
+    const first = new Date(end); first.setDate(first.getDate() - 7 * (NW - 1)); const last = new Date(end); last.setDate(last.getDate() + 6);
+    const cal = $('#pgCal'); cal.style.setProperty('--nw', NW); cal.innerHTML = cells;
+    cal.setAttribute('aria-label', `${did} dia${did === 1 ? '' : 's'} de treino entre ${first.toLocaleDateString('pt-BR')} e ${last.toLocaleDateString('pt-BR')}`);
+    $('#heatRange').textContent = `${first.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} — ${last.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    $('#heatNext').disabled = heatOff === 0;
+    // gráfico de minutos por semana (8 semanas)
+    const wk = Array.from({ length: 8 }, (_, i) => { const a = new Date(ws); a.setDate(a.getDate() - 7 * (7 - i)); const b = new Date(a); b.setDate(b.getDate() + 7);
+      return { a, m: Math.round(H.filter((h) => { const t = new Date(h.at); return t >= a && t < b; }).reduce((x, h) => x + (h.secs || 0), 0) / 60) }; });
+    const mx = Math.max(30, ...wk.map((x) => x.m)), X = (i) => 20 + i * (280 / 7), Y = (m) => 110 - (m / mx) * 90;
+    const line = wk.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x.m).toFixed(1)}`).join(' ');
+    $('#pgChart').innerHTML = `<svg viewBox="0 0 320 132" class="chart" role="img" aria-label="Minutos por semana nas últimas 8 semanas: ${wk.map((x) => x.m).join(', ')}">
+      <defs><linearGradient id="chG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d4b872" stop-opacity=".45"/><stop offset="1" stop-color="#d4b872" stop-opacity="0"/></linearGradient></defs>
+      ${[0, .5, 1].map((f) => `<line x1="20" x2="300" y1="${110 - f * 90}" y2="${110 - f * 90}" class="ch-grid"/><text x="16" y="${113 - f * 90}" class="ch-y">${Math.round(mx * f)}</text>`).join('')}
+      <path d="${line} L300 110 L20 110 Z" fill="url(#chG)" class="ch-area"/><path d="${line}" class="ch-line" pathLength="1"/>
+      ${wk.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.m)}" r="${i === 7 ? 4 : 2.6}" class="ch-dot${i === 7 ? ' now' : ''}"/><text x="${X(i)}" y="126" class="ch-x">${x.a.getDate()}/${x.a.getMonth() + 1}</text>`).join('')}</svg>`;
     // evolução por treino
     const keys = plan ? ORDER.filter((k) => plan.workouts[k]) : [];
     $('#pgByW').innerHTML = keys.map((k) => {
@@ -822,17 +915,27 @@
     }).join('');
     // medalhas
     const M = medals(), got = M.filter((m) => m[2]).length;
-    $('#pgMedals').innerHTML = M.map(([t, d, ok]) => `<li class="${ok ? 'got' : 'locked'}"><i aria-hidden="true">${ok ? '★' : '☆'}</i><b>${t}</b><small>${d}</small><span class="sr-only">${ok ? 'conquistada' : 'bloqueada'}</span></li>`).join('');
+    $('#pgMedals').innerHTML = M.map(([t, d, ok]) => `<li class="${ok ? 'got' : 'locked'}"><svg class="ic md-ic" aria-hidden="true"><use href="#i-medal"/></svg><b>${t}</b><small>${d}</small><span class="sr-only">${ok ? 'conquistada' : 'bloqueada'}</span></li>`).join('');
     $('#pgMedals').setAttribute('aria-label', `${got} de ${M.length} medalhas`);
     // histórico com detalhes
-    $('#pgHist').innerHTML = H.length ? H.slice(-30).reverse().map((h) => {
-      const d = new Date(h.at);
-      return `<li><details><summary><b>${h.title}</b><span>${d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })} · ${mmss(h.secs || 0)}${h.feel ? ` · ${FEEL_NAME[h.feel]}` : ''}</span></summary>
-        <p>Terminou às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · duração ${mmss(h.secs || 0)} · esforço ${h.feel ? FEEL_NAME[h.feel] : 'não marcado'}${h.phase ? ` · fase ${h.phase}` : ''}.</p></details></li>`;
-    }).join('') : '<li class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</li>';
+    const byM = {}; H.slice().reverse().forEach((h) => { const d = new Date(h.at), k2 = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`; (byM[k2] = byM[k2] || []).push(h); });
+    $('#pgHist').innerHTML = H.length ? Object.keys(byM).sort().reverse().slice(0, 6).map((k2) => { const L = byM[k2], d0 = new Date(L[0].at);
+      return `<section class="rec-m"><h4><span>${d0.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><b>${L.length}</b></h4><ol class="pg-hist">${L.map((h) => { const d = new Date(h.at);
+        return `<li><details><summary><b>${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} · ${h.title}</b><span>${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></summary>
+        <p>Duração ${mmss(h.secs || 0)} · esforço ${h.feel ? FEEL_NAME[h.feel] : 'não marcado'}${h.phase ? ` · fase ${h.phase}` : ''}.</p></details></li>`; }).join('')}</ol></section>`; }).join('')
+      : '<p class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</p>';
     $('#pgTitle').dataset.rank = r.name;
   }
   $('#progress').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
+  let heatOff = 0;
+  $('#heatPrev').addEventListener('click', () => { heatOff++; renderProgress(); });
+  $('#heatNext').addEventListener('click', () => { heatOff = Math.max(0, heatOff - 1); renderProgress(); });
+  function longestWeeks() {
+    const plan = st2().plan; if (!plan) return 0;
+    const need = plan.week.length; let best = 0, run = 0; const ws = weekStart();
+    for (let k = 104; k >= 0; k--) { const s0 = new Date(ws); s0.setDate(s0.getDate() - 7 * k); if (Object.keys(doneDays(s0)).length >= need) { run++; best = Math.max(best, run); } else if (k > 0) run = 0; }
+    return best;
+  }
 
   /* agente: credencial, meu plano, patentes, equipe */
   const TEAM = [['Dir. Vale', 'Operações', 'Define as operações da semana e acompanha a sua constância.'],
@@ -913,6 +1016,13 @@
   }
 
   /* configurações */
+  // séries do exercício atual: feitas em dourado, a atual acesa
+  function setPills(n, cur, resting) {
+    const el = $('#rSets'); if (!el) return;
+    el.hidden = !(n > 1);
+    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => { const k = i + 1, st = k < cur ? 'done' : k === cur ? (resting ? 'next' : 'cur') : '';
+      return `<li class="${st}"><span>${k}</span>${st === 'done' ? '<svg class="ic"><use href="#i-check"/></svg>' : ''}</li>`; }).join('') : '';
+  }
   function renderSettings() {
     const s = st2(), plan = s.plan, pr = prefs();
     $('#stPlan').textContent = plan ? `Em uso: ${plan.custom ? 'Plano completo (o seu treino com o melhor do plano gerado)' : 'Plano gerado pelas suas respostas'} · Fase ${plan.phase || 1} de 3.` : 'Nenhum plano ainda.';

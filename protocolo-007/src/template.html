@@ -20,6 +20,11 @@
   <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
   <symbol id="i-train" viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 2.5l4 6 4-6M5.5 2.5H9M15 2.5h3.5"/><circle cx="12" cy="15" r="6"/><path d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21.5c-4 0-7-2.7-7-6.6 0-3.2 2.2-5.3 3.6-7.3.4 1.7 1.4 2.9 2.6 3.4-.2-3.3 1.2-6.3 3.6-8.5.3 3.3 2 5 3.4 6.9 1 1.4 1.8 3 1.8 5.3 0 4-3 6.8-8 6.8z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
@@ -199,8 +204,8 @@
       <header class="topbar">
         <h2 id="trTitle">Treinos</h2>
       </header>
-      <h3 class="sec-t">Seus treinos</h3>
-      <ul class="tlist" id="tList"></ul>
+      <section class="tr-week" aria-labelledby="trWeekT"><h3 class="sec-t" id="trWeekT">Esta semana</h3><ol class="wstrip" id="trWeek"></ol></section>
+      <ul class="wcards" id="tList"></ul>
       <h3 class="sec-t">Extras</h3>
       <ul class="tlist" id="xList"></ul>
     </div>
@@ -280,6 +285,7 @@
         <p class="r-kind" id="rKind"></p>
         <h2 id="rName" tabindex="-1"></h2>
         <p class="r-sub" id="rSub"></p>
+        <ol class="r-sets" id="rSets" aria-hidden="true" hidden></ol>
         <div class="r-visual">
           <canvas id="rDemo" role="img" aria-label="Demonstração do exercício"></canvas>
           <svg class="r-ring" id="rRing" viewBox="0 0 120 120" aria-hidden="true" hidden>
@@ -322,16 +328,34 @@
         <div class="c-hello"><p class="x-count" id="cGreet"></p><h2 id="cTitle">Central de operações</h2></div>
         <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button>
       </header>
-      <section class="c-today" id="cToday" aria-label="Treino de hoje"></section>
-      <section class="c-map-wrap" aria-labelledby="cMapT">
-        <h3 class="sec-t" id="cMapT">Mapa de operações</h3>
-        <div class="c-map" id="cMap"></div>
-      </section>
-      <section aria-labelledby="cWeekT">
-        <h3 class="sec-t" id="cWeekT">Esta semana</h3>
-        <ol class="week7" id="cWeek"></ol>
-        <p class="c-stats" id="cStats"></p>
-      </section>
+      <div class="c-ops">
+        <section class="c-globe-wrap" aria-labelledby="cMapT">
+          <h3 class="sr-only" id="cMapT">Globo de operações</h3>
+          <div class="c-globe" id="cGlobe">
+            <canvas id="globe" aria-hidden="true"></canvas>
+            <div class="g-layer" id="gLayer"></div>
+            <span class="hud hud-tl" aria-hidden="true"><b>Sinal</b> seguro<br><span id="hudClock">--:--:--</span></span>
+            <span class="hud hud-tr" aria-hidden="true" id="hudCoord">00°00′N 00°00′W</span>
+            <span class="hud hud-bl" aria-hidden="true">Arraste para girar</span>
+            <span class="hud hud-br" aria-hidden="true" id="hudOp">OP·007</span>
+          </div>
+          <div class="g-tabs" id="gTabs" role="group" aria-label="Alvos no globo"></div>
+          <article class="c-target" id="cTarget" aria-live="polite"></article>
+        </section>
+        <div class="c-side">
+          <section class="c-today" id="cToday" aria-label="Treino de hoje"></section>
+          <section class="c-tiles" id="cTiles" aria-label="Números da semana"></section>
+          <section class="c-weekcard" aria-labelledby="cWeekT">
+            <div class="c-ring" id="cRing"></div>
+            <div class="c-wk">
+              <h3 class="sec-t" id="cWeekT">Esta semana</h3>
+              <ol class="week7" id="cWeek"></ol>
+              <p class="c-stats" id="cStats"></p>
+            </div>
+          </section>
+          <nav class="c-quick" id="cQuick" aria-label="Atalhos"></nav>
+        </div>
+      </div>
       <section class="c-msg" id="cMsg" aria-label="Mensagem da equipe"></section>
     </div>
   </section>
@@ -355,16 +379,24 @@
   <section id="progress" class="view" aria-labelledby="pgTitle">
     <div class="page">
       <header class="topbar"><h2 id="pgTitle">Progresso</h2></header>
-      <dl class="x-dose" id="pgStats"></dl>
-      <h3 class="sec-t">Últimas 8 semanas</h3>
-      <div class="cal" id="pgCal" role="img"></div>
-      <p class="cal-key"><i class="k did"></i>treinou <i class="k miss"></i>treino planejado não feito <i class="k now"></i>hoje</p>
+      <section class="heat" aria-labelledby="heatT">
+        <h3 class="sr-only" id="heatT">Calendário de treinos</h3>
+        <div class="heat-grid" id="pgCal" role="img"></div>
+        <div class="heat-ctl">
+          <button class="icon-btn" type="button" id="heatPrev" aria-label="Semanas anteriores"><svg class="ic"><use href="#i-left"/></svg></button>
+          <p id="heatRange"></p>
+          <button class="icon-btn" type="button" id="heatNext" aria-label="Semanas seguintes"><svg class="ic"><use href="#i-right"/></svg></button>
+        </div>
+      </section>
+      <p class="cal-key"><i class="k l1"></i>treino curto <i class="k l3"></i>treino completo <i class="k miss"></i>planejado e não feito</p>
+      <div class="c-tiles pg-tiles" id="pgStats"></div>
+      <section class="chart-card" aria-labelledby="chT"><h3 class="sec-t" id="chT">Minutos por semana</h3><div id="pgChart"></div></section>
       <h3 class="sec-t">Evolução por treino</h3>
       <ul class="tlist" id="pgByW"></ul>
       <h3 class="sec-t">Medalhas</h3>
       <ul class="medals" id="pgMedals"></ul>
-      <h3 class="sec-t">Histórico</h3>
-      <ol class="pg-hist" id="pgHist"></ol>
+      <h3 class="sec-t pg-rec">Registros</h3>
+      <div id="pgHist"></div>
     </div>
   </section>
 
@@ -373,7 +405,7 @@
     <div class="page">
       <header class="topbar"><h2 id="agTitle">Agente</h2>
         <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button></header>
-      <article class="cred" id="cred" aria-label="Credencial de agente"></article>
+      <article class="cred" id="cred" aria-label="Credencial de agente" data-tilt></article>
       <h3 class="sec-t">Meu plano</h3>
       <section class="ag-plan" id="agPlan"></section>
       <div class="plan-actions">

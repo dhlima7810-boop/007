@@ -116,3 +116,13 @@ Código em `src/` (`data.js`, `figure.js`, `opening.js`, `app.js`, `styles.css`,
 - **Vitória**: relatório da queda da LETARGO, medalha "Queda da LETARGO" e nova temporada, mais difícil (cada treino tira 15%, depois 12%).
 - Regras em `src/vilao.js`; testes em `node tests/vilao.test.js`.
 
+
+## Interface 007 (em andamento)
+- **Central**: globo de pontos que gira sozinho, pode ser arrastado e mostra os treinos como alvos de missão (Londres, Cidade do Cabo, Tóquio) e a base da LETARGO no Ártico. Os botões abaixo do globo giram até cada alvo; o cartão do alvo mostra a silhueta com os músculos trabalhados.
+- Cartão dourado do treino de hoje, números grandes da semana, anel de progresso, faixa da semana com as datas e atalhos.
+- **Treinos**: faixa da semana e cartões com a silhueta do corpo (frente e costas) acesa nos músculos do treino.
+- **Progresso**: calendário de quadradinhos com setas para voltar no tempo, cartões 2×2 (sequência, total, horário médio, meta da fase), gráfico de minutos por semana e registros agrupados por mês.
+- **Treino guiado**: pílulas das séries (feitas em dourado, a atual pulsando).
+- **Interações**: onda dourada a partir do toque, vibração curta e clique sonoro, conteúdo dos botões que segue o mouse, cartões que inclinam com o cursor, títulos que se decifram, números que contam até o valor e transição de íris saindo do ponto tocado.
+- Tudo respeita "reduzir animações".
+- Arquivos novos: `src/globe.js`, `src/terra.js` (mapa de terra do Natural Earth, domínio público), `src/body.js`, `src/fx.js`.

@@ -309,8 +309,8 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
 .btn-done:not([aria-pressed="true"]) .tick { display: none; }
 
 /* ---------- transição e aviso ---------- */
-.wipe { position: fixed; inset: 0; z-index: 90; background: var(--black); clip-path: inset(0 100% 0 0); pointer-events: none; }
-.wipe i { position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: var(--gold); }
+.wipe { position: fixed; inset: 0; z-index: 90; background: radial-gradient(circle at var(--ix, 50%) var(--iy, 50%), #000 0, #000 55%, #1a160d 75%, #b89a55 100%); clip-path: circle(0 at 50% 50%); pointer-events: none; }
+.wipe i { display: none; }
 .toast { position: fixed; z-index: 95; left: 50%; bottom: calc(var(--dock-h) + 18px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--ivory); color: var(--black); padding: 12px 18px; font-size: 0.92rem; opacity: 0; pointer-events: none; transition: opacity 0.4s var(--out), transform 0.5s var(--out); max-width: min(92vw, 420px); text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -688,6 +688,290 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
 #victory h2 { font-size: clamp(2.2rem, 8vw, 3.6rem); margin: 6px 0 12px; }
 #victory .x-dose { margin: 20px 0; }
 
+/* =====================================================================
+   INTERFACE 007 · visual final (Central, cartões, botões interativos)
+   ===================================================================== */
+:root { --r: 18px; --r-sm: 12px; --card: linear-gradient(160deg, #1d1c19 0%, #121211 60%, #0e0e0d 100%); --red: #c8574b; }
+
+/* botões: onda, magnetismo, brilho */
+.has-ripple { overflow: hidden; isolation: isolate; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; background: radial-gradient(circle, rgba(232,206,140,.55) 0, rgba(184,154,85,.25) 40%, transparent 70%); transform: scale(0); animation: ripple .7s cubic-bezier(.16,1,.3,1) forwards; }
+.btn-gold .ripple { background: radial-gradient(circle, rgba(255,255,255,.7) 0, rgba(255,255,255,.2) 40%, transparent 70%); }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+.btn, .icon-btn { border-radius: 999px; transition: transform .35s var(--out), background .3s, color .3s, border-color .3s, box-shadow .4s; }
+.btn > *, .icon-btn > * { position: relative; z-index: 1; translate: var(--tx, 0) var(--ty, 0); transition: translate .45s var(--out), transform .4s var(--out); }
+.btn > .ripple, .icon-btn > .ripple { position: absolute; translate: none; z-index: 0; }
+.btn-gold { box-shadow: 0 10px 30px -12px rgba(184,154,85,.75), inset 0 1px 0 rgba(255,255,255,.35); background: linear-gradient(180deg, #d0b26d, #b2924c); }
+.btn-gold:hover { box-shadow: 0 16px 38px -12px rgba(212,184,114,.9), inset 0 1px 0 rgba(255,255,255,.45); }
+.btn-gold::before { content: ""; position: absolute; inset: -40%; z-index: 0; background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,255,255,.55) 80%, transparent 90%); animation: spin 3.5s linear infinite; opacity: .0; transition: opacity .4s; }
+.btn-gold:hover::before { opacity: .5; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.btn-ghost { background: rgba(232,230,223,.03); }
+.icon-btn { background: rgba(232,230,223,.04); }
+.icon-btn[data-go="settings"] .ic { transition: transform .8s var(--out); }
+.icon-btn[data-go="settings"]:hover .ic { transform: rotate(120deg); }
+.mag > * { transition: translate .12s linear, transform .4s var(--out); }
+@media (prefers-reduced-motion: reduce) { .ripple, .btn-gold::before { display: none; } }
+
+/* cartões que inclinam com o cursor e brilho que segue o ponteiro */
+[data-tilt] { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .5s var(--out), border-color .3s, background .3s; transform-style: preserve-3d; }
+[data-tilt].tilting { transition: transform .08s linear, border-color .3s; }
+[data-tilt]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(212,184,114,.14), transparent 60%); opacity: 0; transition: opacity .4s; }
+[data-tilt].tilting::after { opacity: 1; }
+
+/* cartões base arredondados */
+.c-today, .tile, .c-weekcard, .q-btn, .c-target, .c-msg, .tcard, .boss, .lt-card, .confront, .x-dose, .ic-reply, .guide, .xrow { border-radius: var(--r); }
+.view h2 { letter-spacing: -.01em; }
+
+/* ---------- CENTRAL ---------- */
+#central .page { max-width: 1320px; }
+.c-top { align-items: center; margin-bottom: 8px; }
+.c-hello h2 { font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.02; }
+.c-hello .x-count { color: var(--gold); }
+.c-ops { display: grid; gap: 18px; }
+@media (min-width: 1000px) { .c-ops { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: 26px; } .c-side { position: sticky; top: 24px; } }
+
+.c-globe-wrap { display: grid; gap: 14px; }
+.c-globe { position: relative; aspect-ratio: 1 / 1; width: 100%; max-height: 78vh; margin-inline: auto; border-radius: 28px; overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(184,154,85,.08), transparent 60%), linear-gradient(rgba(232,230,223,.035) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(232,230,223,.035) 1px, transparent 1px) 0 0 / 28px 28px, #070707;
+  border: 1px solid rgba(184,154,85,.22); box-shadow: inset 0 0 120px rgba(0,0,0,.9), 0 30px 80px -40px rgba(184,154,85,.35); }
+.c-globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.c-globe canvas.grab { cursor: grabbing; }
+.g-layer { position: absolute; inset: 0; pointer-events: none; }
+.g-pin { position: absolute; left: 0; top: 0; pointer-events: auto; display: grid; text-align: left; padding: 6px 12px 6px 10px; min-height: 44px; align-content: center;
+  border-radius: 10px; background: rgba(9,9,9,.78); border: 1px solid rgba(184,154,85,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: opacity .35s, border-color .3s, background .3s, box-shadow .3s; white-space: nowrap; will-change: transform; }
+.g-pin b { font-family: var(--cond); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .78rem; color: var(--ivory); }
+.g-pin small { font-size: .7rem; color: var(--ivory-dim); }
+.g-pin.today { border-color: var(--gold-hi); box-shadow: 0 0 24px -4px rgba(212,184,114,.6); }
+.g-pin.today small { color: var(--gold-hi); }
+.g-pin.done small { color: var(--gold); }
+.g-pin.threat { border-color: rgba(200,87,75,.7); }
+.g-pin.threat b { color: #f0a197; }
+.g-pin.sel { background: var(--gold); border-color: var(--gold); }
+.g-pin.sel b, .g-pin.sel small { color: #0b0b0b; }
+.g-pin.threat.sel { background: var(--red); border-color: var(--red); }
+.g-pin.back { opacity: 0; pointer-events: none; }
+.g-pin:hover { border-color: var(--gold-hi); }
+.hud { position: absolute; font-family: var(--cond); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(212,184,114,.75); pointer-events: none; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.hud b { color: #7fd18b; font-weight: 600; }
+.hud-tl { left: 16px; top: 14px; } .hud-tr { right: 16px; top: 14px; text-align: right; } .hud-bl { left: 16px; bottom: 12px; color: rgba(232,230,223,.45); } .hud-br { right: 16px; bottom: 12px; }
+.hud-tl::before, .hud-tr::before, .hud-bl::before, .hud-br::before { content: ""; position: absolute; width: 14px; height: 14px; border: 1px solid rgba(212,184,114,.6); }
+.hud-tl::before { left: -8px; top: -6px; border-right: 0; border-bottom: 0; } .hud-tr::before { right: -8px; top: -6px; border-left: 0; border-bottom: 0; }
+.hud-bl::before { left: -8px; bottom: -4px; border-right: 0; border-top: 0; } .hud-br::before { right: -8px; bottom: -4px; border-left: 0; border-top: 0; }
+
+.c-target { position: relative; padding: 18px; background: var(--card); border: 1px solid rgba(184,154,85,.28); overflow: hidden; }
+.c-target::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 100%; background: linear-gradient(90deg, var(--gold), transparent); }
+.c-target.red { border-color: rgba(200,87,75,.4); } .c-target.red::before { background: linear-gradient(90deg, var(--red), transparent); }
+.c-target.swap > * { animation: tgIn .55s var(--out) both; } .c-target.swap > *:nth-child(2) { animation-delay: .05s; } .c-target.swap > *:nth-child(3) { animation-delay: .1s; } .c-target.swap > *:nth-child(4) { animation-delay: .15s; }
+@keyframes tgIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.tg-k { font-family: var(--cond); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-variant-numeric: tabular-nums; }
+.tg-k.tg-red { color: #e48a7f; }
+.c-target h3 { font-family: var(--serif); font-size: clamp(1.7rem, 5vw, 2.3rem); font-weight: 500; line-height: 1.05; margin: 4px 0 10px; }
+.c-target h3 span { display: block; font-family: var(--sans); font-size: 1rem; color: var(--ivory-dim); margin-top: 4px; }
+.tg-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.tg-dl { display: grid; gap: 8px; margin: 0; }
+.tg-dl div { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.tg-dl dt { color: var(--ivory-dim); font-size: .85rem; } .tg-dl dd { margin: 0; font-family: var(--cond); font-size: 1.15rem; font-weight: 600; }
+.tg-p { color: var(--ivory-dim); margin-bottom: 10px; }
+.c-target .plan-actions { margin-top: 14px; }
+.c-target .infl-bar { border-radius: 3px; overflow: hidden; } .c-target .infl-bar i { background: linear-gradient(90deg, #8a2e25, var(--red)); }
+
+/* silhueta */
+.body-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.body-svg .m { fill: rgba(232,230,223,.07); stroke: rgba(232,230,223,.2); stroke-width: .6; transition: fill .5s, stroke .5s; }
+.body-svg .m.on { fill: var(--gold); stroke: var(--gold-hi); filter: drop-shadow(0 0 3px rgba(212,184,114,.7)); animation: mPulse 2.6s ease-in-out infinite; }
+.body-svg .ab-lines { fill: none; stroke: rgba(0,0,0,.35); stroke-width: .6; }
+.body-svg .fig-t { font: 600 7px var(--cond); letter-spacing: .2em; fill: rgba(232,230,223,.4); text-anchor: middle; }
+@keyframes mPulse { 50% { fill: #e4c98a; } }
+@media (prefers-reduced-motion: reduce) { .body-svg .m.on { animation: none; } }
+
+/* treino de hoje */
+.c-side { display: grid; gap: 14px; align-content: start; }
+.c-today { position: relative; overflow: hidden; padding: 22px; border: 0; color: #0b0b0b; background: linear-gradient(140deg, #dcc07f 0%, #b89a55 55%, #8f753c 100%); box-shadow: 0 24px 60px -28px rgba(184,154,85,.8); }
+.c-today::after { content: "007"; position: absolute; right: -6px; bottom: -28px; font: italic 500 7.5rem/1 var(--serif); color: rgba(0,0,0,.09); pointer-events: none; }
+.c-today .r-kind { color: rgba(0,0,0,.6); }
+.c-today h3 { color: #0b0b0b; font-family: var(--serif); font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.05; }
+.c-today .lede { color: rgba(0,0,0,.72); }
+.c-today .btn-gold { background: #0b0b0b; color: var(--gold-hi); border-color: #0b0b0b; box-shadow: 0 10px 24px -10px rgba(0,0,0,.7); }
+.c-today .btn-gold:hover { background: #000; color: #f1d892; }
+.c-today .btn-ghost { color: #0b0b0b; border-color: rgba(0,0,0,.35); background: rgba(255,255,255,.12); }
+.c-today .btn-ghost:hover { border-color: #0b0b0b; color: #000; }
+.c-today.rest { background: var(--card); color: var(--ivory); border: 1px solid var(--line); box-shadow: none; }
+.c-today.rest h3 { color: var(--ivory); } .c-today.rest .lede { color: var(--ivory-dim); } .c-today.rest .r-kind { color: var(--gold); }
+.c-today.rest .btn-ghost { color: var(--ivory); border-color: var(--line-gold); background: rgba(232,230,223,.03); }
+.c-today.rest::after { color: rgba(184,154,85,.06); }
+
+/* números grandes */
+.c-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tile { position: relative; display: grid; gap: 2px; padding: 16px; min-height: 132px; background: radial-gradient(120% 90% at 50% 0%, #1f1e1b, #0f0f0e 70%); border: 1px solid rgba(232,230,223,.08); overflow: hidden; }
+.tile-t { font-family: var(--cond); font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ivory-dim); }
+.tile-n { font-family: var(--cond); font-weight: 600; font-size: clamp(3rem, 11vw, 4rem); line-height: .95; color: var(--gold-hi); letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: auto; text-shadow: 0 0 30px rgba(212,184,114,.25); }
+.tile-n small { font-size: .95rem; letter-spacing: .06em; color: var(--ivory-dim); margin-left: 6px; font-weight: 500; text-shadow: none; }
+.tile-s { font-size: .8rem; color: var(--ivory-dim); }
+
+/* anel da semana */
+.c-weekcard { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: center; padding: 16px; background: var(--card); border: 1px solid rgba(232,230,223,.08); }
+.c-ring { position: relative; width: 116px; aspect-ratio: 1; }
+.c-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: rgba(232,230,223,.08); stroke-width: 7; }
+.ring-fg { fill: none; stroke: var(--gold-hi); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1.4s var(--out); filter: drop-shadow(0 0 6px rgba(212,184,114,.6)); }
+.ring-tk { stroke: rgba(232,230,223,.25); stroke-width: .8; }
+.ring-n { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring-n b { font: 600 1.9rem/1 var(--cond); color: var(--ivory); font-variant-numeric: tabular-nums; } .ring-n small { font-size: .7rem; color: var(--ivory-dim); }
+.c-wk .sec-t { margin: 0 0 8px; }
+.c-weekcard .week7 { gap: 4px; margin-top: 0; }
+.c-weekcard .week7 li { min-height: 0; padding: 6px 2px 8px; border-radius: 10px; gap: 2px; border-color: transparent; background: rgba(232,230,223,.03); }
+.c-weekcard .week7 li.on { background: rgba(184,154,85,.1); border-color: transparent; }
+.c-weekcard .week7 li.now { outline: 1px solid var(--gold); }
+.c-weekcard .week7 li.did { background: var(--gold); } .c-weekcard .week7 li.did * { color: #0b0b0b; }
+.c-weekcard .week7 .wd { font-size: .68rem; } .c-weekcard .week7 .dn { font: 600 1.05rem/1 var(--cond); }
+.c-weekcard .week7 b { font-size: 1.1rem; font-family: var(--cond); font-weight: 600; } .c-weekcard .week7 .wt { width: 14px; height: 14px; stroke-width: 2.4; }
+.c-weekcard .c-stats { font-size: .82rem; margin-top: 8px; }
+@media (max-width: 420px) { .c-weekcard { grid-template-columns: 1fr; justify-items: center; } .c-wk { width: 100%; } }
+
+/* atalhos */
+.c-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.q-btn { position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; padding: 14px; min-height: 72px;
+  background: var(--card); border: 1px solid rgba(232,230,223,.08); overflow: hidden; }
+.q-btn .ic { grid-row: span 2; width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: rgba(184,154,85,.12); color: var(--gold-hi); transition: transform .5s var(--out), background .3s; }
+.q-btn b { font-family: var(--cond); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; font-size: .9rem; }
+.q-btn small { color: var(--ivory-dim); font-size: .78rem; }
+.q-btn:hover { border-color: rgba(184,154,85,.5); } .q-btn:hover .ic { transform: scale(1.1) rotate(-8deg); background: var(--gold); color: #0b0b0b; }
+.q-btn.q-threat .ic { background: rgba(200,87,75,.15); color: #f0a197; } .q-btn.q-threat:hover { border-color: rgba(200,87,75,.6); } .q-btn.q-threat:hover .ic { background: var(--red); color: #0b0b0b; }
+
+.c-msg { border-left: 0; border: 1px solid rgba(184,154,85,.2); background: linear-gradient(120deg, rgba(184,154,85,.08), transparent 60%), #0e0e0d; padding: 18px; margin-top: 18px; }
+
+/* barra de abas */
+.dock { background: rgba(10,10,9,.82); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); border-top: 1px solid rgba(184,154,85,.18); }
+.dock button .ic { transition: transform .5s var(--out); }
+.dock button[aria-current="page"] .ic { transform: translateY(-2px) scale(1.12); filter: drop-shadow(0 0 6px rgba(212,184,114,.6)); }
+.dock button::before { border-radius: 2px; }
+@media (min-width: 980px) {
+  .dock { grid-template-columns: 1fr; grid-template-rows: 96px repeat(5, 84px); }
+  .dock button { min-height: 84px; font-size: .7rem; letter-spacing: .12em; }
+}
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+
+/* ---------- TREINOS ---------- */
+.wstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.wstrip li { display: grid; justify-items: center; gap: 2px; padding: 10px 0 12px; border-radius: 14px; background: rgba(232,230,223,.03); position: relative; }
+.wstrip .wd { font-family: var(--cond); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ivory-dim); }
+.wstrip .dn { font: 600 1.35rem/1.1 var(--cond); font-variant-numeric: tabular-nums; }
+.wstrip i { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.wstrip li.on i { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.wstrip li.now { background: rgba(184,154,85,.14); outline: 1px solid var(--gold); }
+.wstrip li.now .dn { color: var(--gold-hi); }
+.wstrip li.did { background: var(--gold); } .wstrip li.did * { color: #0b0b0b; } .wstrip li.did i { background: #0b0b0b; box-shadow: none; }
+.wcards { display: grid; gap: 14px; margin-top: 18px; }
+@media (min-width: 760px) { .wcards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); } }
+.wcard { position: relative; width: 100%; display: grid; gap: 12px; padding: 18px; text-align: left; background: var(--card); border: 1px solid rgba(232,230,223,.09); border-radius: var(--r); overflow: hidden; }
+.wcard:hover { border-color: rgba(184,154,85,.55); }
+.wcard.ok { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(184,154,85,.25), 0 20px 50px -30px rgba(184,154,85,.6); }
+.wc-h { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; }
+.wc-h b { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; line-height: 1; }
+.wc-h small { grid-column: 1; color: var(--ivory-dim); }
+.wc-h em { grid-column: 2; grid-row: 1; font-style: normal; font-family: var(--cond); letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; color: var(--gold-hi); }
+.wc-ok { position: absolute; right: 0; top: 0; width: 34px; height: 34px; padding: 7px; background: var(--gold); color: #0b0b0b; border-bottom-left-radius: 14px; stroke-width: 2.4; }
+.wcard.ok .wc-h em { margin-right: 30px; }
+.wc-body { display: block; padding: 6px 12% 0; }
+.wc-dl { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ivory-dim); font-size: .88rem; }
+.wc-dl span { display: inline-flex; align-items: center; gap: 6px; }
+.wc-dl .ic { width: 18px; height: 18px; color: var(--gold); }
+.tcard { background: var(--card); }
+.xtick .ic { width: 18px; height: 18px; stroke-width: 2.4; }
+
+/* ---------- PROGRESSO ---------- */
+.heat { padding: 18px 16px 12px; border-radius: 24px; background: radial-gradient(120% 120% at 50% 0%, #3a2f17 0%, #1b160c 55%, #120f09 100%); border: 1px solid rgba(184,154,85,.25); box-shadow: 0 30px 70px -40px rgba(184,154,85,.55); }
+.heat-grid { display: grid; grid-template-columns: 14px repeat(var(--nw, 20), minmax(0, 1fr)); grid-template-rows: repeat(7, auto); gap: 4px; align-items: center; }
+.hm-h { font: 600 .62rem var(--cond); color: rgba(232,230,223,.6); text-align: center; }
+.hm-d { aspect-ratio: 1; border-radius: 4px; background: rgba(232,230,223,.06); animation: hmIn .5s var(--out) both; animation-delay: calc(var(--i) * 4ms); }
+.hm-d.l1 { background: #6b5a33; } .hm-d.l2 { background: #a88c4c; } .hm-d.l3 { background: #e3c785; box-shadow: 0 0 8px rgba(227,199,133,.45); }
+.hm-d.miss { background: transparent; box-shadow: inset 0 0 0 1px rgba(200,87,75,.55); }
+.hm-d.fut { background: rgba(232,230,223,.02); }
+.hm-d.today { outline: 1.5px solid var(--ivory); outline-offset: 1px; }
+@keyframes hmIn { from { opacity: 0; transform: scale(.4); } }
+@media (prefers-reduced-motion: reduce) { .hm-d { animation: none; } }
+.heat-ctl { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; margin-top: 12px; }
+.heat-ctl .icon-btn { width: 44px; height: 44px; background: rgba(0,0,0,.25); border-color: rgba(232,230,223,.15); }
+.heat-ctl p { text-align: center; font-size: .92rem; color: var(--ivory); }
+.cal-key .k.l1 { background: #6b5a33; } .cal-key .k.l3 { background: #e3c785; } .cal-key .k.miss { background: transparent; box-shadow: inset 0 0 0 1px rgba(200,87,75,.7); }
+.cal-key .k { border-radius: 3px; }
+.pg-tiles { margin-top: 18px; }
+@media (min-width: 900px) { .pg-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.tile-t { display: inline-flex; align-items: center; gap: 6px; }
+.tile-t .ic { width: 16px; height: 16px; color: var(--ivory); }
+.tile-bar { display: block; height: 6px; border-radius: 3px; background: rgba(232,230,223,.1); overflow: hidden; margin: 6px 0 2px; }
+.tile-bar i { display: block; height: 100%; background: var(--gold-hi); transform-origin: left; border-radius: 3px; transition: transform 1.2s var(--out); }
+.chart-card { margin-top: 14px; padding: 4px 16px 12px; border-radius: var(--r); background: var(--card); border: 1px solid rgba(232,230,223,.08); }
+.chart { width: 100%; height: auto; display: block; }
+.ch-grid { stroke: rgba(232,230,223,.08); } .ch-y, .ch-x { font: 500 7px var(--cond); fill: rgba(232,230,223,.5); } .ch-y { text-anchor: end; } .ch-x { text-anchor: middle; }
+.ch-line { fill: none; stroke: var(--gold-hi); stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s var(--out) .2s forwards; }
+.ch-area { opacity: 0; animation: fadeIn 1s ease .6s forwards; }
+.ch-dot { fill: #0b0b0b; stroke: var(--gold-hi); stroke-width: 1.5; } .ch-dot.now { fill: var(--gold-hi); }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .ch-line { animation: none; stroke-dashoffset: 0; } .ch-area { animation: none; opacity: 1; } }
+.medals li { border-radius: 14px; }
+.md-ic { width: 30px; height: 30px; color: rgba(232,230,223,.3); }
+.medals li.got .md-ic { color: var(--gold-hi); filter: drop-shadow(0 0 6px rgba(212,184,114,.6)); }
+.rec-m h4 { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; font-family: var(--sans); font-weight: 500; color: var(--ivory-dim); text-transform: capitalize; }
+.rec-m h4 b { min-width: 30px; height: 26px; padding: 0 8px; display: grid; place-items: center; border-radius: 999px; background: var(--ivory); color: #0b0b0b; font: 600 .85rem var(--cond); }
+.rec-m .pg-hist li { border-radius: 14px; background: var(--card); border: 1px solid rgba(232,230,223,.07); margin-bottom: 8px; padding: 0 14px; }
+.rec-m .pg-hist summary span { font-variant-numeric: tabular-nums; }
+
+/* ---------- treino, treino guiado, biblioteca, agente, vilão ---------- */
+.xlist li + li { margin-top: 8px; }
+.xrow { background: var(--card); border: 1px solid rgba(232,230,223,.08) !important; padding: 14px 16px !important; transition: border-color .3s, transform .3s var(--out); }
+.xrow:hover { border-color: rgba(184,154,85,.5) !important; transform: translateX(3px); }
+.xrow.done { border-color: var(--gold) !important; background: linear-gradient(90deg, rgba(184,154,85,.14), transparent 70%), #0f0f0e; }
+.lib-search, .big-input { border-radius: 14px; }
+.chips button, .lib-chips button { border-radius: 999px !important; transition: background .3s, color .3s, transform .3s var(--out); }
+.chips button[aria-pressed="true"] { box-shadow: 0 6px 18px -8px rgba(184,154,85,.8); }
+.bar, .r-bar { border-radius: 3px; overflow: hidden; }
+.r-visual { border-radius: 22px; overflow: hidden; border: 1px solid rgba(184,154,85,.18); background: radial-gradient(circle at 50% 40%, #191815, #0b0b0a); }
+.r-big { font-family: var(--cond) !important; font-weight: 600; font-size: clamp(3rem, 14vw, 4.6rem) !important; color: var(--gold-hi); letter-spacing: -.01em; text-shadow: 0 0 30px rgba(212,184,114,.3); font-variant-numeric: tabular-nums; line-height: 1; }
+.r-sets { display: flex; gap: 8px; margin: 10px 0 12px; }
+.r-sets li { position: relative; flex: 1; max-width: 72px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: rgba(232,230,223,.05); border: 1px solid rgba(232,230,223,.1); font: 600 .95rem var(--cond); color: var(--ivory-dim); transition: background .4s, color .4s; }
+.r-sets li.cur { border-color: var(--gold-hi); color: var(--gold-hi); box-shadow: 0 0 0 3px rgba(184,154,85,.18); animation: pulseB 1.6s ease-in-out infinite; }
+.r-sets li.next { border-style: dashed; border-color: var(--gold); color: var(--gold); }
+.r-sets li.done { background: var(--gold); color: #0b0b0b; border-color: var(--gold); }
+.r-sets li.done span { display: none; } .r-sets li .ic { width: 18px; height: 18px; stroke-width: 2.6; }
+@keyframes pulseB { 50% { box-shadow: 0 0 0 7px rgba(184,154,85,0); } }
+.r-hold { border-radius: 999px; }
+/* agente: credencial holográfica */
+.cred, #cred { position: relative; border-radius: 22px !important; overflow: hidden; background: linear-gradient(135deg, #22201a, #0f0e0c 60%) !important; box-shadow: 0 30px 60px -30px rgba(184,154,85,.5); }
+#cred::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(212,184,114,.16) 45%, rgba(160,200,220,.1) 50%, transparent 62%); background-size: 250% 100%; animation: holo 5s ease-in-out infinite; }
+@keyframes holo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+.ranks li, #agPlan, .x-dose { border-radius: 14px; }
+/* vilão */
+.boss { border-radius: 22px; position: relative; overflow: hidden; }
+.boss::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px); }
+.boss h3 { animation: glitch 4s steps(1) infinite; }
+@keyframes glitch { 0%, 92%, 100% { text-shadow: none; transform: none; } 93% { text-shadow: 2px 0 #c8574b, -2px 0 #5bc0be; transform: translateX(1px); } 95% { text-shadow: -2px 0 #c8574b, 2px 0 #5bc0be; transform: translateX(-1px); } }
+.infl-bar { border-radius: 3px; overflow: hidden; }
+.infl-bar i { background: linear-gradient(90deg, #7a2a22, var(--red)); }
+.lt-card { border-radius: var(--r); background: var(--card); transition: border-color .3s, transform .4s var(--out); }
+.lt-card:hover { transform: translateY(-2px); }
+.stamp { animation: stampIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stampIn { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
+.tarja::after { border-radius: 6px; background: repeating-linear-gradient(90deg, #000 0 18px, #0c0c0c 18px 20px); }
+.tarja:hover::after { background: #000; box-shadow: inset 0 0 0 1px var(--red); }
+.tarja.open::after { transition: transform .6s cubic-bezier(.76,0,.24,1); }
+.tarja.open .tx { animation: tgIn .6s var(--out) .15s both; }
+.ic-text { color: #f0d9a8; }
+@media (prefers-reduced-motion: reduce) { .boss h3, #cred::before, .r-sets li.cur, .stamp { animation: none; } }
+
+.g-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.g-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(232,230,223,.14); background: rgba(232,230,223,.03);
+  font: 600 .82rem var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--ivory-dim); transition: background .3s, color .3s, border-color .3s; }
+.g-tab i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.g-tab.threat i { background: var(--red); }
+.g-tab[aria-pressed="true"] { background: var(--gold); color: #0b0b0b; border-color: var(--gold); }
+.g-tab[aria-pressed="true"] i { background: #0b0b0b; }
+.g-tab.threat[aria-pressed="true"] { background: var(--red); border-color: var(--red); }
+.g-tab:hover { border-color: var(--gold); color: var(--ivory); }
+
 </style>
 </head>
 <body>
@@ -699,6 +983,11 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
   <symbol id="i-agent" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
   <symbol id="i-train" viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M8 2.5l4 6 4-6M5.5 2.5H9M15 2.5h3.5"/><circle cx="12" cy="15" r="6"/><path d="M12 11.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21.5c-4 0-7-2.7-7-6.6 0-3.2 2.2-5.3 3.6-7.3.4 1.7 1.4 2.9 2.6 3.4-.2-3.3 1.2-6.3 3.6-8.5.3 3.3 2 5 3.4 6.9 1 1.4 1.8 3 1.8 5.3 0 4-3 6.8-8 6.8z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13"/></symbol>
@@ -878,8 +1167,8 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
       <header class="topbar">
         <h2 id="trTitle">Treinos</h2>
       </header>
-      <h3 class="sec-t">Seus treinos</h3>
-      <ul class="tlist" id="tList"></ul>
+      <section class="tr-week" aria-labelledby="trWeekT"><h3 class="sec-t" id="trWeekT">Esta semana</h3><ol class="wstrip" id="trWeek"></ol></section>
+      <ul class="wcards" id="tList"></ul>
       <h3 class="sec-t">Extras</h3>
       <ul class="tlist" id="xList"></ul>
     </div>
@@ -959,6 +1248,7 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
         <p class="r-kind" id="rKind"></p>
         <h2 id="rName" tabindex="-1"></h2>
         <p class="r-sub" id="rSub"></p>
+        <ol class="r-sets" id="rSets" aria-hidden="true" hidden></ol>
         <div class="r-visual">
           <canvas id="rDemo" role="img" aria-label="Demonstração do exercício"></canvas>
           <svg class="r-ring" id="rRing" viewBox="0 0 120 120" aria-hidden="true" hidden>
@@ -1001,16 +1291,34 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
         <div class="c-hello"><p class="x-count" id="cGreet"></p><h2 id="cTitle">Central de operações</h2></div>
         <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button>
       </header>
-      <section class="c-today" id="cToday" aria-label="Treino de hoje"></section>
-      <section class="c-map-wrap" aria-labelledby="cMapT">
-        <h3 class="sec-t" id="cMapT">Mapa de operações</h3>
-        <div class="c-map" id="cMap"></div>
-      </section>
-      <section aria-labelledby="cWeekT">
-        <h3 class="sec-t" id="cWeekT">Esta semana</h3>
-        <ol class="week7" id="cWeek"></ol>
-        <p class="c-stats" id="cStats"></p>
-      </section>
+      <div class="c-ops">
+        <section class="c-globe-wrap" aria-labelledby="cMapT">
+          <h3 class="sr-only" id="cMapT">Globo de operações</h3>
+          <div class="c-globe" id="cGlobe">
+            <canvas id="globe" aria-hidden="true"></canvas>
+            <div class="g-layer" id="gLayer"></div>
+            <span class="hud hud-tl" aria-hidden="true"><b>Sinal</b> seguro<br><span id="hudClock">--:--:--</span></span>
+            <span class="hud hud-tr" aria-hidden="true" id="hudCoord">00°00′N 00°00′W</span>
+            <span class="hud hud-bl" aria-hidden="true">Arraste para girar</span>
+            <span class="hud hud-br" aria-hidden="true" id="hudOp">OP·007</span>
+          </div>
+          <div class="g-tabs" id="gTabs" role="group" aria-label="Alvos no globo"></div>
+          <article class="c-target" id="cTarget" aria-live="polite"></article>
+        </section>
+        <div class="c-side">
+          <section class="c-today" id="cToday" aria-label="Treino de hoje"></section>
+          <section class="c-tiles" id="cTiles" aria-label="Números da semana"></section>
+          <section class="c-weekcard" aria-labelledby="cWeekT">
+            <div class="c-ring" id="cRing"></div>
+            <div class="c-wk">
+              <h3 class="sec-t" id="cWeekT">Esta semana</h3>
+              <ol class="week7" id="cWeek"></ol>
+              <p class="c-stats" id="cStats"></p>
+            </div>
+          </section>
+          <nav class="c-quick" id="cQuick" aria-label="Atalhos"></nav>
+        </div>
+      </div>
       <section class="c-msg" id="cMsg" aria-label="Mensagem da equipe"></section>
     </div>
   </section>
@@ -1034,16 +1342,24 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
   <section id="progress" class="view" aria-labelledby="pgTitle">
     <div class="page">
       <header class="topbar"><h2 id="pgTitle">Progresso</h2></header>
-      <dl class="x-dose" id="pgStats"></dl>
-      <h3 class="sec-t">Últimas 8 semanas</h3>
-      <div class="cal" id="pgCal" role="img"></div>
-      <p class="cal-key"><i class="k did"></i>treinou <i class="k miss"></i>treino planejado não feito <i class="k now"></i>hoje</p>
+      <section class="heat" aria-labelledby="heatT">
+        <h3 class="sr-only" id="heatT">Calendário de treinos</h3>
+        <div class="heat-grid" id="pgCal" role="img"></div>
+        <div class="heat-ctl">
+          <button class="icon-btn" type="button" id="heatPrev" aria-label="Semanas anteriores"><svg class="ic"><use href="#i-left"/></svg></button>
+          <p id="heatRange"></p>
+          <button class="icon-btn" type="button" id="heatNext" aria-label="Semanas seguintes"><svg class="ic"><use href="#i-right"/></svg></button>
+        </div>
+      </section>
+      <p class="cal-key"><i class="k l1"></i>treino curto <i class="k l3"></i>treino completo <i class="k miss"></i>planejado e não feito</p>
+      <div class="c-tiles pg-tiles" id="pgStats"></div>
+      <section class="chart-card" aria-labelledby="chT"><h3 class="sec-t" id="chT">Minutos por semana</h3><div id="pgChart"></div></section>
       <h3 class="sec-t">Evolução por treino</h3>
       <ul class="tlist" id="pgByW"></ul>
       <h3 class="sec-t">Medalhas</h3>
       <ul class="medals" id="pgMedals"></ul>
-      <h3 class="sec-t">Histórico</h3>
-      <ol class="pg-hist" id="pgHist"></ol>
+      <h3 class="sec-t pg-rec">Registros</h3>
+      <div id="pgHist"></div>
     </div>
   </section>
 
@@ -1052,7 +1368,7 @@ input[aria-invalid="true"] { border-color: #d98a7a; }
     <div class="page">
       <header class="topbar"><h2 id="agTitle">Agente</h2>
         <button class="icon-btn" type="button" data-go="settings" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button></header>
-      <article class="cred" id="cred" aria-label="Credencial de agente"></article>
+      <article class="cred" id="cred" aria-label="Credencial de agente" data-tilt></article>
       <h3 class="sec-t">Meu plano</h3>
       <section class="ag-plan" id="agPlan"></section>
       <div class="plan-actions">
@@ -2485,6 +2801,322 @@ const Vilao = (() => {
 
 if (typeof module !== 'undefined') module.exports = { Vilao };
 
+/* Máscara de terra do globo da Central: grade de 240 x 120 (1,5°), 1 bit por célula.
+   Gerada a partir do Natural Earth (domínio público), via pacote world-atlas. */
+const TERRA = { w: 240, h: 120, bits: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADofwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPj/n////2MAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/++f///x8AACABgGkAAOABAAAAAAAAAAAAAAAAWPw//v///wMAAD8AAAAAAAA4AAAAAAAAAAAAAAAHAMAB/P///w8AAAwAAAAAAAgwAAAAAAAAAAAAAAC8cxgDAP7//wcAAAAAAIAHAMD/DwD0AAAAAAAAAOACAAAAAPz//wcAAAAAAGAAAPz/AQAAAAAAAAAAAOA/Y7UDAPD/vwEAAAAAABjAwP//9z9AAAAA/P////////////////////////////////////9/APj/A0/8X4PkB9j//wAAAPA/AADj/v///////wc9/P///////////////////wcAnBMAAgAAAAAAAAAAyP///////////////////wFAOABAAQAAAAAAAAAA5////////////////////8GBBwAAAAAAAAAAAAAAAOD//////8sCH8AfAAwAwL////////////////9/APz//////wNxDIAPAAAI8M////////////////8fAPjf/////wHwAwAOAAAA+M///////////////+ADAPAB+P///wHwMwAAAAAA+A////////////9/YhgAAIAC4P///wPgfwAAAAAQABf///////////8fAB4AACAAAP///x/ofwAAAAAwYMb///////////8PAB8AAAQAgP7////5/wEAAABMwOD///////////8DAA8AAAAAAPz////5/wcAAADs8P////////////8/AAcAAAAAAPj////7/wMAAADi+f////////////+/AAEAAAAAAPj/////jwAAAAAw/v////////////+/gAAAAAAAAOD/////Gw4AAACA//////////////8fAAAAAAAAAOD/////HxAAAACA//////////////8fAAAAAAAAAOD/////PwAAAACA//9P/vj///////8PAAAAAAAAAOD/////EwAAAACA//wHfPz////////HAAAAAAAAAOD/////AQAAAAD8g/EH8Pj////////gAAAAAAAAAOD///9/AAAAAAD8Aebn+fH//////z8AAAAAAAAAAOD///9/AAAAAAD8AGD+//H//////xpgAAAAAAAAAMD///8/AAAAAAD8AMT8//H/////fzggAAAAAAAAAID///8fAAAAAAAQdADs//v//////zE4AAAAAAAAAID///8fAAAAAACwfwBD/////////zA/AAAAAAAAAAD+//8HAAAAAAD4fwAA/////////0AHAAAAAAAAAAD8//8DAAAAAAD8/2OA/////////4EAAAAAAAAAAADo//8DAAAAAAD+/+///////////wEAAAAAAAAAAAD4/xkCAAAAAAD+//////z//////wEAAAAAAAAAAADYfwACAAAAAID///8///n//////wAAAAAAAAAAAACgfwAGAAAAAMD///9//8H//////wAAAAAAAAAAAAAgfwAAAAAAAMD///9//jPg////fwAAAAAAAAAAAAAAfgAAAAAAAOD//////H/A////PwEAAAAAAAAAAAAAfAAIAAAAAOD//////f/A/+//BwAAAAAAAAAAAAAAfDBwAAAAAOD/////+X8A/sN/AAAAAAAAAAAAAAAA+DgAAwAAAOD/////+T8A/oA/AwAAAAAAAAAAAAAA4B8AAAAAAOD/////8x8AfoB/AAMAAAAAAAAAAAAAgPwAAAAAAOD/////8wcAPgD+AAEAAAAAAAAAAAAAAPgBAAAAAOD/////7wEAHAD+AQEAAAAAAAAAAAAAAMAAAAAAAOD/////PwAAHAD8AQAAAAAAAAAAAAAAAICAAgAAAOD/////HwMAGADgAQ4AAAAAAAAAAAAAAADBfgAAAID//////wMAOABAAAAAAAAAAAAAAAAAAADy/wAAAID//////wEAKAAEAAwAAAAAAAAAAAAAAADw/wEAAAD//////wEAYAAIAAgAAAAAAAAAAAAAAADw/x8AAAB88P///wAAAIAZ4AAAAAAAAAAAAAAAAADg/z8AAAAAwP///wAAAAAbMAAAAAAAAAAAAAAAAADw/z8AAAAAgP//PwAAAAAWfCAAAAAAAAAAAAAAAAD4/z8AAAAAwP//HwAAAAAMficAAAAAAAAAAAAAAAD8//8BAAAAwP//DwAAAAAYPiAFAAAAAAAAAAAAAAD8//8DAAAAwP//BwAAAAA8vgEZAAAAAAAAAAAAAAD8//8/AAAAgP//BwAAAABwMBL+AAAAAAAAAAAAAAD8////AAAAAP//BwAAAABgAADwAQAAAAAAAAAAAAD4////AQAAAP//AwAAAADAAADiAwAAAAAAAAAAAAD4////AQAAAP7/AwAAAAAAHATwBgAAAAAAAAAAAADw////AAAAAP7/AwAAAAAAAAQADAAAAAAAAAAAAADw//9/AAAAAP7/BwAAAAAAAIAAAAAAAAAAAAAAAADg//9/AAAAAP7/BwAAAAAAAICHAAAAAAAAAAAAAADg//8/AAAAAP//BwEAAAAAANDHAAAAAAAAAAAAAADA//8/AAAAAP//hwMAAAAAAPjHAQAAAAAAAAAAAAAA//8/AAAAAP//4QEAAAAAAP7fAQAAAAAAAAAAAAAA/v8/AAAAAP//4AEAAAAAAP7/AwAAAAAAAAAAAAAA/v8fAAAAAP5/wEAAAAAAgP//BwAAAAAAAAAAAAAA/v8fAAAAAP7/4AAAAAAA4P//D0AAAAAAAAAAAAAA/v8DAAAAAPz/4AAAAAAA8P//HwAAAAAAAAAAAAAA/v8AAAAAAPx/YAAAAAAA8P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA+P//PwAAAAAAAAAAAAAA/v8AAAAAAPw/AAAAAAAA8P//PwAAAAAAAAAAAAAA/38AAAAAAPgfAAAAAAAA4P//PwAAAAAAAAAAAAAA/z8AAAAAAPAPAAAAAAAA4P//PwAAAAAAAAAAAAAA/x8AAAAAAPAHAAAAAAAA4B/+PwAAAAAAAAAAAAAA/w8AAAAAAPABAAAAAAAA4AP0HwAAAAAAAAAAAAAA/wMAAAAAAAAAAAAAAAAAAADwDwAIAAAAAAAAAACA/wMAAAAAAAAAAAAAAAAAAADgDwAQAAAAAAAAAACA/wEAAAAAAAAAAAAAAAAAAADAAgBwAAAAAAAAAACAfwAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAACAHwAAAAAAAAAAAAAAAAAAAAAABwAQAAAAAAAAAACAPwAAAAAAAAAAAAAAAAAAAAAABgAMAAAAAAAAAACADwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAACABwAAAAAAAAAAAAAAAAAAAAAAAIADAAAAAAAAAADADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAwEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAD0AAPD/Htw/AAAAAAAAAAAAAAAAGAAAAAAAAAAA8P9/4P//////AwAAAAAAAAAAAAAAPwAAAAAAAADA/f8/+P///////wcAAAAAAAAAAAAAewAAAAAK//////8///////////8AAAAAAAAACAAA+AAAAMD///////////////////8BAAAAAEAo8P//fwAAAMD//////////////////z8AAAAA////////HwAAAP///////////////////w8AAICB//////8fAAAA/P///////////////////x8AAAj///////8MBMAD/////////////////////x8AAADw//////8fgPAD8P///////////////////wMAAAD+////////DwDw/////////////////////w8AwIP/////////f/7///////////////////////8AAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' };
+if (typeof module !== 'undefined') module.exports = { TERRA };
+
+/* ===== Globo de operações (Central) =====
+   Globo de pontos em projeção ortográfica, desenhado em canvas.
+   Gira sozinho devagar, pode ser arrastado com o dedo (com inércia) e mostra alvos de missão.
+   Os alvos são botões HTML posicionados por cima do canvas a cada quadro (acessíveis por teclado). */
+const Globe = (() => {
+  const RAD = Math.PI / 180;
+  let LAND = null;
+  // vetor unitário [X, Y, Z]: X e Y no plano do equador, Z para o polo norte
+  const v3 = (lat, lon) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+  function land() {
+    if (LAND) return LAND;
+    const raw = atob(TERRA.bits), W = TERRA.w, H = TERRA.h, pts = [];
+    for (let j = 0; j < H; j++) {
+      const lat = 90 - (j + 0.5) * 180 / H, step = Math.max(1, Math.round(1 / Math.max(0.15, Math.cos(lat * RAD))));
+      for (let i = 0; i < W; i += step) {
+        const k = j * W + i;
+        if (raw.charCodeAt(k >> 3) & (1 << (k & 7))) {
+          const lon = -180 + (i + 0.5) * 360 / W;
+          pts.push(v3(lat, lon));
+        }
+      }
+    }
+    LAND = pts; return pts;
+  }
+
+  function create(canvas, layer, opts) {
+    const ctx = canvas.getContext('2d'), pts = land();
+    const o = Object.assign({ lon: -40, lat: 12, reduced: false, base: null }, opts);
+    let holdTill = 0, rotLon = o.lon, rotLat = o.lat, vel = 0.045, drag = null, raf = 0, running = false, markers = [], t0 = performance.now(), w = 0, h = 0, dpr = 1, lastMove = 0;
+
+    function size() {
+      const r = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.max(10, Math.round(r.width * dpr)), H = Math.max(10, Math.round(r.height * dpr));
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      w = W; h = H;
+    }
+    // ortográfica centrada em (rotLat, rotLon): devolve [profundidade, y, x]; profundidade > 0 = lado da frente
+    let c0 = 1, s0 = 0, cL = 1, sL = 0;
+    function setRot() { c0 = Math.cos(rotLon * RAD); s0 = Math.sin(rotLon * RAD); cL = Math.cos(rotLat * RAD); sL = Math.sin(rotLat * RAD); }
+    function rot(p) {
+      const a = p[0] * c0 + p[1] * s0;
+      return [sL * p[2] + cL * a, cL * p[2] - sL * a, p[1] * c0 - p[0] * s0];
+    }
+    function proj(p, R, cx, cy) { const q = rot(p); return { x: cx + q[2] * R, y: cy - q[1] * R, z: q[0] }; }
+
+    function frame(now) {
+      size();
+      const t = (now - t0) / 1000;
+      if (!drag && !o.reduced && now > holdTill) { rotLon += vel; vel += (0.045 - vel) * 0.02; }
+      setRot();
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.38;
+      ctx.clearRect(0, 0, w, h);
+      // brilho de fundo
+      const g = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.5);
+      g.addColorStop(0, 'rgba(184,154,85,0.10)'); g.addColorStop(0.6, 'rgba(184,154,85,0.03)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      // esfera
+      const sg = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+      sg.addColorStop(0, '#1c1a15'); sg.addColorStop(1, '#0b0b0a');
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = sg; ctx.fill();
+      // grade de meridianos e paralelos
+      ctx.lineWidth = 1 * dpr; ctx.strokeStyle = 'rgba(184,154,85,0.13)';
+      for (let lon = -180; lon < 180; lon += 30) line((s) => v3(-90 + s * 180, lon), R, cx, cy);
+      for (let lat = -60; lat <= 60; lat += 30) line((s) => v3(lat, -180 + s * 360), R, cx, cy);
+      // terra em pontos
+      const ds = Math.max(1.1, R / 150);
+      for (let i = 0; i < pts.length; i++) {
+        const q = rot(pts[i]); if (q[0] <= 0) continue;
+        const a = 0.25 + q[0] * 0.75;
+        ctx.fillStyle = `rgba(232,230,223,${(a * 0.85).toFixed(3)})`;
+        ctx.fillRect(cx + q[2] * R - ds / 2, cy - q[1] * R - ds / 2, ds, ds);
+      }
+      // varredura de radar
+      if (!o.reduced) {
+        const sw = (t * 0.6) % (Math.PI * 2);
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+        const sgr = ctx.createConicGradient ? ctx.createConicGradient(sw, cx, cy) : null;
+        if (sgr) { sgr.addColorStop(0, 'rgba(184,154,85,0.22)'); sgr.addColorStop(0.08, 'rgba(184,154,85,0)'); sgr.addColorStop(1, 'rgba(184,154,85,0)'); ctx.fillStyle = sgr; ctx.fillRect(cx - R, cy - R, R * 2, R * 2); }
+        ctx.restore();
+      }
+      // contorno e moldura com marcações (como a luneta de um relógio de mergulho)
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(184,154,85,0.55)'; ctx.lineWidth = 1.2 * dpr; ctx.stroke();
+      const ring = R * 1.12, spin = o.reduced ? 0 : -t * 0.05;
+      for (let k = 0; k < 120; k++) {
+        const an = spin + k * Math.PI / 60, big = k % 10 === 0, len = big ? R * 0.05 : R * 0.022;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(an) * ring, cy + Math.sin(an) * ring); ctx.lineTo(cx + Math.cos(an) * (ring + len), cy + Math.sin(an) * (ring + len));
+        ctx.strokeStyle = big ? 'rgba(212,184,114,0.8)' : 'rgba(184,154,85,0.3)'; ctx.lineWidth = (big ? 1.6 : 1) * dpr; ctx.stroke();
+      }
+      // mira
+      ctx.strokeStyle = 'rgba(232,230,223,0.08)'; ctx.lineWidth = 1 * dpr;
+      ctx.beginPath(); ctx.moveTo(cx - R * 1.3, cy); ctx.lineTo(cx + R * 1.3, cy); ctx.moveTo(cx, cy - R * 1.3); ctx.lineTo(cx, cy + R * 1.3); ctx.stroke();
+      // base do agente e rota até o alvo de hoje
+      const today = markers.find((m) => m.today);
+      if (o.base) {
+        const b = proj(v3(o.base[0], o.base[1]), R, cx, cy);
+        if (b.z > 0) { ctx.beginPath(); ctx.arc(b.x, b.y, 3 * dpr, 0, Math.PI * 2); ctx.fillStyle = '#e8e6df'; ctx.fill(); }
+        if (today) arc(o.base, [today.lat, today.lon], R, cx, cy, t);
+      }
+      // alvos
+      markers.forEach((m) => {
+        const p = proj(v3(m.lat, m.lon), R, cx, cy);
+        const front = p.z > 0.05;
+        if (front) {
+          const col = m.threat ? '208,103,92' : '212,184,114';
+          if (m.today || m.threat) {
+            for (let k = 0; k < 2; k++) {
+              const ph = ((t * 0.8 + k * 0.5) % 1);
+              ctx.beginPath(); ctx.arc(p.x, p.y, (4 + ph * 18) * dpr, 0, Math.PI * 2);
+              ctx.strokeStyle = `rgba(${col},${(1 - ph) * 0.7})`; ctx.lineWidth = 1.4 * dpr; ctx.stroke();
+            }
+          }
+          ctx.beginPath(); ctx.arc(p.x, p.y, (m.today ? 5 : 3.5) * dpr, 0, Math.PI * 2);
+          ctx.fillStyle = m.done ? 'rgba(212,184,114,1)' : `rgba(${col},${m.today ? 1 : 0.85})`; ctx.fill();
+          // linha de chamada até a etiqueta
+          const sg = p.x > w * 0.56 ? -1 : 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + sg * 14 * dpr, p.y - 14 * dpr); ctx.lineTo(p.x + sg * 26 * dpr, p.y - 14 * dpr);
+          ctx.strokeStyle = `rgba(${col},0.7)`; ctx.lineWidth = 1 * dpr; ctx.stroke();
+        }
+        if (m.el) {
+          const fl = p.x > w * 0.56;
+          m.el.style.transform = `translate(${(p.x / dpr + (fl ? -26 : 26))}px, ${(p.y / dpr - 14)}px) translate(${fl ? '-100%' : '0'}, -50%)`;
+          m.el.classList.toggle('back', !front);
+          if (front) m.el.removeAttribute('inert'); else m.el.setAttribute('inert', '');
+        }
+      });
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    function line(fn, R, cx, cy) {
+      ctx.beginPath(); let pen = false;
+      for (let s = 0; s <= 1.0001; s += 1 / 72) {
+        const p = proj(fn(s), R, cx, cy);
+        if (p.z > 0) { if (pen) ctx.lineTo(p.x, p.y); else { ctx.moveTo(p.x, p.y); pen = true; } } else pen = false;
+      }
+      ctx.stroke();
+    }
+    // arco de grande círculo levantado acima da superfície, com um traço que corre
+    function arc(a, b, R, cx, cy, t) {
+      const A = v3(a[0], a[1]), B = v3(b[0], b[1]);
+      const dot = Math.max(-1, Math.min(1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2])), om = Math.acos(dot);
+      if (om < 1e-3) return;
+      const P = [];
+      for (let s = 0; s <= 1.0001; s += 1 / 48) {
+        const k1 = Math.sin((1 - s) * om) / Math.sin(om), k2 = Math.sin(s * om) / Math.sin(om), lift = 1 + Math.sin(s * Math.PI) * 0.18;
+        P.push(proj([(A[0] * k1 + B[0] * k2) * lift, (A[1] * k1 + B[1] * k2) * lift, (A[2] * k1 + B[2] * k2) * lift], R, cx, cy));
+      }
+      ctx.lineWidth = 1.4 * dpr; ctx.strokeStyle = 'rgba(212,184,114,0.55)'; ctx.setLineDash([4 * dpr, 4 * dpr]);
+      ctx.beginPath(); let pen = false;
+      P.forEach((p) => { if (p.z > -0.15) { if (pen) ctx.lineTo(p.x, p.y); else { ctx.moveTo(p.x, p.y); pen = true; } } else pen = false; });
+      ctx.stroke(); ctx.setLineDash([]);
+      if (!o.reduced) { const i = Math.floor(((t * 0.45) % 1) * (P.length - 1)), p = P[i]; if (p.z > -0.15) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.6 * dpr, 0, Math.PI * 2); ctx.fillStyle = '#fff3cf'; ctx.fill(); } }
+    }
+
+    // arrastar para girar
+    canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, lon: rotLon, lat: rotLat, t: performance.now() }; lastMove = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('grab'); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const k = 180 / (canvas.getBoundingClientRect().width * 0.76) * 0.9;
+      vel = -(e.clientX - lastMove) * k * 0.6; lastMove = e.clientX;
+      rotLon = drag.lon - (e.clientX - drag.x) * k;
+      rotLat = Math.max(-35, Math.min(45, drag.lat + (e.clientY - drag.y) * k));
+      if (!running) frame(performance.now());
+    });
+    const end = () => { if (drag) holdTill = performance.now() + 1500; drag = null; canvas.classList.remove('grab'); };
+    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+
+    return {
+      setMarkers(list) {
+        layer.innerHTML = ''; markers = list.map((m) => Object.assign({}, m));
+        markers.forEach((m) => { if (m.html) { const d = document.createElement('div'); d.innerHTML = m.html; m.el = d.firstElementChild; layer.appendChild(m.el); } });
+      },
+      focus(lat, lon) { // gira até um alvo e segura ali alguns segundos
+        holdTill = performance.now() + 7000; vel = 0.045;
+        const from = rotLon, to = lon + 0, fromLat = rotLat, t1 = performance.now();
+        const step = (now) => { const k = Math.min(1, (now - t1) / 900), e = 1 - Math.pow(1 - k, 3); rotLon = from + (((to - from + 540) % 360) - 180) * e; rotLat = fromLat + (lat * 0.6 - fromLat) * e; if (!running) frame(now); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      },
+      start() { if (running) return; running = true; raf = requestAnimationFrame(frame); },
+      stop() { running = false; cancelAnimationFrame(raf); },
+      still() { frame(performance.now()); }
+    };
+  }
+  return { create };
+})();
+
+/* ===== Silhueta do corpo (frente e costas) =====
+   Desenho próprio em SVG, com cada grupo muscular separado. Body.muscles(treino) descobre quais grupos
+   o treino trabalha (pelo campo "muscles" do banco) e Body.svg(grupos) acende esses grupos em dourado. */
+const Body = (() => {
+  const MAP = [[/Peito/i, ['peito']], [/Costas|Dorsal|Trapézio/i, ['costas']], [/Ombro/i, ['ombros']], [/Tríceps/i, ['triceps']], [/Bíceps/i, ['biceps']],
+    [/Braço/i, ['biceps', 'triceps']], [/Abdômen|Core/i, ['abdomen']], [/Oblíquo/i, ['obliquos']], [/Glúteo|Quadril/i, ['gluteos']], [/Coxa|Quadríceps|Perna/i, ['quad']],
+    [/Posterior/i, ['posterior']], [/Panturrilha|Tornozelo/i, ['pant']], [/Lombar/i, ['lombar']], [/Corpo todo|Coração/i, ['quad', 'pant', 'ombros']]];
+  function of(str) { const out = new Set(); MAP.forEach(([re, g]) => { if (re.test(str || '')) g.forEach((x) => out.add(x)); }); return out; }
+  function muscles(w) {
+    const all = (typeof BANK !== 'undefined' ? BANK : []).concat(typeof EXTRA_BANK !== 'undefined' ? EXTRA_BANK : []);
+    const out = new Set();
+    (w.items || []).forEach((it) => { const b = all.find((x) => x.id === it.id); if (b) of(b.muscles).forEach((g) => out.add(g)); });
+    return out;
+  }
+  // formas do lado esquerdo; o direito é espelhado
+  const E = (g, cx, cy, rx, ry) => [g, `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`];
+  const P = (g, d) => [g, `<path d="${d}"/>`];
+  const FRONT = [
+    P('', 'M50 4c6 0 9.5 5 9.5 12S56 29 50 29s-9.5-6-9.5-13S44 4 50 4z'), P('', 'M45.5 28h9v6h-9z'),
+    E('ombros', 30.5, 40, 7.2, 7), P('peito', 'M49.4 35.5H37q-3.6 8 .2 16.5 7.4 3.2 12.2.3z'),
+    E('biceps', 26.5, 54, 4.8, 10), E('', 23.5, 76, 4.2, 11), P('obliquos', 'M37 54.5l4.4 1.6v28.5l-3.8 1.6q-4.2-16 -.6-31.7z'),
+    P('', 'M37.8 87h24.4l-3 11.5H40.8z'), E('quad', 42.6, 118, 7.6, 19.5), E('pant', 41.6, 159, 5.2, 14.5), P('', 'M37 175h9l1 6h-11.5z')];
+  const ABS = [['abdomen', '<path d="M42.6 55.5h14.8v29.5q-7.4 3-14.8 0z"/>']];
+  const BACK = [
+    P('', 'M50 4c6 0 9.5 5 9.5 12S56 29 50 29s-9.5-6-9.5-13S44 4 50 4z'), P('costas', 'M50 27.5L37.5 36.5h12.5z'),
+    E('ombros', 30.5, 40, 7.2, 7), P('costas', 'M37.6 37.5l11.8 0 0 33-9 2.2q-5.6-17-2.8-35.2z'), E('triceps', 26.5, 54, 4.8, 10), E('', 23.5, 76, 4.2, 11),
+    E('gluteos', 43.4, 96, 7.6, 8), E('posterior', 42.4, 122, 7.2, 17.5), E('pant', 41.6, 157, 5.8, 14), P('', 'M37 175h9l1 6h-11.5z')];
+  const LOMBAR = [['lombar', '<path d="M43.2 72.5h13.6v13H43.2z"/>']];
+  function side(list, on) {
+    return list.map(([g, s]) => `<g class="m${g && on.has(g) ? ' on' : ''}${g ? '' : ' base'}"${g ? ` data-m="${g}"` : ''}>${s}<g transform="matrix(-1 0 0 1 100 0)">${s}</g></g>`).join('');
+  }
+  function svg(on, label) {
+    on = on || new Set();
+    const names = { peito: 'peito', costas: 'costas', ombros: 'ombros', triceps: 'tríceps', biceps: 'bíceps', abdomen: 'abdômen', obliquos: 'oblíquos', gluteos: 'glúteos', quad: 'coxas', posterior: 'posterior da coxa', pant: 'panturrilhas', lombar: 'lombar' };
+    const txt = label || (on.size ? `Músculos trabalhados: ${[...on].map((g) => names[g]).join(', ')}` : 'Silhueta do corpo');
+    const one = (g) => `<g class="m${on.has(g[0]) ? ' on' : ''}" data-m="${g[0]}">${g[1]}</g>`;
+    return `<svg class="body-svg" viewBox="0 0 214 196" role="img" aria-label="${txt}">
+      <g class="fig">${side(FRONT, on)}${ABS.map(one).join('')}<path class="ab-lines" d="M50 56v28M43 65h14M43 74h14"/></g>
+      <g class="fig" transform="translate(114 0)">${side(BACK, on)}${LOMBAR.map(one).join('')}<path class="ab-lines" d="M50 37v34"/></g>
+      <text x="50" y="195" class="fig-t">FRENTE</text><text x="164" y="195" class="fig-t">COSTAS</text></svg>`;
+  }
+  return { muscles, svg, of };
+})();
+
+/* ===== Efeitos de interface =====
+   Onda dourada a partir do toque, botões magnéticos, cartões que inclinam com o cursor, brilho que segue
+   o ponteiro, vibração curta e clique sonoro, títulos que se decifram e números que contam até o valor.
+   Tudo respeita "reduzir animações" (do sistema ou das Configurações do app). */
+const Fx = (() => {
+  const prefs = () => { try { return Object.assign({ vib: true, snd: true, calm: false }, (JSON.parse(localStorage.getItem('p007.v2')) || {}).prefs); } catch (e) { return { vib: true, snd: true }; } };
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || prefs().calm;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  const TAP = '.btn, .icon-btn, .xrow, .tcard, .c-node, .chips button, .dock button, .lt-card, .g-pin, .q-btn, .tarja, .opt-card, .feel button, [data-ripple]';
+  let last = { x: innerWidth / 2, y: innerHeight / 2 };
+  let ac = null;
+
+  function tick(f = 1800, d = 0.03, v = 0.04) {
+    if (!prefs().snd) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.5, t + d);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.01);
+    } catch (e) { /* sem áudio */ }
+  }
+  function haptic(ms = 8) { if (prefs().vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* nada */ } }
+
+  // onda a partir do ponto tocado
+  document.addEventListener('pointerdown', (e) => {
+    last = { x: e.clientX, y: e.clientY };
+    const el = e.target.closest(TAP); if (!el || el.disabled) return;
+    haptic(); tick(el.classList.contains('btn-gold') ? 1400 : 2000);
+    if (calm()) return;
+    const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2;
+    const w = document.createElement('span'); w.className = 'ripple';
+    w.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.classList.add('has-ripple'); el.appendChild(w);
+    setTimeout(() => w.remove(), 700);
+  }, { passive: true });
+  document.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest(TAP)) { const r = e.target.getBoundingClientRect(); last = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; tick(); }
+  });
+
+  // magnetismo e inclinação (só com mouse)
+  document.addEventListener('pointermove', (e) => {
+    if (!fine.matches || calm()) return;
+    const m = e.target.closest('.btn-gold, .icon-btn, [data-magnet]');
+    if (m) { const r = m.getBoundingClientRect(); m.style.setProperty('--tx', `${(e.clientX - r.left - r.width / 2) * 0.18}px`); m.style.setProperty('--ty', `${(e.clientY - r.top - r.height / 2) * 0.25}px`); m.classList.add('mag'); }
+    const t = e.target.closest('[data-tilt]');
+    if (t) { const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      t.style.setProperty('--rx', `${(0.5 - y) * 7}deg`); t.style.setProperty('--ry', `${(x - 0.5) * 9}deg`); t.style.setProperty('--mx', `${x * 100}%`); t.style.setProperty('--my', `${y * 100}%`); t.classList.add('tilting'); }
+  }, { passive: true });
+  document.addEventListener('pointerout', (e) => {
+    const m = e.target.closest && e.target.closest('.mag'); if (m && !m.contains(e.relatedTarget)) { m.style.setProperty('--tx', '0px'); m.style.setProperty('--ty', '0px'); m.classList.remove('mag'); }
+    const t = e.target.closest && e.target.closest('.tilting'); if (t && !t.contains(e.relatedTarget)) { t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); t.classList.remove('tilting'); }
+  });
+
+  // título que se decifra
+  const G = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>';
+  function decrypt(el, dur = 650) {
+    if (!el) return;
+    const txt = el.dataset.txt || el.textContent; el.dataset.txt = txt;
+    if (calm()) { el.textContent = txt; return; }
+    el.setAttribute('aria-label', txt);
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), n = Math.floor(txt.length * k);
+      el.textContent = txt.slice(0, n) + txt.slice(n).replace(/\S/g, () => G[(Math.random() * G.length) | 0]);
+      if (k < 1) requestAnimationFrame(step); else { el.textContent = txt; el.removeAttribute('aria-label'); }
+    };
+    requestAnimationFrame(step);
+  }
+  // número que conta até o valor
+  function count(el, to, dur = 900, fmt = (v) => String(Math.round(v))) {
+    if (!el) return;
+    if (calm()) { el.textContent = fmt(to); return; }
+    const t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function countAll(root) { root.querySelectorAll('[data-count]').forEach((el) => count(el, +el.dataset.count, 900, el.dataset.fmt === 'pct' ? (v) => `${Math.round(v)}%` : undefined)); }
+
+  return { tick, haptic, decrypt, count, countAll, calm, lastTap: () => last };
+})();
+
 /* ===== Abertura: íris de câmera abrindo e fechando, com clarão ===== */
 const Opening = (() => {
   const GOLD = '#b89a55';
@@ -2734,7 +3366,9 @@ const Opening = (() => {
     $$('.dock button[data-go]').forEach((b) => { if (b.dataset.go === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
     if (name !== 'exercise') stopDemo(); if (name !== 'run') stopRun(); if (name === 'run') renderRun(); if (name === 'plan') renderPlan(); if (name === 'central') renderCentral(); if (name === 'library') renderLibrary(); if (name === 'progress') renderProgress(); if (name === 'agent') renderAgent(); if (name === 'settings') renderSettings(); if (name === 'phase') renderPhase(); if (name === 'threat') renderThreat(); if (name === 'lieutenant') renderLieutenant(); if (name === 'intercept') renderIntercept(); if (name === 'victory') renderVictory(); if (name === 'trainings') renderTrainings(); if (name === 'workout') renderWorkout(); if (name === 'exercise') renderExercise(); if (name === 'hq') renderHQ(); if (name === 'mission') renderMission(); if (name === 'report') renderReport();
-    const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+    const h = v.querySelector('h1, h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); Fx.decrypt(h); }
+    Fx.countAll(v);
+    if (name === 'central') { if (globe) globe.start(); } else if (globe) globe.stop();
   }
   // navegação: durante a transição, o último destino pedido é o que vale
   let navTo = null, navBusy = false;
@@ -2745,11 +3379,16 @@ const Opening = (() => {
     const wipe = $('#wipe');
     if (reduced || !wipe.animate) { reveal(name); return; }
     navBusy = true; navTo = name;
-    const o = { duration: 420, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' };
-    wipe.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], o).onfinish = () => {
+    // íris: o preto fecha a partir do ponto tocado e a nova tela abre em círculo, como a lente da abertura
+    const t = Fx.lastTap(), R = Math.hypot(Math.max(t.x, innerWidth - t.x), Math.max(t.y, innerHeight - t.y));
+    const e = 'cubic-bezier(.76,0,.24,1)';
+    wipe.style.setProperty('--ix', `${t.x}px`); wipe.style.setProperty('--iy', `${t.y}px`);
+    wipe.animate([{ clipPath: `circle(0px at ${t.x}px ${t.y}px)` }, { clipPath: `circle(${R}px at ${t.x}px ${t.y}px)` }], { duration: 380, easing: e, fill: 'forwards' }).onfinish = () => {
       if (navTo !== current) reveal(navTo);
-      wipe.animate([{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], Object.assign({}, o, { duration: 520 })).onfinish = () => {
-        wipe.getAnimations().forEach((a) => a.cancel()); wipe.style.clipPath = 'inset(0 100% 0 0)';
+      wipe.getAnimations().forEach((a) => a.cancel());
+      const v = $('#' + current), cx = innerWidth / 2, cy = innerHeight / 2, R2 = Math.hypot(cx, cy);
+      v.animate([{ clipPath: `circle(0px at ${cx}px ${cy}px)`, filter: 'brightness(2.2)' }, { clipPath: `circle(${R2 * 0.35}px at ${cx}px ${cy}px)`, filter: 'brightness(1.3)', offset: 0.35 }, { clipPath: `circle(${R2}px at ${cx}px ${cy}px)`, filter: 'brightness(1)' }],
+        { duration: 560, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => {
         navBusy = false;
         if (navTo !== current) go(navTo);
       };
@@ -2992,9 +3631,23 @@ const Opening = (() => {
   }
   function renderTrainings() {
     const plan = st2().plan; if (!plan) return;
-    $('#tList').innerHTML = ORDER.filter((k) => plan.workouts[k]).map((k) => tCard(getW(k), label(k))).join('');
+    const ws = weekStart(), dd = doneDays(ws), today = dayIdx(), weekDone = Object.values(dd).flat();
+    $('#trWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
+      const slot = plan.week.find((w) => w.day === i), date = new Date(ws); date.setDate(date.getDate() + i);
+      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${dd[i] ? ' did' : ''}"><span class="wd">${d}</span><span class="dn">${date.getDate()}</span><i aria-hidden="true"></i>${slot ? `<span class="sr-only">treino ${slot.keys.map(label).join(' e ')}${dd[i] ? ', feito' : ''}</span>` : ''}</li>`;
+    }).join('');
+    const doneN = Object.keys(dd).length;
+    $('#trWeekT').textContent = `Semana ${weekNo(plan)} · ${doneN} de ${plan.week.length} feitos`;
+    $('#tList').innerHTML = ORDER.filter((k) => plan.workouts[k]).map((k) => { const w = getW(k), slot = plan.week.find((x) => x.keys.includes(k));
+      const sets = w.items.reduce((a, it) => a + (it.sets || w.sets || 1), 0), ok = weekDone.includes(k);
+      return `<li><button type="button" class="wcard${ok ? ' ok' : ''}" data-w="${k}" data-tilt>
+        <span class="wc-h"><b>Treino ${label(k)}</b><small>${w.short}</small>${slot ? `<em>${Planner.DAY_NAMES[slot.day]}</em>` : ''}${ok ? '<svg class="ic wc-ok" aria-label="feito nesta semana"><use href="#i-check"/></svg>' : ''}</span>
+        <span class="wc-body">${Body.svg(Body.muscles(w))}</span>
+        <span class="wc-dl"><span><svg class="ic"><use href="#i-clock"/></svg>${w.minutes} min</span><span><svg class="ic"><use href="#i-train"/></svg>${w.items.length} exercícios</span><span><svg class="ic"><use href="#i-layers"/></svg>${sets} séries</span></span>
+      </button></li>`; }).join('');
     $('#xList').innerHTML = ['aquecimento', 'alongamento', 'rapido'].map((k) => tCard(getW(k), '')).join('');
   }
+  function weekNo(plan) { return Math.max(1, Math.floor((Date.now() - (plan.phaseStart || plan.created || Date.now())) / (7 * 864e5)) + 1); }
   let curW = null, curI = 0, xPlayer = null;
   function openWorkout(key) { curW = key; go('workout'); }
   $('#trainings').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
@@ -3016,7 +3669,7 @@ const Opening = (() => {
       const d = !!doneMap()[`${w.key}:${it.id}`];
       return `<li><button type="button" class="xrow${d ? ' done' : ''}" data-i="${i}">
         <span class="nm">${it.name}</span><span class="dose">${doseOf(it, w)}</span>
-        ${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="xtick">${d ? "✓" : ""}</span></button></li>`;
+        ${it.why ? `<span class="why">${it.why}</span>` : ''}<span class="xtick">${d ? '<svg class="ic"><use href="#i-check"/></svg>' : ''}</span></button></li>`;
     };
     const main = w.items.filter((it) => !it.finisher), fin = w.items.filter((it) => it.finisher);
     $('#wList').innerHTML = main.map((it) => row(it, w.items.indexOf(it))).join('');
@@ -3200,7 +3853,7 @@ const Opening = (() => {
       const first = nextWork(i).it;
       $('#rName').textContent = first.name; $('#rSub').textContent = 'Primeiro exercício';
       demoFor(first, true);
-      $('#rMain').hidden = true; $('#rPause').hidden = true;
+      $('#rMain').hidden = true; $('#rPause').hidden = true; setPills(0);
       timed(s.secs, (left) => { $('#rBig').textContent = left > 0 ? String(left) : 'Já!'; if (left > 0) buzz(30); });
     } else if (s.type === 'work') {
       const it = s.it, w = R.w;
@@ -3208,6 +3861,7 @@ const Opening = (() => {
       $('#rName').textContent = it.name;
       const setTxt = s.sets > 1 ? `${w.format === 'circuit' ? 'Volta' : 'Série'} ${s.set} de ${s.sets}` : '';
       $('#rSub').textContent = [setTxt, s.side].filter(Boolean).join(' · ');
+      setPills(s.sets, s.set, false);
       $('#rWhy').textContent = it.why ? `Lembrete: ${it.why}.` : '';
       demoFor(it, false);
       $('#rMain').hidden = false;
@@ -3227,6 +3881,7 @@ const Opening = (() => {
       $('#rName').textContent = nw ? `Próximo: ${nw.it.name}` : 'Descanso';
       $('#rSub').textContent = nw && nw.sets > 1 ? `${R.w.format === 'circuit' ? 'Volta' : 'Série'} ${nw.set} de ${nw.sets}${nw.side ? ' · ' + nw.side : ''}` : (nw && nw.side) || '';
       if (nw) demoFor(nw.it, true);
+      if (nw) setPills(nw.sets, nw.set, true); else setPills(0);
       $('#rRing').hidden = false; $('#rPlus').hidden = false; $('#rMain').hidden = false;
       $('span', $('#rMain')).textContent = 'Pular descanso';
       R.total = s.secs;
@@ -3364,33 +4019,49 @@ const Opening = (() => {
         <p class="lede">O músculo se recupera no descanso.${n ? ` Próximo: ${wName(n.slot.keys[0])}, ${n.inDays === 1 ? 'amanhã' : Planner.DAY_NAMES[n.slot.day].toLowerCase()} às ${timeTxt()}.` : ''}</p>
         <div class="plan-actions"><button class="btn btn-ghost" type="button" data-open-w="alongamento">Alongamento leve</button></div>`;
     }
-    $('#cToday').innerHTML = html;
-    // mapa de operações
+    $('#cToday').innerHTML = html; $('#cToday').classList.toggle('rest', !ti.slot || ti.done.includes(ti.slot.keys[0]));
+    // globo de operações: cada treino é um alvo no mapa-múndi
     const keys = ORDER.filter((k) => ti.plan.workouts[k]);
-    const weekDone = Object.values(doneDays(weekStart())).flat();
-    const POS = [[18, 26], [50, 14], [82, 30], [64, 52]];
-    const nodes = keys.map((k, i) => ({ x: POS[i][0], y: POS[i][1], go: `w:${k}`, t: `Treino ${label(k)}`, sub: ti.plan.workouts[k].name,
-      today: ti.slot && ti.slot.keys[0] === k && !ti.done.includes(k), done: weekDone.includes(k) }));
-    nodes.push({ x: 22, y: 78, go: 'progress', t: 'Progresso', sub: 'Como você está indo' });
-    nodes.push({ x: 50, y: 92, go: 'library', t: 'Biblioteca', sub: 'Todos os exercícios' });
+    const ws = weekStart(), dd = doneDays(ws), weekDone = Object.values(dd).flat();
     const V = Vilao.state(ti.plan, hist(), s.season);
-    nodes.push({ x: 82, y: 78, go: 'threat', t: 'LETARGO', sub: V.won ? 'Derrubada' : V.confrontReady ? 'Confronto liberado' : `Ameaça · ${V.overall}%`, locked: !V.confrontReady && !V.won });
-    const hub = { x: 50, y: 52 };
-    $('#cMap').innerHTML = `<svg class="c-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      ${nodes.map((n) => `<line x1="${hub.x}" y1="${hub.y}" x2="${n.x}" y2="${n.y}"/>`).join('')}
-      ${keys.slice(1).map((k, i) => `<line class="seq" x1="${nodes[i].x}" y1="${nodes[i].y}" x2="${nodes[i + 1].x}" y2="${nodes[i + 1].y}"/>`).join('')}</svg>
-      <span class="c-hub" style="left:${hub.x}%;top:${hub.y}%" aria-hidden="true">007</span>
-      ${nodes.map((n) => `<button type="button" class="c-node${n.today ? ' today' : ''}${n.done ? ' done' : ''}${n.locked ? ' locked' : ''}" style="left:${n.x}%;top:${n.y}%" data-map="${n.go}"
-        aria-label="${n.t}, ${n.sub}${n.today ? ', treino de hoje' : ''}${n.done ? ', feito nesta semana' : ''}">
-        <i aria-hidden="true">${n.done ? '✓' : ''}</i><b>${n.t}</b><small>${n.today ? 'Hoje' : n.sub}</small></button>`).join('')}`;
-    // semana
-    const dd = doneDays(weekStart()), today = dayIdx();
+    const todayKey = ti.slot && !ti.done.includes(ti.slot.keys[0]) ? ti.slot.keys[0] : null;
+    targets = keys.map((k) => { const [lat, lon, city] = SITES[k]; const w = ti.plan.workouts[k];
+      return { id: `w:${k}`, k, lat, lon, city, t: `Operação ${label(k)}`, sub: w.name, today: k === todayKey, done: weekDone.includes(k), w }; });
+    targets.push({ id: 'threat', lat: 73.5, lon: 95, city: 'Base no Ártico', t: 'LETARGO', sub: V.won ? 'Derrubada' : V.confrontReady ? 'Confronto liberado' : `Ameaça · ${V.overall}%`, threat: !V.won, V });
+    if (!globe) {
+      globe = Globe.create($('#globe'), $('#gLayer'), { reduced, base: [-15.8, -47.9] });
+      $('#gLayer').addEventListener('click', (e) => { const b = e.target.closest('[data-pin]'); if (b) pickTarget(b.dataset.pin, true); });
+      $('#gTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-pin]'); if (b) pickTarget(b.dataset.pin, true); });
+      hudTimer();
+    }
+    globe.setMarkers(targets.map((m) => ({ lat: m.lat, lon: m.lon, today: m.today, done: m.done, threat: m.threat,
+      html: `<button type="button" class="g-pin${m.today ? ' today' : ''}${m.done ? ' done' : ''}${m.threat ? ' threat' : ''}" data-pin="${m.id}" aria-label="${m.t}, ${m.sub}${m.today ? ', treino de hoje' : ''}${m.done ? ', feito nesta semana' : ''}"><b>${m.t}</b><small>${m.today ? 'Hoje' : m.done ? 'Cumprida' : m.sub}</small></button>` })));
+    $('#gTabs').innerHTML = targets.map((m) => `<button type="button" class="g-tab${m.threat ? ' threat' : ''}" data-pin="${m.id}" aria-pressed="false"><i aria-hidden="true"></i>${m.k ? `Op. ${label(m.k)}` : 'LETARGO'}</button>`).join('');
+    if (!reduced) globe.start(); else globe.still();
+    pickTarget(selTarget && targets.some((t) => t.id === selTarget) ? selTarget : (todayKey ? `w:${todayKey}` : targets[0].id), false);
+    // números da semana
+    const need = ti.plan.week.length, doneN = Object.keys(dd).length;
+    const mins = Math.round(hist().filter((h) => new Date(h.at) >= ws).reduce((a, h) => a + (h.secs || 0), 0) / 60);
+    const r = rank(), sw = streakWeeks();
+    $('#cTiles').innerHTML = [[doneN, `de ${need}`, 'Treinos', 'nesta semana'], [mins, 'min', 'Tempo', 'nesta semana'], [sw, sw === 1 ? 'semana' : 'semanas', 'Sequência', 'cumprindo o plano'], [r.total, '', 'Total', r.name]]
+      .map(([v, u, t, sub]) => `<div class="tile" data-tilt><span class="tile-t">${t}</span><b class="tile-n"><span data-count="${v}">${v}</span>${u ? `<small>${u}</small>` : ''}</b><span class="tile-s">${sub}</span></div>`).join('');
+    // anel da semana
+    const pct = need ? Math.min(1, doneN / need) : 0, C = 2 * Math.PI * 52;
+    $('#cRing').innerHTML = `<svg viewBox="0 0 120 120" role="img" aria-label="${doneN} de ${need} treinos feitos nesta semana">
+      <circle cx="60" cy="60" r="52" class="ring-bg"/>${Array.from({ length: 60 }, (_, i) => `<line x1="60" y1="2" x2="60" y2="${i % 5 ? 5 : 8}" transform="rotate(${i * 6} 60 60)" class="ring-tk"/>`).join('')}
+      <circle cx="60" cy="60" r="52" class="ring-fg" style="stroke-dasharray:${C};stroke-dashoffset:${C};--off:${C * (1 - pct)}"/></svg>
+      <span class="ring-n"><b data-count="${Math.round(pct * 100)}" data-fmt="pct">${Math.round(pct * 100)}%</b><small>da semana</small></span>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = $('#cRing .ring-fg'); if (f) f.style.strokeDashoffset = f.style.getPropertyValue('--off'); }));
+    // faixa da semana
+    const today = dayIdx();
     $('#cWeek').innerHTML = Planner.DAY_SHORT.map((d, i) => {
-      const slot = ti.plan.week.find((w) => w.day === i), did = dd[i];
-      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${did ? ' did' : ''}"><span class="wd">${d}</span>${slot ? slot.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${label(k)}</b>`).join('') : '<span class="rest"><span aria-hidden="true">—</span><span class="sr-only">descanso</span></span>'}${did ? '<small class="wt">feito ✓</small>' : ''}</li>`;
+      const slot = ti.plan.week.find((w) => w.day === i), did = dd[i], date = new Date(ws); date.setDate(date.getDate() + i);
+      return `<li class="${slot ? 'on' : ''}${i === today ? ' now' : ''}${did ? ' did' : ''}"><span class="wd">${d}</span><span class="dn">${date.getDate()}</span>${slot ? slot.keys.map((k) => `<b class="${k === 'D' ? 'opt' : ''}">${label(k)}</b>`).join('') : '<span class="rest"><span class="sr-only">descanso</span></span>'}${did ? '<svg class="ic wt" aria-label="feito"><use href="#i-check"/></svg>' : ''}</li>`;
     }).join('');
-    const r = rank(), sw = streakWeeks(), doneN = Object.keys(dd).length;
-    $('#cStats').textContent = `${doneN} de ${ti.plan.week.length} treinos nesta semana · ${sw} semana${sw === 1 ? '' : 's'} seguida${sw === 1 ? '' : 's'} · patente: ${r.name} (${r.next})`;
+    $('#cStats').textContent = `Patente ${r.name} · ${r.next}`;
+    // atalhos
+    $('#cQuick').innerHTML = [['progress', 'i-report', 'Progresso', `${hist().length} registros`], ['library', 'i-book', 'Biblioteca', 'todos os exercícios'], ['threat', 'i-target', 'LETARGO', V.won ? 'derrubada' : V.confrontReady ? 'confronto liberado' : `ameaça ${V.overall}%`], ['plan', 'i-agent', 'Meu plano', `Fase ${ti.plan.phase || 1}`]]
+      .map(([g, ic, t, sub]) => `<button type="button" class="q-btn${g === 'threat' && !V.won ? ' q-threat' : ''}" data-map="${g}" data-tilt><svg class="ic"><use href="#${ic}"/></svg><b>${t}</b><small>${sub}</small></button>`).join('');
     // mensagem da equipe
     let msg;
     if (!hist().length) msg = 'Bem-vindo à Central. A primeira missão é a mais importante: faça o aquecimento e priorize a técnica.';
@@ -3401,6 +4072,34 @@ const Opening = (() => {
     if (due) msg = `Quatro semanas concluídas na Fase ${ti.plan.phase || 1}. Responda 3 perguntas para montar a próxima fase.`;
     const ic = V.interception, icNew = ic && s.readIc !== ic.id;
     $('#cMsg').innerHTML = (icNew ? `<div class="c-ic"><p class="r-kind">Transmissão interceptada · ${ic.from}</p><p>Uma mensagem da LETARGO chegou.</p><div class="plan-actions"><button class="btn btn-gold" type="button" data-map="intercept"><span>Decifrar</span><svg class="ic"><use href="#i-arrow"/></svg></button></div></div>` : '') + `<p class="r-kind">Mensagem da equipe</p><p>${msg}</p>${due ? '<div class="plan-actions"><button class="btn btn-gold" type="button" data-map="phase"><span>Troca de fase</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>' : ''}<p class="c-sign">Dir. Vale · Operações</p>`;
+  }
+  let globe = null, targets = [], selTarget = null;
+  const SITES = { A: [51.5, -0.13, 'Londres'], B: [-33.92, 18.42, 'Cidade do Cabo'], AB: [51.5, -0.13, 'Londres'], C: [35.68, 139.69, 'Tóquio'], D: [40.71, -74.0, 'Nova York'] };
+  function fmtCoord(lat, lon) { const f = (v, p, n) => `${Math.floor(Math.abs(v))}°${String(Math.round((Math.abs(v) % 1) * 60)).padStart(2, '0')}′${v >= 0 ? p : n}`; return `${f(lat, 'N', 'S')} ${f(lon, 'L', 'O')}`; }
+  function hudTimer() { const c = $('#hudClock'); const up = () => { if (current === 'central') c.textContent = new Date().toLocaleTimeString('pt-BR'); }; up(); setInterval(up, 1000); }
+  function pickTarget(id, focus) {
+    const m = targets.find((t) => t.id === id); if (!m) return;
+    selTarget = id;
+    $$('#gLayer .g-pin').forEach((b) => b.classList.toggle('sel', b.dataset.pin === id));
+    $$('#gTabs .g-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pin === id)));
+    if (focus && globe) globe.focus(m.lat, m.lon);
+    $('#hudCoord').textContent = fmtCoord(m.lat, m.lon); $('#hudOp').textContent = m.k ? `OP·${label(m.k)}` : 'OP·LTG';
+    let body;
+    if (m.k) {
+      const w = m.w, ok = m.done;
+      body = `<p class="tg-k">${m.city} · ${fmtCoord(m.lat, m.lon)}</p><h3>${m.t} <span>${w.name}</span></h3>
+        <div class="tg-row"><div class="tg-body">${Body.svg(Body.muscles(w))}</div>
+        <dl class="tg-dl"><div><dt>Tempo</dt><dd>${w.minutes} min</dd></div><div><dt>Exercícios</dt><dd>${w.items.length}</dd></div><div><dt>Status</dt><dd>${ok ? 'Cumprida' : m.today ? 'Hoje' : 'Disponível'}</dd></div></dl></div>
+        <div class="plan-actions">${ok ? '' : `<button class="btn btn-gold" type="button" data-run="${m.k}"><span>${m.today ? 'Começar agora' : 'Começar'}</span><svg class="ic"><use href="#i-arrow"/></svg></button>`}<button class="btn btn-ghost" type="button" data-open-w="${m.k}">Ver treino</button></div>`;
+    } else {
+      const V = m.V;
+      body = `<p class="tg-k tg-red">${m.city} · ${fmtCoord(m.lat, m.lon)}</p><h3>LETARGO <span>${Vilao.BOSS.name}</span></h3>
+        <p class="tg-p">${V.won ? 'Organização derrubada nesta temporada.' : V.confrontReady ? 'Os três tenentes caíram. O chefe está exposto.' : `Influência geral em ${V.overall}%. ${V.lts.filter((l) => l.defeated).length} de 3 tenentes neutralizados.`}</p>
+        <div class="infl-bar"><i style="transform:scaleX(${V.overall / 100})"></i></div>
+        <div class="plan-actions"><button class="btn ${V.confrontReady && !V.won ? 'btn-gold' : 'btn-ghost'}" type="button" data-map="threat"><span>Abrir dossiê</span><svg class="ic"><use href="#i-arrow"/></svg></button></div>`;
+    }
+    const box = $('#cTarget'); box.classList.remove('swap'); void box.offsetWidth; box.innerHTML = body; box.classList.add('swap');
+    box.classList.toggle('red', !m.k);
   }
   $('#central').addEventListener('click', (e) => {
     const r = e.target.closest('[data-run]'); if (r) { curW = r.dataset.run; go('run'); return; }
@@ -3480,25 +4179,51 @@ const Opening = (() => {
   function renderProgress() {
     const H = hist(), s = st2(), plan = s.plan, r = rank();
     const total = H.reduce((a, h) => a + (h.secs || 0), 0);
-    $('#pgStats').innerHTML = [[H.length, 'treinos'], [Object.keys(doneDays(weekStart())).length + (plan ? `/${plan.week.length}` : ''), 'esta semana'], [streakWeeks(), 'semanas seguidas'], [Math.round(total / 60), 'minutos']]
-      .map(([v, l]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
-    // calendário: 8 semanas, segunda a domingo
-    const ws = weekStart(), today = new Date(); today.setHours(0, 0, 0, 0);
+    // cartões 2×2 com números grandes
+    const firstAt = H.length ? new Date(H[0].at) : null;
+    const avgMin = H.length ? Math.round(H.reduce((a, h) => { const d = new Date(h.at); return a + d.getHours() * 60 + d.getMinutes(); }, 0) / H.length) : null;
+    let goal = 0;
+    if (plan) { const ps = plan.phaseStart || plan.created, wk = Math.max(1, Math.ceil((Date.now() - ps) / (7 * 864e5))), want = Math.min(4, wk) * plan.week.length;
+      goal = Math.min(100, Math.round(100 * H.filter((h) => new Date(h.at).getTime() >= ps).length / (4 * plan.week.length))); void want; }
+    const sw = streakWeeks(), best = Math.max(sw, longestWeeks());
+    $('#pgStats').innerHTML = [
+      ['i-flame', 'Sequência', sw, sw === 1 ? 'semana' : 'semanas', `Recorde: ${best}`],
+      ['i-check', 'Total de treinos', H.length, '', firstAt ? `Desde ${firstAt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}` : 'Comece hoje'],
+      ['i-clock', 'Horário médio', avgMin == null ? 0 : Math.floor(avgMin / 60), '', avgMin == null ? 'sem dados' : 'em que você treina'],
+      ['i-medal', 'Meta da fase', goal, '%', `Fase ${(plan && plan.phase) || 1} · 4 semanas`]]
+      .map(([ic, t, v, u, sub], i) => `<div class="tile" data-tilt><span class="tile-t"><svg class="ic"><use href="#${ic}"/></svg>${t}</span><b class="tile-n">${i === 2 && avgMin != null ? `<span>${String(Math.floor(avgMin / 60)).padStart(2, '0')}:${String(avgMin % 60).padStart(2, '0')}</span>` : `<span data-count="${v}">${v}</span>${u ? `<small>${u}</small>` : ''}`}</b>${i === 3 ? `<span class="tile-bar"><i style="transform:scaleX(${goal / 100})"></i></span>` : ''}<span class="tile-s">${sub}</span></div>`).join('');
+    // calendário de quadradinhos: colunas = semanas, linhas = segunda a domingo
+    const NW = innerWidth < 600 ? 12 : 20, ws = weekStart(), today = new Date(); today.setHours(0, 0, 0, 0);
     const since = plan ? new Date(plan.created) : today; since.setHours(0, 0, 0, 0);
-    let cells = Planner.DAY_SHORT.map((d) => `<span class="cal-h">${d[0]}</span>`).join(''), did = 0;
-    for (let k = 7; k >= 0; k--) {
-      const w0 = new Date(ws); w0.setDate(w0.getDate() - 7 * k);
-      const dd = doneDays(w0);
+    const end = new Date(ws); end.setDate(end.getDate() - 7 * heatOff * NW);
+    const secsOf = {}; H.forEach((h) => { const d = new Date(h.at); d.setHours(0, 0, 0, 0); secsOf[d.getTime()] = (secsOf[d.getTime()] || 0) + (h.secs || 600); });
+    let cells = Planner.DAY_SHORT.map((d, i) => `<span class="hm-h" style="grid-row:${i + 1};grid-column:1">${d[0]}</span>`).join(''), did = 0, k = 0;
+    for (let c = NW - 1; c >= 0; c--) {
+      const w0 = new Date(end); w0.setDate(w0.getDate() - 7 * c);
       for (let i = 0; i < 7; i++) {
         const d = new Date(w0); d.setDate(d.getDate() + i);
-        const planned = plan && plan.week.some((x) => x.day === i);
-        const cls = dd[i] ? 'did' : d.getTime() === today.getTime() ? 'now' : planned && d < today && d >= since ? 'miss' : d > today ? 'fut' : '';
-        if (dd[i]) did++;
-        cells += `<span class="cal-d ${cls}${d.getTime() === today.getTime() ? ' today' : ''}" title="${d.toLocaleDateString('pt-BR')}"></span>`;
+        const sec = secsOf[d.getTime()] || 0, planned = plan && plan.week.some((x) => x.day === i);
+        const lv = sec ? (sec >= 1200 ? 3 : sec >= 600 ? 2 : 1) : 0;
+        const cls = lv ? `l${lv}` : d > today ? 'fut' : planned && d >= since && d < today ? 'miss' : '';
+        if (lv) did++;
+        cells += `<span class="hm-d ${cls}${d.getTime() === today.getTime() ? ' today' : ''}" style="grid-row:${i + 1};grid-column:${NW - c + 1};--i:${k++}" title="${d.toLocaleDateString('pt-BR')}${lv ? ` · ${Math.round(sec / 60)} min` : ''}"></span>`;
       }
     }
-    $('#pgCal').innerHTML = cells;
-    $('#pgCal').setAttribute('aria-label', `${did} dia${did === 1 ? '' : 's'} de treino nas últimas 8 semanas`);
+    const first = new Date(end); first.setDate(first.getDate() - 7 * (NW - 1)); const last = new Date(end); last.setDate(last.getDate() + 6);
+    const cal = $('#pgCal'); cal.style.setProperty('--nw', NW); cal.innerHTML = cells;
+    cal.setAttribute('aria-label', `${did} dia${did === 1 ? '' : 's'} de treino entre ${first.toLocaleDateString('pt-BR')} e ${last.toLocaleDateString('pt-BR')}`);
+    $('#heatRange').textContent = `${first.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} — ${last.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    $('#heatNext').disabled = heatOff === 0;
+    // gráfico de minutos por semana (8 semanas)
+    const wk = Array.from({ length: 8 }, (_, i) => { const a = new Date(ws); a.setDate(a.getDate() - 7 * (7 - i)); const b = new Date(a); b.setDate(b.getDate() + 7);
+      return { a, m: Math.round(H.filter((h) => { const t = new Date(h.at); return t >= a && t < b; }).reduce((x, h) => x + (h.secs || 0), 0) / 60) }; });
+    const mx = Math.max(30, ...wk.map((x) => x.m)), X = (i) => 20 + i * (280 / 7), Y = (m) => 110 - (m / mx) * 90;
+    const line = wk.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(x.m).toFixed(1)}`).join(' ');
+    $('#pgChart').innerHTML = `<svg viewBox="0 0 320 132" class="chart" role="img" aria-label="Minutos por semana nas últimas 8 semanas: ${wk.map((x) => x.m).join(', ')}">
+      <defs><linearGradient id="chG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d4b872" stop-opacity=".45"/><stop offset="1" stop-color="#d4b872" stop-opacity="0"/></linearGradient></defs>
+      ${[0, .5, 1].map((f) => `<line x1="20" x2="300" y1="${110 - f * 90}" y2="${110 - f * 90}" class="ch-grid"/><text x="16" y="${113 - f * 90}" class="ch-y">${Math.round(mx * f)}</text>`).join('')}
+      <path d="${line} L300 110 L20 110 Z" fill="url(#chG)" class="ch-area"/><path d="${line}" class="ch-line" pathLength="1"/>
+      ${wk.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.m)}" r="${i === 7 ? 4 : 2.6}" class="ch-dot${i === 7 ? ' now' : ''}"/><text x="${X(i)}" y="126" class="ch-x">${x.a.getDate()}/${x.a.getMonth() + 1}</text>`).join('')}</svg>`;
     // evolução por treino
     const keys = plan ? ORDER.filter((k) => plan.workouts[k]) : [];
     $('#pgByW').innerHTML = keys.map((k) => {
@@ -3510,17 +4235,27 @@ const Opening = (() => {
     }).join('');
     // medalhas
     const M = medals(), got = M.filter((m) => m[2]).length;
-    $('#pgMedals').innerHTML = M.map(([t, d, ok]) => `<li class="${ok ? 'got' : 'locked'}"><i aria-hidden="true">${ok ? '★' : '☆'}</i><b>${t}</b><small>${d}</small><span class="sr-only">${ok ? 'conquistada' : 'bloqueada'}</span></li>`).join('');
+    $('#pgMedals').innerHTML = M.map(([t, d, ok]) => `<li class="${ok ? 'got' : 'locked'}"><svg class="ic md-ic" aria-hidden="true"><use href="#i-medal"/></svg><b>${t}</b><small>${d}</small><span class="sr-only">${ok ? 'conquistada' : 'bloqueada'}</span></li>`).join('');
     $('#pgMedals').setAttribute('aria-label', `${got} de ${M.length} medalhas`);
     // histórico com detalhes
-    $('#pgHist').innerHTML = H.length ? H.slice(-30).reverse().map((h) => {
-      const d = new Date(h.at);
-      return `<li><details><summary><b>${h.title}</b><span>${d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })} · ${mmss(h.secs || 0)}${h.feel ? ` · ${FEEL_NAME[h.feel]}` : ''}</span></summary>
-        <p>Terminou às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · duração ${mmss(h.secs || 0)} · esforço ${h.feel ? FEEL_NAME[h.feel] : 'não marcado'}${h.phase ? ` · fase ${h.phase}` : ''}.</p></details></li>`;
-    }).join('') : '<li class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</li>';
+    const byM = {}; H.slice().reverse().forEach((h) => { const d = new Date(h.at), k2 = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`; (byM[k2] = byM[k2] || []).push(h); });
+    $('#pgHist').innerHTML = H.length ? Object.keys(byM).sort().reverse().slice(0, 6).map((k2) => { const L = byM[k2], d0 = new Date(L[0].at);
+      return `<section class="rec-m"><h4><span>${d0.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}</span><b>${L.length}</b></h4><ol class="pg-hist">${L.map((h) => { const d = new Date(h.at);
+        return `<li><details><summary><b>${d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })} · ${h.title}</b><span>${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span></summary>
+        <p>Duração ${mmss(h.secs || 0)} · esforço ${h.feel ? FEEL_NAME[h.feel] : 'não marcado'}${h.phase ? ` · fase ${h.phase}` : ''}.</p></details></li>`; }).join('')}</ol></section>`; }).join('')
+      : '<p class="empty">Nenhum treino ainda. Quando você terminar um treino guiado, ele aparece aqui.</p>';
     $('#pgTitle').dataset.rank = r.name;
   }
   $('#progress').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) openWorkout(b.dataset.w); });
+  let heatOff = 0;
+  $('#heatPrev').addEventListener('click', () => { heatOff++; renderProgress(); });
+  $('#heatNext').addEventListener('click', () => { heatOff = Math.max(0, heatOff - 1); renderProgress(); });
+  function longestWeeks() {
+    const plan = st2().plan; if (!plan) return 0;
+    const need = plan.week.length; let best = 0, run = 0; const ws = weekStart();
+    for (let k = 104; k >= 0; k--) { const s0 = new Date(ws); s0.setDate(s0.getDate() - 7 * k); if (Object.keys(doneDays(s0)).length >= need) { run++; best = Math.max(best, run); } else if (k > 0) run = 0; }
+    return best;
+  }
 
   /* agente: credencial, meu plano, patentes, equipe */
   const TEAM = [['Dir. Vale', 'Operações', 'Define as operações da semana e acompanha a sua constância.'],
@@ -3601,6 +4336,13 @@ const Opening = (() => {
   }
 
   /* configurações */
+  // séries do exercício atual: feitas em dourado, a atual acesa
+  function setPills(n, cur, resting) {
+    const el = $('#rSets'); if (!el) return;
+    el.hidden = !(n > 1);
+    el.innerHTML = n > 1 ? Array.from({ length: n }, (_, i) => { const k = i + 1, st = k < cur ? 'done' : k === cur ? (resting ? 'next' : 'cur') : '';
+      return `<li class="${st}"><span>${k}</span>${st === 'done' ? '<svg class="ic"><use href="#i-check"/></svg>' : ''}</li>`; }).join('') : '';
+  }
   function renderSettings() {
     const s = st2(), plan = s.plan, pr = prefs();
     $('#stPlan').textContent = plan ? `Em uso: ${plan.custom ? 'Plano completo (o seu treino com o melhor do plano gerado)' : 'Plano gerado pelas suas respostas'} · Fase ${plan.phase || 1} de 3.` : 'Nenhum plano ainda.';
