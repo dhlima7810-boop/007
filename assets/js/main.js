@@ -242,17 +242,19 @@
   (function forno() {
     var mesa = document.getElementById('forno');
     if (!mesa || !window.PizzaMia || !sabores.length) { return; }
-    var tela = document.getElementById('fornoTela');
+    var prato = document.getElementById('fornoPrato');
+    // [antes, da vez, depois]: ao trocar elas giram de papel, e nenhuma
+    // precisa ser repintada no meio do movimento
+    var telas = Array.prototype.slice.call(prato.querySelectorAll('.forno__tela'));
     var esteira = document.getElementById('esteira');
     var nome = document.getElementById('fornoNome');
     var ing = document.getElementById('fornoIng');
     var preco = document.getElementById('fornoPreco');
     var soltos = document.getElementById('fornoSoltos');
     var filtros = mesa.querySelectorAll('[data-tipo]');
-    var atual = -1, corre = null, ctx;
+    var atual = -1, corre = null, desliza = null, u = 0;
 
-    if (window.innerWidth < 700) { tela.width = tela.height = 680; }
-    ctx = tela.getContext('2d');
+    if (window.innerWidth < 700) { telas.forEach(function (t) { t.width = t.height = 680; }); }
     mesa.hidden = false;
     document.querySelector('.forno__semjs').hidden = true;
 
@@ -295,22 +297,57 @@
       else { esteira.scrollLeft = alvo; }
     }
 
-    function mostrar(i, leva) {
-      if (i === atual) { return; }
+    function vizinho(i, d) { return (i + d + sabores.length) % sabores.length; }
+
+    // ---- a pizza e o controle ----
+    // `u` diz quanto se andou: 0 parada no meio, 1 a proxima chegou, -1 a
+    // anterior. Cada tela sabe se desenhar em qualquer `u`: vai para o
+    // lado ROLANDO, como roda, e encolhe na beirada. O dedo escreve `u`
+    // direto; o relogio so entra quando ele solta.
+    // no computador o texto fica ao lado: as vizinhas chegam mais perto e
+    // menores, para nao passar por cima dele
+    function passada() { return prato.clientWidth * (window.innerWidth >= 900 ? .63 : .68); }
+    function posicionar() {
+      var w = passada(), encolhe = window.innerWidth >= 900 ? .66 : .56;
+      telas.forEach(function (t, k) {
+        var d = k - 1 - u, longe = Math.min(1.6, Math.abs(d));
+        var x = d * w, e = 1 - encolhe * Math.min(1, longe), r = d * 150, op = longe > 1 ? Math.max(0, 1 - (longe - 1) * 2.4) : 1;
+        if (anima) { gsap.set(t, { x: x, scale: e, rotation: r, opacity: op, zIndex: longe < .5 ? 2 : 1 }); }
+        else { t.style.transform = 'translateX(' + x + 'px) scale(' + e + ')'; t.style.zIndex = longe < .5 ? 2 : 1; }
+      });
+    }
+    function pintarEm(t, i) {
+      var s = sabores[i];
+      t.dataset.i = i;
+      return PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
+        if (+t.dataset.i === i) { PizzaMia.pintar(t.getContext('2d'), z, 1); }
+        return z;
+      }).catch(function () {});
+    }
+    function vizinhas() {
+      [0, 2].forEach(function (k) {
+        var i = vizinho(atual, k - 1);
+        if (+telas[k].dataset.i !== i || telas[k].dataset.i === undefined) { pintarEm(telas[k], i); }
+      });
+      telas.forEach(function (t, k) {
+        if (k === 1) { t.setAttribute('role', 'img'); t.removeAttribute('aria-hidden'); }
+        else { t.removeAttribute('role'); t.removeAttribute('aria-label'); t.setAttribute('aria-hidden', 'true'); }
+      });
+    }
+
+    // o texto do sabor. Quem troca a pizza e quem chama.
+    function contar(i) {
       var s = sabores[i];
       if (atual >= 0) { sabores[atual].botao.setAttribute('aria-pressed', 'false'); }
       atual = i;
       s.botao.setAttribute('aria-pressed', 'true');
       if (s.botao.hidden) { filtrar(s.tipo); }
-      if (leva) { centralizar(s.botao); }
+      centralizar(s.botao);
       nome.textContent = s.nome;
       nome.style.setProperty('--letras', Math.max.apply(null, s.nome.split(' ').map(function (w) { return w.length; })));
       ing.textContent = s.ing || s.nome;
       preco.textContent = s.preco;
-      tela.setAttribute('aria-label', 'Pizza ' + s.nome + (s.ing ? ': ' + s.ing : ''));
-
-      var pizza = PizzaMia.montar(s.nome, s.ing);
-      var fichas = pizza.ingredientes.slice();
+      var fichas = PizzaMia.montar(s.nome, s.ing).ingredientes.slice();
       COBERTURA.forEach(function (c) { if (c[0].test(s.ing) && fichas.indexOf(c[1]) < 0) { fichas.push(c[1]); } });
       soltos.textContent = '';
       fichas.forEach(function (id) {
@@ -318,35 +355,104 @@
         c.width = c.height = 150; li.appendChild(c); soltos.appendChild(li);
         PizzaMia.soltar(c.getContext('2d'), id).catch(function () {});
       });
+      if (anima) {
+        gsap.killTweensOf([nome, ing, preco]);
+        gsap.fromTo(nome, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, ease: 'expo.out' });
+        gsap.fromTo([ing, preco], { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: 'expo.out', stagger: .08 });
+        gsap.from(soltos.children, { y: -40, rotation: -50, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07 });
+      }
+    }
+    function rotular() {
+      var s = sabores[atual];
+      telas[1].setAttribute('aria-label', 'Pizza ' + s.nome + (s.ing ? ': ' + s.ing : ''));
+    }
 
-      PizzaMia.carregar(pizza).then(function () {
-        if (atual !== i) { return; }
+    // escolhida na esteira, no filtro ou no sorteio: monta peca por peca
+    function mostrar(i) {
+      if (i === atual) { return; }
+      if (desliza) { desliza.kill(); desliza = null; }
+      if (corre) { corre.kill(); corre = null; }
+      u = 0; contar(i); rotular(); posicionar();
+      var s = sabores[i], t = telas[1];
+      t.dataset.i = i;
+      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (pizza) {
+        if (atual !== i || +t.dataset.i !== i) { return; }
+        var ctx = t.getContext('2d');
+        vizinhas();
         if (!anima) { PizzaMia.pintar(ctx, pizza, 1); return; }
-        if (corre) { corre.kill(); }
         var g = { t: 0 };
         corre = gsap.timeline()
-          .fromTo(tela, { rotation: -46, scale: .9 }, { rotation: 0, scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
-          .to(g, { t: 1, duration: 2.2, ease: 'power3.out', onUpdate: function () { PizzaMia.pintar(ctx, pizza, g.t); } }, 0)
-          .from(nome, { yPercent: 40, opacity: 0, duration: .8, ease: 'expo.out' }, 0)
-          .from([ing, preco], { y: 16, opacity: 0, duration: .8, ease: 'expo.out', stagger: .08 }, .1)
-          .from(soltos.children, { y: -40, rotation: -50, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07 }, .15);
+          .fromTo(t, { rotation: -46, scale: .9 }, { rotation: 0, scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
+          .to(g, { t: 1, duration: 2.2, ease: 'power3.out', onUpdate: function () { PizzaMia.pintar(ctx, pizza, g.t); } }, 0);
       }).catch(function () {});
     }
 
+    // passou para o lado: as telas giram de papel e a que sobrou, ja fora
+    // de vista, e pintada com o vizinho novo
+    function trocarPapel(d) {
+      if (d > 0) { telas.push(telas.shift()); } else { telas.unshift(telas.pop()); }
+      u -= d;
+      contar(vizinho(atual, d)); rotular(); vizinhas(); posicionar();
+    }
+    function assentar(d) {
+      if (corre) { corre.progress(1).kill(); corre = null; }
+      if (!anima) { u = 0; if (d) { u = d; trocarPapel(d); } posicionar(); return; }
+      if (d) { trocarPapel(d); }
+      var g = { u: u };
+      desliza = gsap.to(g, { u: 0, duration: .9, ease: 'power3.out', onUpdate: function () { u = g.u; posicionar(); } });
+    }
+
+    var gesto = null;
+    prato.addEventListener('pointerdown', function (e) {
+      if (e.button || atual < 0 || e.target.closest('.forno__seta')) { return; }
+      gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, ux: e.clientX, ut: performance.now(), v: 0, base: u, vivo: false };
+    });
+    prato.addEventListener('pointermove', function (e) {
+      if (!gesto) { return; }
+      var dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+      if (!gesto.vivo) {
+        // enquanto nao for claramente de lado, pode ser rolagem da pagina
+        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) { return; }
+        gesto.vivo = true;
+        if (desliza) { desliza.kill(); desliza = null; }
+        if (corre) { corre.progress(1).kill(); corre = null; }
+        gesto.base = u; prato.classList.add('arrastando');
+        try { prato.setPointerCapture(gesto.id); } catch (erro) {}
+      }
+      var t = performance.now(), dt = t - gesto.ut;
+      if (dt > 0) { gesto.v = (e.clientX - gesto.ux) / dt; }
+      gesto.ux = e.clientX; gesto.ut = t;
+      u = Math.max(-1, Math.min(1, gesto.base - dx / passada()));
+      posicionar();
+    });
+    function largar() {
+      if (!gesto) { return; }
+      var g = gesto; gesto = null;
+      if (!g.vivo) { return; }
+      prato.classList.remove('arrastando');
+      var rapido = Math.abs(g.v) > .35 && g.v * u < 0;
+      assentar(Math.abs(u) > .28 || (rapido && Math.abs(u) > .05) ? (u > 0 ? 1 : -1) : 0);
+    }
+    prato.addEventListener('pointerup', largar);
+    prato.addEventListener('pointercancel', largar);
+    prato.querySelectorAll('.forno__seta').forEach(function (b) {
+      b.addEventListener('click', function () { if (atual >= 0) { assentar(+b.dataset.passo); } });
+    });
+    window.addEventListener('resize', function () { if (atual >= 0) { posicionar(); } });
+
     esteira.addEventListener('click', function (e) {
       var b = e.target.closest('.esteira__sabor');
-      if (b) { mostrar(+b.dataset.i, true); }
+      if (b) { mostrar(+b.dataset.i); }
     });
     filtros.forEach(function (f) {
       f.addEventListener('click', function () {
         filtrar(f.dataset.tipo);
-        esteira.scrollLeft = 0;
-        mostrar(sabores.findIndex(function (s) { return s.tipo === f.dataset.tipo; }), false);
+        mostrar(sabores.findIndex(function (s) { return s.tipo === f.dataset.tipo; }));
       });
     });
     document.getElementById('fornoSorte').addEventListener('click', function () {
       var i; do { i = Math.floor(Math.random() * sabores.length); } while (i === atual);
-      mostrar(i, true);
+      mostrar(i);
     });
 
     // a primeira so monta quando a secao chega: e ali que se ve montar
@@ -354,10 +460,84 @@
     if (primeira < 0) { primeira = 0; }
     if ('IntersectionObserver' in window) {
       var chegada = new IntersectionObserver(function (v) {
-        if (v[0].isIntersecting) { chegada.disconnect(); if (atual < 0) { mostrar(primeira, true); } }
+        if (v[0].isIntersecting) { chegada.disconnect(); if (atual < 0) { mostrar(primeira); } }
       }, { threshold: .25 });
-      chegada.observe(tela);
-    } else { mostrar(primeira, true); }
+      chegada.observe(prato);
+    } else { mostrar(primeira); }
+  })();
+
+  /* =======================================================
+     5c. Uma foto em cada item do cardapio
+
+     Pizza e esfiha sao montadas com o que o cardapio diz que levam;
+     pacote e bebida usam recorte. O que nao da para mostrar com
+     honestidade (M&Ms, pacoca) fica so na base de chocolate.
+     Entra antes do livro ser paginado, e vale tambem sem GSAP.
+     ======================================================= */
+  var AVULSOS = 'assets/img/pizza/f-';
+  function recorte(n) { return (window.__embutidos || {})[AVULSOS + n + '.webp'] || AVULSOS + n + '.webp'; }
+  // esfihas cujo nome nao basta para saber o que vai em cima
+  var ESFIHA = {
+    'Mussarela': 'mussarela', 'Atum': 'atum', 'Catupiry': 'catupiry', 'Calabresa': 'calabresa moída',
+    'Recheios especiais': 'camarão', 'Nevada': 'chocolate branco, banana',
+    'M&Ms c/ chocolate': 'chocolate derretido', 'Paçoca c/ chocolate': 'chocolate derretido'
+  };
+  var BEBIDA = [[/coca|lata/i, 'refri'], [/laranja/i, 'laranja'], [/uva/i, 'uva'], [/guaran/i, 'guarana'], [/gua/i, 'agua']];
+
+  function receita(secao, nome, ing) {
+    if (secao === 'salgadas' || secao === 'doces') { return { nome: nome, ing: ing }; }
+    if (secao === 'bordas') { return { nome: nome, ing: /requeij/i.test(nome) ? 'mussarela' : 'mussarela, catupiry' }; }
+    if (secao === 'bebidas') {
+      if (/cerveja/i.test(nome)) { return { copo: 'chopp' }; }
+      return { copo: (BEBIDA.find(function (b) { return b[0].test(nome); }) || [0, 'refri'])[1] };
+    }
+    if (secao === 'pacotes') { return { imgs: /queijo/.test(ing) ? ['esfiha-carne', 'esfiha-queijo'] : ['esfiha-carne'] }; }
+    if (nome === 'Carne') { return { imgs: ['esfiha-carne'] }; }
+    if (nome === 'Queijo minas') { return { imgs: ['esfiha-queijo'] }; }
+    if (/sabores/.test(nome)) { return { imgs: ['esfiha-carne', 'esfiha-queijo'] }; }
+    var irma = sabores.find(function (s) { return s.tipo === 'doces' && s.nome === nome; });
+    return { nome: nome, ing: ESFIHA[nome] || (irma && irma.ing) || ing, esfiha: true };
+  }
+
+  (function fotografar() {
+    var secao = document.getElementById('cardapio'), fila = [];
+    if (!secao || !window.PizzaMia) { return; }
+    secao.querySelectorAll('.ticket__item').forEach(function (li) {
+      var ing = li.querySelector('.ticket__ing');
+      var r = receita(li.closest('.secao-card').dataset.secao, li.querySelector('.ticket__nome').textContent.trim(), ing ? ing.textContent.trim() : '');
+      var f = document.createElement('span');
+      f.className = 'ticket__foto'; f.setAttribute('aria-hidden', 'true');
+      var imgs = r.copo ? [r.copo] : r.imgs;
+      if (imgs) {
+        if (r.copo) { f.classList.add('ticket__foto--copo'); }
+        if (imgs.length > 1) { f.classList.add('ticket__foto--dupla'); }
+        imgs.forEach(function (n) {
+          var i = new Image(); i.loading = 'lazy'; i.decoding = 'async'; i.alt = ''; i.src = recorte(n); f.appendChild(i);
+        });
+      } else {
+        var c = document.createElement('canvas'); c.width = c.height = 150; f.appendChild(c);
+        fila.push([c, r]);
+      }
+      li.classList.add('com-foto');
+      li.insertBefore(f, li.firstChild);
+    });
+
+    // sao quase cem: pintadas aos poucos, para nao travar a chegada
+    function pintarFila() {
+      var lote = fila.splice(0, 3);
+      if (!lote.length) { return; }
+      Promise.all(lote.map(function (x) {
+        return PizzaMia.carregar(PizzaMia.montar(x[1].nome, x[1].ing, x[1].esfiha)).then(function (z) {
+          PizzaMia.pintar(x[0].getContext('2d'), z, 1);
+        });
+      })).then(function () { setTimeout(pintarFila, 16); }).catch(function () {});
+    }
+    if ('IntersectionObserver' in window) {
+      var o = new IntersectionObserver(function (v) {
+        if (v[0].isIntersecting) { o.disconnect(); pintarFila(); }
+      }, { rootMargin: '1400px 0px' });
+      o.observe(secao);
+    } else { pintarFila(); }
   })();
 
   /* -------------------------------------------------------
@@ -622,6 +802,9 @@
       gsap.to('.ligar-fixo', { autoAlpha: st.isActive ? 1 : 0, y: st.isActive ? 0 : 30, duration: .7, ease: 'expo.out', overwrite: true });
     }
   });
+
+  // sobre o cardapio ele encolhe para so o telefone: aberto, tapava precos
+  ScrollTrigger.create({ trigger: '#cardapio', start: 'top 80%', end: 'bottom 90%', toggleClass: { targets: '.ligar-fixo', className: 'curto' } });
 
   /* ---- o ponteiro inclina a pizza e empurra os ingredientes ---- */
   if (window.matchMedia('(hover:hover)').matches) {
@@ -954,6 +1137,11 @@
       // 1. as paginas. Nenhuma mistura secoes: cada uma pertence a uma e
       //    leva o nome dela no alto.
       var paginas = [];
+      function ilustrar(quadro, s) {
+        PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
+          PizzaMia.pintar(quadro.getContext('2d'), z, 1);
+        }).catch(function () {});
+      }
 
       blocos.forEach(function (bloco) {
         var chave = bloco.dataset.secao;
@@ -969,7 +1157,17 @@
 
           var cabeca = document.createElement('p');
           cabeca.className = 'ticket__folha__cabeca';
-          cabeca.textContent = nome;
+          // A pagina que so continua a secao diz de que sabor a que sabor
+          // vai: a lista e alfabetica, e isso acha mais rapido que repetir
+          // o nome. Espalhado, o nome volta em toda pagina da esquerda.
+          var fim = Math.min(i + porPagina, itens.length);
+          if (i === 0 || (espalhado && paginas.length % 2 === 0)) {
+            cabeca.textContent = ROTULO_ABA[chave] || nome;
+          } else {
+            var nomeDo = function (li) { return li.querySelector('.ticket__nome').textContent.trim(); };
+            cabeca.classList.add('ticket__folha__cabeca--segue');
+            cabeca.textContent = nomeDo(itens[i]) + (fim - i > 1 ? ' a ' + nomeDo(itens[fim - 1]) : '');
+          }
           pag.appendChild(cabeca);
 
           if (i === 0 && nota) { pag.appendChild(nota.cloneNode(true)); }
@@ -980,6 +1178,14 @@
             ol.appendChild(itens[k]);
           }
           pag.appendChild(ol);
+          if (fim - i <= 4 && window.PizzaMia) {
+            // sobrou papel: uma pizza grande sangrando pela borda de baixo
+            pag.classList.add('ticket__pag--curta');
+            var figura = document.createElement('div'), quadro = document.createElement('canvas');
+            figura.className = 'ticket__figura'; figura.setAttribute('aria-hidden', 'true');
+            quadro.width = quadro.height = 900; figura.appendChild(quadro); pag.appendChild(figura);
+            ilustrar(quadro, sabores.find(function (s) { return s.li === itens[i]; }) || { nome: 'Mussarela', ing: 'mussarela' });
+          }
           paginas.push(pag);
         }
 
@@ -1070,6 +1276,17 @@
       faixaProx.className = 'folha-virar folha-virar--prox';
       faixaProx.setAttribute('aria-label', 'Próxima página do cardápio');
       faixaProx.innerHTML = seta(1);
+      // as sombras que a folha no ar deita sobre as paginas paradas, e o
+      // lombo: onde as paginas mergulham e o couro aparece
+      var chao = [-1, 1].map(function (l) {
+        var d = document.createElement('div');
+        d.className = 'ticket__chao ticket__chao--' + (l < 0 ? 'esq' : 'dir');
+        caderno.appendChild(d);
+        return d;
+      });
+      var lombo = document.createElement('div');
+      lombo.className = 'ticket__lombo'; lombo.setAttribute('aria-hidden', 'true');
+      caderno.appendChild(lombo);
       caderno.appendChild(faixaAnt);
       caderno.appendChild(faixaProx);
 
@@ -1096,15 +1313,37 @@
       caderno.classList.remove('medindo');
       caderno.style.height = alta + 'px';
 
-      // As duas alturas do livro. Fechado ele e so a capa: as abas, a
-      // navegacao e o pe saem do fluxo (CSS), e a altura cai para a do
-      // caderno. Ao abrir, a altura cresce no mesmo tempo da capa virando.
-      // Animar altura reflui, mas aqui sai barato: o caderno ja tem altura
-      // fixa em px e nada dentro dele reflui a cada quadro.
-      livro.classList.add('aberto');
-      var alturaAberta = miolo.offsetHeight;
-      livro.classList.remove('aberto');
-      var alturaFechada = miolo.offsetHeight;
+      // As abas, a navegacao e o pe guardam o lugar mesmo com o livro
+      // fechado, so que apagados: assim a capa nao pula quando abre e nada
+      // reflui no giro. O couro em volta das paginas usa estas medidas.
+      livro.style.setProperty('--livro-topo', caderno.offsetTop + 'px');
+      livro.style.setProperty('--livro-alto', alta + 'px');
+      var emVolta = [abas, nav, pe, lombo];
+      var fala = document.getElementById('livroFala');
+      var soltos = gsap.utils.toArray('.livro__solto');
+      var palavra = document.querySelector('.cabecalho--cardapio .titulo');
+      var falaAoLado = getComputedStyle(fala).position === 'absolute';
+
+      // 0 = fechado, 1 = aberto. Tudo que nao e folha obedece a isto.
+      function revelar(k) {
+        gsap.set(emVolta, { autoAlpha: k });
+        // a palavra recua para o fundo: vermelha, ela brigava com as abas
+        gsap.set(palavra, { opacity: 1 - .86 * k });
+        // O couro do livro anda junto com as paginas. A metade esquerda dele
+        // e a propria capa deitada: so aparece depois que ela passa da
+        // vertical, na largura que a capa projeta.
+        if (espalhado) {
+          var desloca = -25 * (1 - k), deitada = Math.max(0, -Math.cos(k * Math.PI));
+          gsap.set(areaLivro, { xPercent: desloca });
+          gsap.set(papel, { x: areaLivro.offsetWidth * desloca / 100, autoAlpha: 1,
+            clipPath: 'inset(-80px -80px -80px ' + (deitada >= 1 ? -80 : 50 * (1 - deitada)) + (deitada >= 1 ? 'px)' : '%)') });
+        }
+        if (falaAoLado) { gsap.set(fala, { autoAlpha: Math.max(0, 1 - k * 2.4), x: -60 * k }); }
+        soltos.forEach(function (e, i) {
+          var lado = i % 3 === 0 ? -1 : 1;
+          gsap.set(e, { x: lado * k * window.innerWidth * .4, rotation: lado * k * 160, autoAlpha: Math.max(0, 1 - k * 1.5) });
+        });
+      }
 
       var atual = primeiro, virando = false;
       var folio = nav.querySelector('.ticket__folio span');
@@ -1114,13 +1353,15 @@
       // o livro fechado ou aberto, em estado parado. Quem abre e fecha de
       // verdade e a folha 0 virando; isto so assenta o resultado.
       function vestir() {
+        // o miolo de folhas: cada virada tira uma da pilha da direita e poe
+        // na da esquerda, e a espessura dos dois lados conta onde se esta
+        var fio = espalhado ? 1.7 : .55;
+        livro.style.setProperty('--folhas-esq', (Math.max(0, atual) * fio).toFixed(1) + 'px');
+        livro.style.setProperty('--folhas-dir', ((ultimo - atual + 1) * fio).toFixed(1) + 'px');
         var aberto = atual > 0;
         livro.classList.toggle('aberto', aberto);
         capa.setAttribute('aria-expanded', aberto ? 'true' : 'false');
-        gsap.set(papel, { autoAlpha: aberto ? 1 : 0 });
-        if (espalhado) { gsap.set(areaLivro, { xPercent: aberto ? 0 : -25 }); }
-        if (aberto) { gsap.set(miolo, { clearProps: 'height' }); }
-        else { gsap.set(miolo, { height: alturaFechada }); }
+        revelar(aberto ? 1 : 0);
       }
 
       function pintar() {
@@ -1153,6 +1394,7 @@
           a.setAttribute('aria-current',
             secoes.indexOf(a.dataset.secao) >= 0 ? 'true' : 'false');
         });
+        perto(atual, atual || 1);
         vestir();
       }
 
@@ -1175,13 +1417,98 @@
           (Math.sin(Math.abs(g) * Math.PI / 180) * 0.9).toFixed(3));
       }
 
+      // ---- a dobra: papel curva, chapa nao ----
+      //
+      // Durante a virada a folha e trocada por TIRAS verticais encadeadas:
+      // cada uma e filha da anterior e gira um pouco mais que ela. A soma
+      // e uma curva. A ponta vai na frente e a lombada atras, que e o que
+      // acontece quando se puxa uma pagina pela beirada.
+      //
+      // Cada tira traz um recorte da frente e um do verso, e escurece
+      // conforme o proprio angulo — e a luz, mais que a geometria, que faz
+      // ler como curva. No fim as tiras somem e a folha de verdade volta.
+      var TIRAS = espalhado ? 12 : 9;
+      function copia(pag) {
+        var c = pag.cloneNode(true), de = pag.querySelectorAll('canvas');
+        // clonar um canvas nao copia a pintura dele
+        c.querySelectorAll('canvas').forEach(function (x, i) {
+          if (de[i].width) { x.getContext('2d').drawImage(de[i], 0, 0); }
+        });
+        return c;
+      }
+      function dobrar(folha) {
+        var frente = folha.querySelector('.ticket__face--frente .ticket__pag');
+        var verso = folha.querySelector('.ticket__face--verso .ticket__pag');
+        var W = folha.offsetWidth, w = W / TIRAS, tiras = [], pai;
+        var raizDobra = document.createElement('div');
+        raizDobra.className = 'ticket__dobra'; raizDobra.setAttribute('aria-hidden', 'true');
+        pai = raizDobra;
+        function lado(pag, qual, x) {
+          var f = document.createElement('div');
+          f.className = 'ticket__tira__lado ticket__tira__lado--' + qual;
+          var dentro = document.createElement('div');
+          // as classes da face dao a pagina o mesmo respiro que ela tem parada
+          dentro.className = 'ticket__tira__pag ticket__face--' + qual;
+          dentro.style.width = W + 'px'; dentro.style.left = -x + 'px';
+          if (pag) { dentro.appendChild(copia(pag)); }
+          else { f.style.background = getComputedStyle(frente).backgroundColor; }
+          f.appendChild(dentro);
+          var luz = document.createElement('i'); f.appendChild(luz);
+          f.luz = luz;
+          return f;
+        }
+        for (var i = 0; i < TIRAS; i++) {
+          var t = document.createElement('div');
+          t.className = 'ticket__tira';
+          t.style.width = (w + 1) + 'px';
+          t.style.left = i ? w + 'px' : '0';
+          t.f = lado(frente, 'frente', i * w);
+          t.v = lado(verso, 'verso', W - (i + 1) * w - 1);
+          t.appendChild(t.f); t.appendChild(t.v);
+          pai.appendChild(t); pai = t; tiras.push(t);
+        }
+        areaLivro.appendChild(raizDobra);
+        folha.style.visibility = 'hidden';
+        function luz(g) { return Math.abs(Math.sin(g * Math.PI / 180)); }
+        function rampa(lado, a, b) {
+          return 'linear-gradient(' + lado + 'deg,rgba(20,3,2,' + a.toFixed(3) + '),rgba(20,3,2,' + b.toFixed(3) + '))';
+        }
+        return {
+          em: function (g) {
+            var a = Math.abs(g), curva = Math.sin(a * Math.PI / 180) * 74;
+            var soma = -(a - curva / 2), passo = -curva / (TIRAS - 1);
+            tiras.forEach(function (t, i) {
+              if (i) { soma += passo; }
+              gsap.set(t, { rotationY: i ? passo : soma });
+              // a tira em pe escurece. A sombra vai em rampa de uma tira
+              // para a outra, senao a curva aparece em degraus.
+              var a1 = luz(soma + (i ? -passo : 0) / 2), a2 = luz(soma + passo / 2);
+              t.f.luz.style.background = rampa(90, a1 * .56, a2 * .56);
+              t.v.luz.style.background = rampa(270, a1 * .36, a2 * .36);
+            });
+          },
+          fim: function () { raizDobra.remove(); folha.style.visibility = ''; }
+        };
+      }
+
+      // So as folhas que podem aparecer ficam no desenho. Com as oito em 3D
+      // ao mesmo tempo o navegador compunha dezesseis paginas por quadro.
+      function perto(a, b) {
+        if (!espalhado) { return; }
+        folhas.forEach(function (f, k) {
+          var ve = (k >= a - 2 && k <= a + 1) || (k >= b - 2 && k <= b + 1) || (a * b === 0 && k < 5);
+          f.classList.toggle('longe', !ve);
+        });
+      }
+
       function montar(destino) {
+        perto(atual, destino);
         var frente = destino > atual;
         var movida;
 
         // Abrir e fechar NAO sao um efeito a parte: sao a folha 0 virando.
         // O que corre junto do giro e o resto do livro aparecendo — o
-        // papel acende, a altura cresce e, espalhado, o livro desliza do
+        // couro em volta acende, as abas aparecem e, espalhado, o livro desliza do
         // lugar onde so a capa aparecia para o lugar das duas paginas.
         var cruza = (atual === 0 || destino === 0);
         if (cruza) { livro.classList.add('aberto'); }
@@ -1216,25 +1543,46 @@
           gsap.set(movida, { zIndex: 2, rotationY: frente ? 0 : -180 });
         }
 
+        // couro nao dobra: a capa gira inteira. O resto e papel.
+        var dobra = movida === folhas[0] ? null : dobrar(movida);
+        if (dobra) { dobra.em(frente ? 0 : -180); }
+
         return {
           frente: frente,
           de: frente ? 0 : -180,
           ate: frente ? -180 : 0,
           desenhar: function (g) {
-            gsap.set(movida, { rotationY: g });
-            sombra(movida, g);
+            var pe = Math.sin(Math.abs(g) * Math.PI / 180);   // 1 = folha em pe
+            if (dobra) { dobra.em(g); }
+            else { gsap.set(movida, { rotationY: g }); sombra(movida, g); }
+            // a folha deita sombra primeiro na direita, depois na esquerda
+            var meio = Math.abs(g) / 180;
+            // na abertura nao: ali as folhas estao no ar em leque, e a sombra
+            // plana cortaria a pagina na diagonal
+            var forca = cruza ? 0 : .85;
+            chao[1].style.opacity = (pe * (1 - meio) * forca).toFixed(3);
+            chao[0].style.opacity = (pe * meio * forca).toFixed(3);
             if (!cruza) { return; }
+            // A capa pesa: o livro inclina e sobe um pouco com ela, e as
+            // primeiras folhas vem junto num leque antes de assentar.
+            gsap.set(areaLivro, { rotationX: 9 * pe, scale: 1 + .035 * pe });
+            folhas.slice(1, 5).forEach(function (f, i) {
+              if (espalhado || i === 0) { gsap.set(f, { rotationY: -pe * [30, 19, 11, 5][i] * (espalhado ? 1 : .5) }); }
+              sombra(f, pe * 34);
+            });
             var t = Math.abs(g - (frente ? 0 : -180)) / 180;
             var k = destino > 0 ? t : 1 - t;   // 0 = fechado, 1 = aberto
-            gsap.set(miolo, { height: alturaFechada + (alturaAberta - alturaFechada) * k });
-            gsap.set(papel, { autoAlpha: k });
-            if (espalhado) { gsap.set(areaLivro, { xPercent: -25 * (1 - k) }); }
+            revelar(k);
           },
           fim: function (chegou) {
             sombra(movida, 0);
+            if (dobra) { dobra.fim(); }
+            gsap.set(chao, { opacity: 0 });
+            gsap.set(areaLivro, { rotationX: 0, scale: 1 });
+            folhas.forEach(function (f) { sombra(f, 0); });
+            if (!espalhado) { gsap.set(folhas, { rotationY: 0 }); }
             if (chegou) { atual = destino; }
             virando = false; pintar();
-            if (cruza) { ScrollTrigger.refresh(); }
           }
         };
       }
@@ -1249,7 +1597,8 @@
         var g = { r: v.de };
         gsap.to(g, {
           r: v.ate,
-          duration: .8, ease: 'power3.inOut',
+          // a capa e pesada e leva o dobro de uma folha
+          duration: atual === 0 || destino === 0 ? 1.9 : 1.15, ease: 'power3.inOut',
           onUpdate: function () { v.desenhar(g.r); },
           onComplete: function () { v.fim(true); }
         });
@@ -1362,7 +1711,15 @@
       pintar();
 
       // tocar na capa vira a primeira folha — e isso e abrir o cardapio
-      capa.addEventListener('click', function () { virar(1); });
+      capa.addEventListener('click', function () {
+        virar(1);
+        // e o livro aberto vem inteiro para a tela
+        var r = caderno.getBoundingClientRect(), alto = topo ? topo.offsetHeight : 76;
+        var sobe = r.top - alto - abas.offsetHeight;
+        if (sobe < -4 || r.bottom > window.innerHeight) {
+          lenis.scrollTo(window.scrollY + sobe, { duration: 1.2 });
+        }
+      });
 
       ScrollTrigger.refresh();
 
@@ -1377,7 +1734,7 @@
         blocos.forEach(function (b) { b.hidden = false; });
         gsap.set(miolo.querySelectorAll('.ticket__item'), { clearProps: 'all' });
         gsap.set(miolo, { clearProps: 'height,opacity' });
-        gsap.set([capa, papel], { clearProps: 'all' });
+        gsap.set([capa, papel, fala, pe, palavra].concat(soltos), { clearProps: 'all' });
         // a capa volta para o lugar dela no HTML, antes do miolo
         livro.insertBefore(capa, miolo);
         livro.classList.remove('aberto');

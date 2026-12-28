@@ -22,7 +22,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Bagel+Fat+One&family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/img/seq/calabresa/00.webp" type="image/webp">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -1412,11 +1412,23 @@
     <div class="faixa-util forno__inner">
       <header class="forno__topo">
         <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Escolha e veja montar</span></span></h2>
-        <p class="cabecalho__texto">São 66 salgadas e 9 doces. Toque num sabor e os ingredientes dele caem na massa.</p>
+        <p class="cabecalho__texto">São 66 salgadas e 9 doces. Passe o dedo na pizza, para um lado ou para o outro, e troque de sabor.</p>
       </header>
       <div class="forno__mesa" id="forno" hidden>
-        <div class="forno__prato">
-          <canvas id="fornoTela" width="900" height="900" role="img" aria-label="Pizza montada"></canvas>
+        <div class="forno__filtros">
+          <button type="button" class="ficha" data-tipo="salgadas" aria-pressed="true">Salgadas</button>
+          <button type="button" class="ficha" data-tipo="doces" aria-pressed="false">Doces</button>
+          <button type="button" class="ficha ficha--sorte" id="fornoSorte">Escolha por mim</button>
+        </div>
+        <!-- a pizza e o controle: arrastar troca o sabor. As tres telas se
+             revezam (a de antes, a da vez, a de depois) e a do meio e a unica
+             que o leitor de tela le. -->
+        <div class="forno__prato" id="fornoPrato">
+          <canvas class="forno__tela" width="900" height="900" aria-hidden="true"></canvas>
+          <canvas class="forno__tela" width="900" height="900" role="img" aria-label="Pizza montada"></canvas>
+          <canvas class="forno__tela" width="900" height="900" aria-hidden="true"></canvas>
+          <button type="button" class="forno__seta forno__seta--ant" data-passo="-1" aria-label="Sabor anterior"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="forno__seta forno__seta--prox" data-passo="1" aria-label="Próximo sabor"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="forno__ficha">
           <p class="forno__nome" id="fornoNome" aria-live="polite"></p>
@@ -1428,11 +1440,6 @@
           </div>
         </div>
         <div class="forno__escolha">
-          <div class="forno__filtros">
-            <button type="button" class="ficha" data-tipo="salgadas" aria-pressed="true">Salgadas</button>
-            <button type="button" class="ficha" data-tipo="doces" aria-pressed="false">Doces</button>
-            <button type="button" class="ficha ficha--sorte" id="fornoSorte">Escolha por mim</button>
-          </div>
           <div class="esteira" id="esteira" role="group" aria-label="Sabores de pizza"></div>
         </div>
       </div>
@@ -1527,17 +1534,26 @@
   <!-- ============ CARDÁPIO ============ -->
   <section class="secao secao--creme" id="cardapio">
     <div class="faixa-util">
-      <header class="cabecalho">
+      <header class="cabecalho cabecalho--cardapio">
         <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Cardápio</span></span></h2>
-        <p class="cabecalho__texto">
-          O cardápio inteiro da casa: pizzas salgadas e doces, bordas, esfihas
-          abertas feitas no mesmo forno, pacotes e bebidas. Toque na capa para abrir.
-        </p>
       </header>
+
+      <div class="livro__mesa">
+      <p class="livro__fala" id="livroFala">
+        O cardápio inteiro da casa: pizzas salgadas e doces, bordas, esfihas
+        abertas feitas no mesmo forno, pacotes e bebidas.
+      </p>
+      <div class="livro__soltos" id="livroSoltos" aria-hidden="true">
+        <img class="livro__solto livro__solto--1" src="assets/img/pizza/f-esfiha-carne.webp" alt="" width="420" height="302" loading="lazy" decoding="async">
+        <img class="livro__solto livro__solto--2" src="assets/img/pizza/f-tomate.webp" alt="" width="420" height="446" loading="lazy" decoding="async">
+        <img class="livro__solto livro__solto--3" src="assets/img/pizza/f-fatia.webp" alt="" width="420" height="342" loading="lazy" decoding="async">
+        <img class="livro__solto livro__solto--4" src="assets/img/pizza/f-manjericao.webp" alt="" width="420" height="341" loading="lazy" decoding="async">
+        <img class="livro__solto livro__solto--5" src="assets/img/pizza/f-calabresa.webp" alt="" width="300" height="304" loading="lazy" decoding="async">
+      </div>
 
     <!-- =========================================================
          O cardapio completo, transcrito das duas faces do impresso
-         da casa. Fechado e uma capa marrom; tocar em qualquer parte
+         da casa. Fechado e uma capa de couro; tocar em qualquer parte
          dela abre o livro. O miolo e montado em paginas pelo JS —
          sem JS a lista inteira dos 111 itens aparece de uma vez.
          Para acrescentar um item, copie um <li> de item inteiro
@@ -1552,13 +1568,11 @@
 
       <button class="livro__capa" id="livroCapa" type="button"
               aria-expanded="false" aria-controls="livroMiolo">
-        <span class="livro__lombada" aria-hidden="true"></span>
-        <span class="livro__fio" aria-hidden="true"></span>
-        <span class="livro__ouro" aria-hidden="true"></span>
-        <img class="livro__logo" src="assets/img/logo.jpg" alt="" width="150" height="150" decoding="async">
-        <span class="livro__titulo">Cardápio</span>
+        <span class="livro__couro" aria-hidden="true"></span>
+        <img class="livro__queijo" src="assets/img/pizza/queijo-capa.webp" alt="" width="1200" height="657" loading="lazy" decoding="async">
+        <img class="livro__logo" src="assets/img/logo.jpg" alt="Cardápio da Pizza Mia" width="420" height="420" decoding="async">
+        <span class="livro__dica">Toque para abrir</span>
         <span class="livro__casa">Av. Emilio Ribas, 3175 · Vila Galvão</span>
-        <span class="livro__dica">toque para abrir</span>
       </button>
 
       <div class="livro__miolo ticket" id="livroMiolo">
@@ -2241,13 +2255,10 @@
           </ol>
         </div>
 
-        <div class="ticket__pe">
-          <p class="ticket__nota">Cardápio da casa · confirme pelo telefone antes de pedir</p>
-          <p class="ticket__assina">Pizza <em>Mia</em></p>
-          <p class="ticket__nota ticket__nota--fim">Av. Emilio Ribas, 3175 · Vila Galvão · Guarulhos · (11) 2452-8022</p>
-        </div>
+        <p class="ticket__pe">Cardápio da casa · confirme pelo telefone antes de pedir · (11) 2452-8022</p>
       </div>
     </div>
+      </div>
     </div>
   </section>
 

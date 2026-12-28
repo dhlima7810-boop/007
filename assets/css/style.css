@@ -61,8 +61,6 @@
   /* Bagel Fat One: gorda, mole, cara de massa crua — e com o mesmo Z
      ondulado da logo da casa. So tem um peso. */
   --display:'Bagel Fat One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
-  /* o cardapio e um impresso: guarda a tipografia dele */
-  --impresso:'Antonio', 'Arial Narrow', Impact, sans-serif;
   --peso-titulo:600;
   --peso-rotulo:500;
   --corpo:'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -362,12 +360,26 @@ ol,ul{margin:0;padding:0;list-style:none}
   display:grid;gap:clamp(1.5rem,3vw,2.5rem) clamp(1.5rem,5vw,5rem);
   grid-template-columns:minmax(0,1fr);
 }
-.forno__prato{position:relative;width:min(100%,640px);justify-self:center}
+.forno__prato{
+  position:relative;width:min(78%,480px);aspect-ratio:1;justify-self:center;
+  /* de lado e a troca de sabor; para cima e para baixo e a pagina */
+  touch-action:pan-y;cursor:grab;
+}
+.forno__prato.arrastando{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .forno__prato::before{
   content:'';position:absolute;left:4%;right:4%;top:12%;bottom:-7%;border-radius:50%;
   background:radial-gradient(closest-side, rgba(10,0,0,.8), rgba(10,0,0,.35) 70%, transparent);
 }
-.forno__prato canvas{position:relative;display:block;width:100%;height:auto}
+.forno__tela{position:absolute;inset:0;width:100%;height:100%}
+.forno__seta{
+  position:absolute;top:50%;z-index:3;display:grid;place-items:center;
+  width:3.4rem;height:3.4rem;margin-top:-1.7rem;padding:0;border:0;border-radius:50%;cursor:pointer;
+  background:var(--creme);color:var(--vinho);transition:background .25s var(--saida);
+}
+.forno__seta:hover{background:var(--acento)}
+.forno__seta svg{width:52%}
+.forno__seta--ant{left:-13%}
+.forno__seta--prox{right:-13%}
 .forno__ficha{container-type:inline-size;min-width:0;display:grid;gap:1rem;align-content:center;justify-items:start}
 .forno__ficha > *{max-width:100%}
 .forno__nome{
@@ -382,7 +394,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 .forno__pe{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
 .forno__preco{font-family:var(--display);font-size:clamp(1.8rem,3vw,2.6rem);line-height:1;font-variant-numeric:tabular-nums}
 .forno__escolha{min-width:0}
-.forno__filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.forno__filtros{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:.5rem}
 .ficha{
   border:2px solid var(--fio-forte);background:none;border-radius:var(--r-pill);cursor:pointer;
   padding:.6rem 1.15rem;font-weight:700;text-transform:uppercase;font-size:.9rem;
@@ -408,10 +420,10 @@ ol,ul{margin:0;padding:0;list-style:none}
 .esteira__sabor:hover{background:rgba(255,241,210,.18)}
 .esteira__sabor[aria-pressed="true"]{background:var(--creme);color:var(--txt-escuro)}
 @media (min-width:900px){
-  .forno__mesa{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .forno__mesa{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
   .forno__escolha{grid-column:1 / -1}
 }
-@media (max-width:520px){ .ficha--sorte{margin-left:0} }
+@media (max-width:520px){ .forno__filtros{flex-wrap:nowrap} .ficha{padding:.7rem .8rem;font-size:.78rem;white-space:nowrap} }
 
 /* ---------------- Seções ---------------- */
 .secao{padding:var(--sec-y) 0;position:relative}
@@ -499,497 +511,360 @@ ol,ul{margin:0;padding:0;list-style:none}
 }
 .prova canvas{width:100%;height:100%;display:block}
 
-/* ---------------- O cardápio: capa e folhas ----------------
-   Fechado e um cardapio de couro marrom, espesso, com o ouro na ponta
-   — fio de borda, cantoneiras e os aneis da lombada — e a logo no
-   centro. Tocar em qualquer parte abre: a capa gira pela lombada e
-   descobre o miolo.
+/* ---------------- O cardápio: a capa e as páginas de cor ----------------
+   Fechado: a palavra do tamanho da tela, a capa de couro na frente dela e
+   a comida flutuando em volta — a mesma anatomia do palco. Aberto: duas
+   paginas de cor cheia, uma cor por secao, e uma foto em cada item.
 
-   O miolo e livro, nao mais nota: a borda serrada do comprovante
-   saiu, porque folha de cardapio nao e cupom rasgado. Ficou o papel,
-   a divisa de lombada entre as duas paginas e a assinatura da casa no
-   fim.
+   A mecanica (folha 0 e a capa, a folha segue o dedo, so a margem vira a
+   pagina) esta na secao 12b do main.js e nao mudou.
 
-   Sem JS, sem GSAP ou sob movimento reduzido a capa nao existe e a
-   lista inteira dos 111 itens aparece de uma vez. A capa e conforto,
-   nunca suporte.
-   ----------------------------------------------------------- */
-.livro{position:relative;margin:clamp(3rem,6vw,4.5rem) auto 0;max-width:1080px}
+   Sem JS, sem GSAP ou sob movimento reduzido nao ha capa nem folhas: os
+   111 itens aparecem em blocos de cor, um por secao.
+   ------------------------------------------------------------------------ */
+#cardapio{overflow:clip}
+.cabecalho--cardapio{margin-bottom:0;text-align:center}
+.cabecalho--cardapio .titulo{font-size:19.4vw;line-height:.8;white-space:nowrap;margin-inline:calc(50% - 50vw)}
+.livro__mesa{position:relative}
+.js .livro__mesa{margin-top:-9vw}
+.livro__fala{max-width:34ch;margin:1.6rem auto 0;text-align:center;font-size:clamp(1.05rem,1.4vw,1.3rem)}
+.livro__soltos{display:none}
+.livro{--aba:22px;position:relative;margin:clamp(1.5rem,3vw,2.5rem) auto 0}
 
+/* a cor de cada secao: fundo, letra, letra apagada, destaque */
+[data-secao="salgadas"]{--pg:#b40a1a;--pl:#fff6e3;--pa:#ffd9c4;--pd:#ffc420}
+[data-secao="doces"]{--pg:#4d1b10;--pl:#fff0e6;--pa:#eac3b4;--pd:#ff8fa1}
+[data-secao="bordas"]{--pg:#ffb400;--pl:#3b060c;--pa:#5f2410;--pd:#a30817}
+[data-secao="esfihas"]{--pg:#12603a;--pl:#fff6e3;--pa:#cfe6d3;--pd:#ffc420}
+[data-secao="pacotes"]{--pg:#ffe3a6;--pl:#3b060c;--pa:#6b3a28;--pd:#b40a1a}
+[data-secao="bebidas"]{--pg:#2d0a3a;--pl:#fff0ff;--pa:#dcc3e6;--pd:#ffb648}
+
+/* ---- a capa ---- */
 .livro__capa{
-  display:none;
-  position:absolute;inset:0;z-index:3;
-  place-content:center;justify-items:center;gap:clamp(.8rem,1.8vw,1.3rem);
-  padding:clamp(2rem,6vw,3.5rem);
-  border:0;cursor:pointer;
-  border-radius:3px 8px 8px 3px;
-  /* o couro: a cor que o dono aprovou, com um grao fino por cima para a
-     capa nao ler como retangulo chapado */
-  background:
-    repeating-linear-gradient(26deg, rgba(255,255,255,.03) 0 1px, rgba(0,0,0,.032) 1px 3px),
-    repeating-linear-gradient(-64deg, rgba(255,255,255,.022) 0 1px, rgba(0,0,0,.022) 1px 4px),
-    linear-gradient(118deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%),
-    linear-gradient(150deg, var(--couro-claro) 0%, var(--couro) 46%, #26150a 100%);
-  /* A ESPESSURA mora aqui: o corte das paginas, visto de lado, em laminas
-     creme empilhadas a direita e embaixo. E isso que da corpo — sombra
-     sozinha so escurece o fundo. O deslocamento lateral para em 8px: a
-     pilha fica fora da caixa do .livro e acima disso abre rolagem
-     horizontal nas telas estreitas. */
+  /* a capa e do tamanho do couro, um dedo maior que as paginas */
+  display:none;position:absolute;inset:-10px calc(var(--aba) * -1) -10px 0;z-index:3;
+  place-content:center;justify-items:center;gap:clamp(1rem,3cqw,2rem);
+  padding:16% 8% 8% 15%;border:0;cursor:pointer;background:none;color:#f0d28a;
+  border-radius:8px 12px 12px 8px;
+  /* a espessura: o corte das paginas em laminas creme. O deslocamento
+     lateral para em 8px, senao abre rolagem nas telas estreitas. */
   box-shadow:
-    2px 3px 0 0 #efe4cc,
-    4px 5px 0 0 #dccfb3,
-    6px 7px 0 0 #efe4cc,
-    8px 9px 0 0 #dccfb3,
-    8px 12px 0 0 #c9b995,
-    inset 20px 0 24px -16px rgba(0,0,0,.95),
-    0 18px 40px rgba(0,0,0,.66);
+    1px 3px 0 0 #efe4cc,2px 5px 0 0 #dccfb3,3px 7px 0 0 #efe4cc,4px 9px 0 0 #dccfb3,5px 13px 0 0 #3a1c0d,
+    0 30px 46px rgba(60,20,6,.5);
   -webkit-tap-highlight-color:transparent;
 }
-/* a capa e a frente da PRIMEIRA FOLHA do livro: ela vira na mesma lombada
-   que as paginas e pousa como pagina da esquerda. A face dela nao recorta,
-   senao o corte das paginas e a sombra — que caem fora da caixa — sumiam. */
-.ticket__face--capa{overflow:visible;background:transparent;padding:0}
+.ticket__face--capa{overflow:visible !important;background:transparent !important;container-type:inline-size}
 .js .livro__capa{display:grid}
-@media (prefers-reduced-motion:reduce){ .livro__capa{display:none !important} }
 .livro.aberto .livro__capa{pointer-events:none}
-
-/* ---- o ouro vai na BORDA FISICA, nao numa moldura desenhada ----
-   O dono foi claro: "a borda mesmo, a ponta do cardapio... como se fossem
-   aneis que se conectam nas bordas". Entao o ouro e feito de tres pecas de
-   borda — o fio que contorna a capa inteira, as quatro cantoneiras macicas
-   nos cantos e os aneis da lombada. A moldura interna continua, um pouco
-   mais grossa, mas ela e acabamento: o ouro que ele pediu e o da ponta. */
-.livro__fio{
+/* o couro e uma imagem em nove fatias: as cantoneiras e a lombada nao
+   deformam, por mais comprida que a pagina deixe a capa */
+.livro__couro{
   position:absolute;inset:0;pointer-events:none;
-  border-radius:3px 8px 8px 3px;
-  /* o fio vai por inset box-shadow, nao por border: border empurraria a
-     caixa de posicionamento das cantoneiras 3px para dentro e elas
-     desencontrariam o canto */
-  box-shadow:
-    inset 0 0 0 4px var(--ouro),
-    inset 0 0 0 6px rgba(32,18,6,.55),
-    inset 0 0 0 7px rgba(201,164,74,.5),
-    inset 0 0 22px rgba(201,164,74,.2);
+  border-style:solid;border-width:0;
+  border-image:url(../img/pizza/capa.webp) 165 165 165 235 fill / 15cqw 15cqw 15cqw 21.4cqw stretch;
 }
-/* as cantoneiras: quatro chapas de metal fechando os cantos, cada uma
-   ligando as duas bordas que ali se encontram */
-.livro__fio::before,.livro__fio::after,
-.livro__capa::before,.livro__capa::after{
-  content:'';position:absolute;pointer-events:none;
-  width:clamp(30px,6.5%,52px);aspect-ratio:1;
+/* o queijo passa por cima da borda de cima da capa */
+.livro__queijo{
+  position:absolute;top:-2.2cqw;left:-1.6cqw;width:104cqw;max-width:none;height:auto;
+  clip-path:inset(0 0 0 0 round 3cqw 3cqw 0 0);pointer-events:none;
 }
-.livro__capa::before{
-  top:0;left:0;border-radius:3px 0 0 0;
-  background:
-    linear-gradient(135deg, transparent 0 48.8%, rgba(32,18,6,.55) 48.8% 51.4%, transparent 51.4%),
-    linear-gradient(135deg, #f7e5aa 0%, #d8b55c 26%, var(--ouro) 42%, #8f6d26 51%, transparent 51.2%);
-}
-.livro__capa::after{
-  top:0;right:0;border-radius:0 8px 0 0;
-  background:
-    linear-gradient(225deg, transparent 0 48.8%, rgba(32,18,6,.55) 48.8% 51.4%, transparent 51.4%),
-    linear-gradient(225deg, #f7e5aa 0%, #d8b55c 26%, var(--ouro) 42%, #8f6d26 51%, transparent 51.2%);
-}
-.livro__fio::after{
-  bottom:0;right:0;border-radius:0 0 8px 0;
-  background:
-    linear-gradient(315deg, transparent 0 48.8%, rgba(32,18,6,.55) 48.8% 51.4%, transparent 51.4%),
-    linear-gradient(315deg, #f7e5aa 0%, #d8b55c 26%, var(--ouro) 42%, #8f6d26 51%, transparent 51.2%);
-}
-.livro__fio::before{
-  bottom:0;left:0;border-radius:0 0 0 3px;
-  background:
-    linear-gradient(45deg, transparent 0 48.8%, rgba(32,18,6,.55) 48.8% 51.4%, transparent 51.4%),
-    linear-gradient(45deg, #f7e5aa 0%, #d8b55c 26%, var(--ouro) 42%, #8f6d26 51%, transparent 51.2%);
-}
-
-/* a lombada: largura de verdade, com brilho e os dois aneis de ouro do
-   livro antigo. Antes era so uma sombra interna fingindo volume. */
-.livro__lombada{
-  position:absolute;top:0;bottom:0;left:0;pointer-events:none;
-  width:clamp(17px,3.4%,28px);border-radius:3px 0 0 3px;
-  background:linear-gradient(90deg,
-    #1b0e05 0%, #3d230f 30%, var(--couro-claro) 54%,
-    rgba(0,0,0,.42) 88%, rgba(0,0,0,.66) 100%);
-  box-shadow:inset -1px 0 0 rgba(0,0,0,.6), inset 1px 0 0 rgba(201,164,74,.3);
-}
-.livro__lombada::before,.livro__lombada::after{
-  content:'';position:absolute;left:0;right:0;height:3px;
-  background:var(--ouro);opacity:.5;
-}
-.livro__lombada::before{top:15%}
-.livro__lombada::after{bottom:15%}
-
-/* a moldura interna — acabamento, com a linha um pouco mais grossa */
-.livro__ouro{
-  position:absolute;inset:clamp(17px,3.6%,28px);
-  border:3px solid var(--ouro);border-radius:2px;
-  pointer-events:none;opacity:.85;
-}
-
 .livro__logo{
-  width:clamp(140px,24vw,250px);height:auto;border-radius:50%;
-  border:4px solid var(--ouro);
-  box-shadow:0 16px 42px rgba(0,0,0,.7), 0 0 0 11px rgba(201,164,74,.13);
+  position:relative;width:min(58cqw,340px);height:auto;border-radius:50%;
+  box-shadow:0 0 0 1.4cqw #b98f3e,0 0 0 1.9cqw #5a3a12,0 14px 30px rgba(0,0,0,.6);
+  transition:transform .8s var(--saida);
 }
-/* os dois fios de ouro ancoram o bloco no meio de uma capa alta */
-.livro__titulo{
-  position:relative;
-  font-family:var(--impresso);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.16em;
-  font-size:clamp(2.1rem,6.2vw,3.9rem);line-height:1;
-  color:var(--ouro);
-  padding:.6rem 0;
-}
-.livro__titulo::before,.livro__titulo::after{
-  content:'';position:absolute;left:50%;transform:translateX(-50%);
-  width:clamp(120px,22vw,230px);height:2px;background:var(--ouro);opacity:.6;
-}
-.livro__titulo::before{top:0}
-.livro__titulo::after{bottom:0}
-/* a casa no pe da capa: a capa alta ficava vazia com so logo e titulo */
-.livro__casa{
-  font-size:.64rem;text-transform:uppercase;letter-spacing:.22em;
-  line-height:1.9;text-align:center;
-  color:rgba(201,164,74,.66);
-}
+.livro__capa:hover .livro__logo{transform:rotate(-6deg) scale(1.04)}
 .livro__dica{
-  font-size:.66rem;text-transform:uppercase;letter-spacing:.2em;
-  color:rgba(201,164,74,.72);
+  position:relative;font-family:var(--display);font-size:clamp(1.3rem,5.4cqw,2.1rem);line-height:1;text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(20,6,0,.7);
 }
-.livro__capa:hover .livro__dica{color:var(--ouro)}
+.livro__casa{position:relative;font-size:clamp(.85rem,2.6cqw,1rem);font-weight:500}
 
-/* ---- o papel do cardapio ----
-   Mora no .livro, nao no miolo: o miolo recorta o que sai dele
-   (overflow:hidden, o recorte que segura a folha girando) e cortaria a
-   sombra projetada. E fica separado porque ele SOME com o livro fechado,
-   quando a unica coisa na tela e a capa — a transicao e do GSAP. */
+/* o couro aparece em volta das paginas abertas: e a capa, vista por dentro */
 .livro__papel{
-  position:absolute;inset:0;pointer-events:none;
-  background:var(--papel);
-  border-radius:3px 7px 7px 3px;
-  /* folhas empilhadas na borda direita */
-  box-shadow:
-    0 20px 44px rgba(0,0,0,.5),
-    3px 0 0 -1px rgba(25,20,19,.14),
-    7px 0 0 -2px rgba(25,20,19,.1);
+  position:absolute;left:calc(var(--aba,22px) * -1);right:calc(var(--aba,22px) * -1);
+  top:calc(var(--livro-topo,0px) - 10px);height:calc(var(--livro-alto,100%) + 20px);
+  pointer-events:none;border-radius:12px;
+  background:linear-gradient(#5a3018,#3a1c0d);
+  box-shadow:inset 0 0 0 2px #b98f3e,0 34px 54px rgba(60,20,6,.45);
 }
-/* o fio vermelho da casa, no alto da folha */
-.livro__papel::before{
-  content:'';position:absolute;left:0;right:0;top:0;height:4px;
-  background:var(--acao);
+
+/* o corte das folhas, dos dois lados: engrossa a esquerda e afina a direita
+   conforme se avanca. As larguras vem do JS, a cada virada. */
+.livro__papel::before,.livro__papel::after{
+  content:'';position:absolute;top:8px;bottom:8px;
+  background:repeating-linear-gradient(90deg,#f3e8d0 0 1px,#c9b48c 1px 1.7px);
+  box-shadow:0 2px 3px rgba(0,0,0,.5);
 }
+.livro__papel::before{right:calc(100% - var(--aba,22px));width:var(--folhas-esq,0);border-radius:3px 0 0 3px}
+.livro__papel::after{left:calc(100% - var(--aba,22px));width:var(--folhas-dir,0);border-radius:0 3px 3px 0}
+@media (max-width:1330px){ .livro{--aba:12px} }
+@media (max-width:719px){ .livro{--aba:9px} }
 
 /* ---- o miolo ---- */
 .ticket{
-  --faixa:clamp(26px,5%,54px);
-  position:relative;
-  color:var(--txt-escuro);
-  padding:clamp(1.4rem,2.6vw,2rem) clamp(1.1rem,2vw,1.6rem);
-  overflow:hidden;
-}
-/* Fechado, o cardapio e so a capa: as abas, a navegacao e o pe saem do
-   fluxo para a altura do livro ser a altura da capa, e o papel apaga. */
-.js .livro:not(.aberto) .livro__abas,
-.js .livro:not(.aberto) .ticket__nav,
-.js .livro:not(.aberto) .ticket__pe,
-.js .livro:not(.aberto) .folha-virar,
-.js .livro:not(.aberto) .ticket__folha::before{display:none !important}
-
-/* ---- cabeçalho de cada seção ---- */
-.secao-card__nome{
-  font-family:var(--impresso);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.03em;
-  font-size:clamp(1.15rem,2.2vw,1.5rem);
-  padding-bottom:.6rem;margin-bottom:.7rem;
-  border-bottom:2px dashed rgba(25,20,19,.3);
-}
-.secao-card__nota{
-  font-size:.74rem;line-height:1.6;color:var(--txt-escuro-2);
-  margin-bottom:.9rem;
+  --faixa:clamp(30px,4.6vw,62px);
+  position:relative;overflow:hidden;
+  margin-inline:calc(var(--aba) * -1 - 9px);padding:0 calc(var(--aba) + 9px) 26px;
 }
 
-/* ---- abas de seção, montadas em JS ---- */
-.livro__abas{
-  display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;
-  padding-bottom:.85rem;margin-bottom:.9rem;
-  border-bottom:1.5px dashed rgba(25,20,19,.26);
-}
+/* ---- as abas: marcadores de cor saindo do alto do livro ---- */
+.livro__abas{display:flex;gap:.4rem;padding:.5rem clamp(0px,2vw,1.5rem) 0}
 .livro__aba{
-  font-family:var(--impresso);font-weight:var(--peso-rotulo);
-  font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
-  padding:.34rem .7rem;cursor:pointer;
-  color:var(--txt-escuro-2);background:transparent;
-  border:1.5px solid rgba(25,20,19,.22);border-radius:var(--r-pill);
-  transition:background .25s var(--saida), border-color .25s var(--saida), color .25s var(--saida);
+  flex:1 1 0;min-width:0;
+  font-family:var(--display);font-size:clamp(1rem,1.7vw,1.5rem);line-height:1;text-transform:uppercase;
+  padding:.85rem .5rem 1.5rem;margin-bottom:-.5rem;border:0;cursor:pointer;
+  color:var(--pd);background:var(--pg);border-radius:16px 16px 0 0;
+  transform:translateY(12px);transition:transform .7s var(--saida);
 }
-.livro__aba:hover{border-color:var(--acao);color:var(--acao)}
-.livro__aba[aria-current="true"]{
-  background:var(--acao);border-color:var(--acao);color:#fff;
-}
+.livro__aba:hover{transform:translateY(5px)}
+.livro__aba[aria-current="true"]{transform:none}
 
 /* ---- as faixas de margem que viram a página ----
-   Encostar num sabor NAO vira a pagina: ler um preco nao pode tirar a
-   folha debaixo do dedo. A virada mora so nestas duas faixas de papel,
-   que ficam fora de qualquer .ticket__item. */
+   Encostar num sabor NAO vira a pagina. A virada mora so nestas duas
+   faixas, que ficam fora do alcance de qualquer .ticket__item: o recuo
+   lateral da pagina (--faixa) e o que garante isso. */
 .folha-virar{
-  position:absolute;top:0;bottom:0;z-index:2;
-  width:var(--faixa);padding:0;border:0;cursor:pointer;
-  background:transparent;color:rgba(25,20,19,.3);
+  position:absolute;top:0;bottom:0;z-index:2;transform:translateZ(1px);
+  width:var(--faixa);padding:0;border:0;cursor:pointer;background:transparent;color:#fff;
   display:grid;place-items:center;
-  transition:background .25s var(--saida), color .25s var(--saida);
   -webkit-tap-highlight-color:transparent;
 }
 .folha-virar--ant{left:0}
 .folha-virar--prox{right:0}
-.folha-virar svg{width:18px;height:18px}
-.folha-virar:hover:not(:disabled){background:rgba(25,20,19,.05);color:var(--acao)}
-.folha-virar:disabled{opacity:.25;cursor:default}
+.folha-virar svg{
+  width:min(34px,86%);aspect-ratio:1;padding:6px;border-radius:50%;background:rgba(22,6,6,.34);
+  transition:background .25s var(--saida), transform .7s var(--saida);
+}
+.folha-virar:hover:not(:disabled) svg{background:var(--noite);transform:scale(1.14)}
+.folha-virar:disabled{opacity:0;cursor:default}
+.js .livro:not(.aberto) .folha-virar{display:none}
+
+/* ---- um item: a foto, o nome, o preco ---- */
 .ticket__lista{display:grid;position:relative}
 .ticket__item{
-  display:grid;position:relative;
-  grid-template-columns:auto 1fr auto;
-  align-items:baseline;gap:0 .55rem;
-  padding:.65rem .4rem;
+  --foto:clamp(48px,4vw,58px);
+  display:grid;position:relative;align-items:center;
+  grid-template-columns:minmax(0,1fr) auto;gap:0 .9rem;
+  padding:.3rem .5rem;border-radius:12px;
   transition:transform .7s var(--saida), background .25s var(--saida);
 }
-/* o rasgo: uma faixa escura mascarada em dentes, abrindo da esquerda */
+.ticket__item.com-foto{grid-template-columns:var(--foto) minmax(0,1fr) auto}
+.ticket__foto{
+  grid-row:1 / span 2;position:relative;display:block;width:var(--foto);height:var(--foto);
+  transition:transform .8s var(--saida);
+}
+.ticket__foto canvas,.ticket__foto img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+}
+.ticket__foto--dupla img{width:74%;height:74%}
+.ticket__foto--dupla img:first-child{inset:0 auto auto 0}
+.ticket__foto--dupla img:last-child{inset:auto 0 0 auto}
+/* o rasgo: uma faixa em dentes, abrindo da esquerda */
 .ticket__item::after{
   content:'';position:absolute;z-index:1;pointer-events:none;
-  left:0;right:0;bottom:-2px;height:8px;
-  background:rgba(25,20,19,.45);
-  transform:scaleX(0);transform-origin:left center;
-  transition:transform .7s var(--saida);
+  left:.5rem;right:.5rem;bottom:-4px;height:8px;background:var(--pd);
+  transform:scaleX(0);transform-origin:left center;transition:transform .7s var(--saida);
   -webkit-mask:conic-gradient(from -45deg at 50% 100%,#000 0 90deg,#0000 0) 0 100%/8px 8px repeat-x;
   mask:conic-gradient(from -45deg at 50% 100%,#000 0 90deg,#0000 0) 0 100%/8px 8px repeat-x;
 }
-.ticket__item:hover{transform:translateX(.45rem) rotate(-.35deg);background:rgba(224,18,48,.07)}
+.ticket__item:hover{transform:translateX(.45rem) rotate(-.35deg)}
 .ticket__item:hover::after{transform:scaleX(1)}
-.ticket__item:hover .ticket__nome,.ticket__item:hover .ticket__preco{color:var(--acao)}
-.ticket__nome,.ticket__preco{transition:color .25s var(--saida)}
+.ticket__item:hover .ticket__foto{transform:rotate(50deg) scale(1.16)}
+.ticket__item:hover .ticket__foto--copo,.ticket__item:hover .ticket__foto--dupla{transform:rotate(-7deg) scale(1.16)}
+.ticket__item:hover .ticket__nome{color:var(--pd)}
 .ticket__nome{
-  font-weight:700;font-size:.95rem;line-height:1.25;
-  text-transform:uppercase;letter-spacing:.015em;
-  min-width:0;overflow-wrap:break-word;
+  align-self:end;font-weight:700;font-size:clamp(1rem,1.25vw,1.14rem);line-height:1.15;text-transform:uppercase;
+  min-width:0;overflow-wrap:break-word;transition:color .25s var(--saida);
 }
-.ticket__pontos{
-  border-bottom:1px dotted rgba(25,20,19,.45);
-  transform:translateY(-.28em);
-  min-width:1.5rem;
-}
+.ticket__pontos{display:none}
 .ticket__preco{
-  font-family:var(--corpo);font-variant-numeric:tabular-nums;
-  font-weight:700;font-size:.95rem;white-space:nowrap;letter-spacing:.01em;
+  grid-column:-2;grid-row:1 / span 2;
+  font-family:var(--display);font-variant-numeric:tabular-nums;font-size:clamp(1.15rem,1.65vw,1.5rem);line-height:1;
+  white-space:nowrap;color:var(--pd);
 }
-.ticket__ing{
-  grid-column:1 / -1;
-  color:var(--txt-escuro-2);font-size:.82rem;line-height:1.45;
-  margin-top:.15rem;
+.ticket__ing{align-self:start;color:var(--pa);font-size:clamp(.88rem,1vw,.96rem);line-height:1.25}
+.com-foto .ticket__nome,.com-foto .ticket__ing{grid-column:2}
+.com-foto .ticket__nome:has(~ .ticket__ing){grid-row:1}
+.com-foto .ticket__nome:not(:has(~ .ticket__ing)){grid-row:1 / span 2;align-self:center}
+.com-foto .ticket__ing{grid-row:2}
+
+.ticket__pe{margin-top:1.4rem;text-align:center;font-weight:500}
+
+/* ---- sem o livro montado: um bloco de cor por secao ---- */
+.secao-card{background:var(--pg);color:var(--pl);border-radius:var(--r-lg);padding:clamp(1.4rem,3vw,2.6rem);margin-bottom:1rem}
+.secao-card__nome{font-family:var(--display);font-size:clamp(2.2rem,5vw,4rem);line-height:.95;text-transform:uppercase;color:var(--pd);margin-bottom:1rem}
+.secao-card__nota{font-size:.95rem;line-height:1.35;color:var(--pa);max-width:52ch;margin-bottom:.9rem}
+@media (min-width:720px){
+  .secao-card .ticket__lista{grid-template-columns:1fr 1fr;column-gap:clamp(2rem,5vw,4rem)}
 }
-.ticket__pe{
-  margin-top:1.5rem;padding-top:1.2rem;
-  border-top:2px dashed rgba(25,20,19,.3);
-  text-align:center;
-}
-.ticket__nota{
-  font-size:.68rem;text-transform:uppercase;letter-spacing:.09em;
-  color:var(--txt-escuro-2);line-height:1.65;
-}
-.ticket__nota--fim{font-size:.63rem;letter-spacing:.07em}
-/* o nome da casa fecha o cupom, como a assinatura de um comprovante */
-.ticket__assina{
-  font-family:var(--impresso);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.03em;
-  font-size:clamp(1.9rem,5.5vw,2.9rem);line-height:1;
-  margin:.75rem 0 .6rem;color:var(--txt-escuro);
-}
-.ticket__assina em{color:var(--acao);font-style:normal}
 
 /* ---- o caderno: o livro que vira a pagina ----
-   Montado em JS, em dois feitios:
+   ACIMA de 720px, duas paginas com a dobradica no meio; abaixo, uma so,
+   girando pela borda esquerda. O feitio vem da classe --espalhado, posta
+   pelo mesmo matchMedia que monta o livro, nunca de uma media query solta.
 
-   - ACIMA de 720px o livro fica ABERTO EM DUAS PAGINAS e a dobradica e a
-     lombada do meio. Quem gira e a metade direita, que atravessa e pousa
-     como metade esquerda. Metade da largura se move, nao a largura
-     inteira: era essa a reclamacao do dono — "e muito grande".
-   - ABAIXO de 720px cabe uma pagina so: a folha ocupa a largura toda e
-     gira pela borda esquerda, varrendo para fora.
-
-   O feitio vem da classe .ticket__caderno--espalhado, posta pelo mesmo
-   matchMedia que monta o livro — nunca de uma media query solta, que
-   poderia discordar do JS. */
+   A perspectiva mora no CONTEINER, nunca no tween: com um ponto de fuga so
+   a folha afunila para a lombada como papel. */
 .ticket__caderno{
-  position:relative;margin-top:.2rem;
-  /* A perspectiva mora no CONTEINER, nao em cada tween. Posta por tween,
-     cada folha ganha o seu proprio ponto de fuga e a virada le como carta
-     girando no vazio; posta aqui, as folhas dividem o mesmo ponto e a
-     folha afunila para a lombada como papel de verdade. */
-  perspective:1700px;
-  perspective-origin:left center;
-  transform-style:preserve-3d;
-  /* pan-y entrega a rolagem vertical ao navegador (e ao Lenis) e guarda o
-     arrasto horizontal para a virada. Sem isso o navegador reivindica o
-     gesto lateral como rolagem e dispara pointercancel no meio. */
+  position:relative;z-index:1;
+  perspective:1700px;perspective-origin:left center;transform-style:preserve-3d;
+  /* rolagem vertical e do navegador; o arrasto horizontal e da virada */
   touch-action:pan-y;
 }
-/* aberto em duas paginas o ponto de fuga vai para o meio, que e onde fica
-   a lombada; a esquerda ele torceria as duas metades para o mesmo lado */
-.ticket__caderno--espalhado{perspective:2100px;perspective-origin:center center}
-/* so enquanto o dedo (ou o mouse) conduz a folha: sem isso o arrasto no
-   desktop sai selecionando os nomes e os precos pelo caminho */
+.ticket__caderno--espalhado{perspective:2300px;perspective-origin:center center}
 .ticket__caderno.arrastando{user-select:none;-webkit-user-select:none}
-
-/* a area do livro: o recuo lateral e o que deixa as faixas de virar fora
-   do alcance dos itens — entre elas fica so o texto do cardapio */
-/* Sem fundo de proposito: quem traz o papel sao as faces. Fechado, a
-   metade esquerda tem de ficar VAZIA — se a area tivesse fundo, a capa
-   apareceria sobre um retangulo de papel do tamanho do livro aberto. */
-.ticket__livro{
-  position:absolute;inset:0 var(--faixa);
-  transform-style:preserve-3d;
-}
-
+/* sem fundo de proposito: fechado, a metade esquerda tem de ficar vazia */
+.ticket__livro{position:absolute;inset:0;transform-style:preserve-3d}
 .ticket__folha{
-  position:absolute;top:0;bottom:0;left:0;right:0;
-  margin:0;padding:0;list-style:none;
-  transform-style:preserve-3d;
-  transform-origin:left center;
-  will-change:transform;
+  position:absolute;inset:0;transform-style:preserve-3d;transform-origin:left center;will-change:transform;
 }
-/* espalhado: a folha e a METADE DIREITA, com a dobradica na lombada */
-.ticket__caderno--espalhado .ticket__folha{left:50%;right:0}
-
-/* uma pagina so: a folha e a propria pagina, e quem esconde as outras e a
-   classe e-a-folha. Posta inline, a visibilidade sobrevive ao clearProps
-   e a folha nunca mais some. */
+.ticket__caderno--espalhado .ticket__folha{left:50%}
+.ticket__folha.longe{display:none}
+/* no estreito, visibilidade da folha e SO da classe e-a-folha: inline ela
+   sobrevive ao clearProps e as paginas se empilham */
 .ticket__caderno:not(.ticket__caderno--espalhado) .ticket__folha{visibility:hidden}
 .ticket__caderno:not(.ticket__caderno--espalhado) .ticket__folha.e-a-folha{visibility:visible}
-/* a lombada da folha solta: o fio de onde ela gira */
-.ticket__caderno:not(.ticket__caderno--espalhado) .ticket__folha::before{
-  content:'';position:absolute;top:0;bottom:0;left:-.5rem;width:1.5px;z-index:2;
-  background:repeating-linear-gradient(rgba(25,20,19,.28) 0 5px,transparent 5px 10px);
-}
 
-/* as duas faces da folha. Espalhado, a FRENTE e sempre a pagina da direita
-   e o VERSO sempre a da esquerda — e so a frente aparece com a folha em pe
-   e so o verso com ela virada. Por isso o respiro da lombada pode ser fixo
-   em cada uma. */
+/* as duas faces: a FRENTE e sempre a pagina da direita, o VERSO a da
+   esquerda — por isso o respiro da lombada pode ser fixo em cada uma */
 .ticket__face{
-  position:absolute;inset:0;overflow:hidden;
-  background:var(--papel);
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  position:absolute;inset:0;overflow:hidden;background:var(--creme);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px;
 }
 .ticket__face--verso{transform:rotateY(180deg)}
-.ticket__caderno--espalhado .ticket__face--frente{padding-left:clamp(1rem,2.2vw,1.9rem)}
-.ticket__caderno--espalhado .ticket__face--verso{padding-right:clamp(1rem,2.2vw,1.9rem)}
-/* ---- a divisa: o vinco onde as duas paginas se encontram ----
-   Nao e um enfeite posto no meio da tela: e a propria pagina curvando
-   para dentro da lombada, mais o fio onde o papel dobra. Por isso mora
-   NA FACE e gira junto com ela — a folha que levanta leva o seu vinco,
-   como papel de verdade. */
+.ticket__pag{
+  height:100%;display:flex;flex-direction:column;
+  background:var(--pg);color:var(--pl);
+  padding:clamp(1.3rem,2.4vw,2.1rem) var(--faixa) clamp(1rem,1.8vw,1.5rem);
+}
+.ticket__caderno--espalhado .ticket__face--frente .ticket__pag{padding-left:clamp(1.4rem,3vw,2.8rem)}
+.ticket__caderno--espalhado .ticket__face--verso .ticket__pag{padding-right:clamp(1.4rem,3vw,2.8rem)}
+/* a pagina cheia distribui os itens; a quase vazia ganha uma pizza grande */
+.ticket__pag .ticket__lista{flex:1;align-content:space-between}
+.ticket__pag--curta .ticket__lista{flex:none}
+.ticket__figura{
+  position:relative;flex:1;min-height:0;pointer-events:none;
+}
+.ticket__figura canvas{
+  position:absolute;top:6%;left:50%;width:128%;height:auto;margin-left:-50%;
+  filter:drop-shadow(0 18px 18px rgba(20,2,2,.45));
+}
+.ticket__folha__cabeca{
+  font-family:var(--display);font-size:clamp(2.2rem,4.4vw,3.9rem);line-height:.95;text-transform:uppercase;
+  color:var(--pd);margin-bottom:.7rem;
+}
+/* a continuacao diz de que sabor a que sabor, como lombada de lista */
+.ticket__folha__cabeca--segue{font-size:clamp(1.2rem,2vw,1.75rem);line-height:1.05;min-height:clamp(2.1rem,4.2vw,3.7rem);display:flex;align-items:flex-end}
+
+/* ---- o meio: a pagina mergulhando na lombada ----
+   Uma pagina de livro nao encosta reta no meio: ela arqueia e desce. O que
+   conta isso e a luz — escuro no fundo do vinco, subindo em curva, e uma
+   crista clara onde o papel volta a olhar para cima. Mora NA FACE e gira
+   junto com ela. */
+.ticket__face::before{content:'';position:absolute;z-index:2;top:0;bottom:0;left:0;width:34px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(20,3,2,.6),rgba(20,3,2,.22) 34%,rgba(20,3,2,.05) 70%,transparent)}
+.ticket__face--capa::before{display:none}
 .ticket__caderno--espalhado .ticket__face::before{
-  content:'';position:absolute;top:0;bottom:0;width:34px;pointer-events:none;
+  width:27%;
+  --curva:rgba(16,2,1,.86) 0,rgba(16,2,1,.64) 3%,rgba(16,2,1,.42) 9%,rgba(16,2,1,.24) 18%,rgba(16,2,1,.1) 30%,rgba(16,2,1,0) 42%,
+    rgba(255,244,220,.13) 56%,rgba(255,244,220,.09) 68%,rgba(255,244,220,0) 100%;
+  background:linear-gradient(90deg,var(--curva));
 }
-.ticket__caderno--espalhado .ticket__face--frente::before{
-  left:0;
+.ticket__caderno--espalhado .ticket__face--verso::before{left:auto;right:0;background:linear-gradient(270deg,var(--curva))}
+/* o lombo: no alto e no pe as paginas afundam e o couro aparece no vao */
+.ticket__lombo{display:none}
+.ticket__caderno--espalhado .ticket__lombo{
+  display:block;position:absolute;top:-1px;bottom:-1px;left:50%;width:120px;margin-left:-60px;pointer-events:none;
+  transform:translateZ(2px);
   background:
-    linear-gradient(90deg, rgba(60,32,14,.55) 0 1.5px, rgba(60,32,14,0) 1.5px),
-    linear-gradient(90deg, rgba(75,38,16,.26) 0%, rgba(75,38,16,.1) 38%, rgba(75,38,16,0) 100%);
+    radial-gradient(60px 9px at 50% 0,#43200f 0 97%,transparent) 0 0/100% 10px no-repeat,
+    radial-gradient(60px 9px at 50% 100%,#43200f 0 97%,transparent) 0 100%/100% 10px no-repeat;
 }
-.ticket__caderno--espalhado .ticket__face--verso::before{
-  right:0;
-  background:
-    linear-gradient(270deg, rgba(60,32,14,.55) 0 1.5px, rgba(60,32,14,0) 1.5px),
-    linear-gradient(270deg, rgba(75,38,16,.26) 0%, rgba(75,38,16,.1) 38%, rgba(75,38,16,0) 100%);
+/* a sombra que a folha no ar deita nas paginas paradas */
+.ticket__chao{
+  position:absolute;top:0;bottom:0;pointer-events:none;opacity:0;transform:translateZ(.4px);
+  left:0;right:0;background:linear-gradient(90deg,rgba(16,2,1,.75),rgba(16,2,1,.3) 45%,transparent);
 }
-/* a calha da lombada, atras das folhas: so aparece quando uma pagina
-   levanta e descobre o fundo do livro. O translateZ a empurra para tras
-   das folhas — coplanares num pai preserve-3d brigam e piscam. */
-.ticket__caderno--espalhado .ticket__livro::before{
-  content:'';position:absolute;top:0;bottom:0;left:50%;width:34px;
-  transform:translateX(-50%) translateZ(-1px);pointer-events:none;
-  background:linear-gradient(90deg,
-    rgba(38,21,10,0) 0%, rgba(38,21,10,.3) 40%,
-    rgba(38,21,10,.5) 50%, rgba(38,21,10,.3) 60%, rgba(38,21,10,0) 100%);
+.ticket__caderno--espalhado .ticket__chao--dir{left:50%}
+.ticket__caderno--espalhado .ticket__chao--esq{right:50%;background:linear-gradient(270deg,rgba(16,2,1,.75),rgba(16,2,1,.3) 45%,transparent)}
+.ticket__caderno:not(.ticket__caderno--espalhado) .ticket__chao--esq{display:none}
+
+/* ---- as tiras: a folha curvando no ar (montadas em JS, so na virada) ---- */
+.ticket__dobra{position:absolute;inset:0;z-index:60;transform-style:preserve-3d;pointer-events:none}
+.ticket__caderno--espalhado .ticket__dobra{left:50%}
+.ticket__tira{position:absolute;top:0;bottom:0;transform-style:preserve-3d;transform-origin:0 50%;will-change:transform}
+.ticket__tira__lado{
+  position:absolute;inset:0;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
 }
-/* A sombra que corre pela folha enquanto ela levanta. E ela que da volume:
-   sem sombra, uma folha girando le como imagem plana inclinando. A opacidade
-   e conduzida pelo GSAP, junto do giro, pela --sombra-folha posta na folha
-   e herdada pelas duas faces. Fica na FACE, e nao na folha: coplanares num
-   pai preserve-3d brigam por profundidade e piscam. */
+.ticket__tira__lado--verso{transform:rotateY(180deg)}
+.ticket__tira__pag{position:absolute;top:0;bottom:0;transform:none !important}
+.ticket__tira__lado i{position:absolute;inset:0}
+
+/* a sombra que corre pela folha enquanto ela levanta: --sombra-folha vem
+   do GSAP, junto do giro. Fica na FACE: na folha ela brigaria por
+   profundidade e piscaria. */
 .ticket__face::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  opacity:var(--sombra-folha,0);
-  background:linear-gradient(90deg,
-    rgba(25,20,19,.42) 0%, rgba(25,20,19,.16) 26%, rgba(25,20,19,0) 62%);
+  content:'';position:absolute;z-index:3;inset:0;pointer-events:none;opacity:var(--sombra-folha,0);
+  background:linear-gradient(90deg,rgba(20,3,2,.62),rgba(20,3,2,.3) 30%,rgba(20,3,2,.08) 70%);
 }
 .ticket__caderno--espalhado .ticket__face--verso::after{
-  background:linear-gradient(270deg,
-    rgba(25,20,19,.42) 0%, rgba(25,20,19,.16) 26%, rgba(25,20,19,0) 62%);
-}
-.ticket__pag{height:100%}
-
-.ticket__folha__cabeca{
-  font-family:var(--impresso);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.04em;
-  font-size:.82rem;color:var(--txt-escuro-2);
-  padding-bottom:.5rem;margin-bottom:.6rem;
-  border-bottom:1.5px solid rgba(25,20,19,.2);
+  background:linear-gradient(270deg,rgba(20,3,2,.62),rgba(20,3,2,.3) 30%,rgba(20,3,2,.08) 70%);
 }
 
-/* so durante a medicao: as folhas saem do empilhamento e cada face mede a
-   si mesma na largura que vai ter de verdade. Enquanto sao absolutas com
-   inset dentro de um pai sem altura, todas medem zero e o cardapio fecha. */
-.ticket__caderno.medindo .ticket__livro{
-  position:absolute;left:var(--faixa);right:var(--faixa);top:0;bottom:auto;height:auto;
-}
-.ticket__caderno.medindo .ticket__folha{
-  position:static;visibility:visible;transform:none;
-}
+/* so durante a medicao: cada face mede a si mesma na largura que vai ter */
+.ticket__caderno.medindo .ticket__livro{position:absolute;inset:0 0 auto;height:auto}
+.ticket__caderno.medindo .ticket__folha{position:static;visibility:visible;transform:none}
 .ticket__caderno.medindo.ticket__caderno--espalhado .ticket__folha{width:50%}
-.ticket__caderno.medindo .ticket__face{
-  position:static;transform:none;backface-visibility:visible;
-}
-.ticket__nav{
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;
-  margin-top:1.1rem;padding-top:.9rem;
-  border-top:1.5px dashed rgba(25,20,19,.28);
-}
-.ticket__folio{
-  font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;
-  color:var(--txt-escuro-2);font-weight:700;
-}
-.ticket__folio span{color:var(--acao)}
+.ticket__caderno.medindo .ticket__face{position:static;transform:none;backface-visibility:visible}
+.ticket__caderno.medindo .ticket__face--capa{display:none}
+.ticket__caderno.medindo .ticket__pag{height:auto}
+
+.ticket__nav{display:flex;align-items:center;justify-content:center;gap:1.6rem;margin-top:1.9rem}
+.ticket__folio{font-family:var(--display);font-size:1.3rem;line-height:1;text-transform:uppercase;min-width:11ch;text-align:center}
+.ticket__folio span{color:#b40a1a}
 .ticket__virar{
-  display:grid;place-items:center;flex:none;
-  width:2.5rem;height:2.5rem;padding:0;cursor:pointer;
-  background:transparent;color:var(--txt-escuro);
-  border:1.5px solid rgba(25,20,19,.35);border-radius:50%;
-  transition:background .25s var(--saida), border-color .25s var(--saida),
-             color .25s var(--saida), opacity .6s var(--saida);
+  display:grid;place-items:center;flex:none;width:3.4rem;height:3.4rem;padding:0;cursor:pointer;
+  background:var(--vinho);color:var(--creme);border:0;border-radius:50%;
+  transition:background .25s var(--saida), color .25s var(--saida), opacity .6s var(--saida);
 }
-.ticket__virar svg{width:60%;height:60%}
-.ticket__virar:hover:not(:disabled){background:var(--acao);border-color:var(--acao);color:#fff}
-.ticket__virar:disabled{opacity:.3;cursor:default}
+.ticket__virar svg{width:52%;height:52%}
+.ticket__virar:hover:not(:disabled){background:var(--amarelo);color:var(--vinho)}
+.ticket__virar:disabled{opacity:.25;cursor:default}
 
-/* tela muito estreita: so apertar a tipografia faz o nome caber na linha
-   junto do preco, em vez de quebrar em duas */
+/* a fala mora no lugar das abas, que so acendem quando o livro abre */
+.js .livro__fala{position:absolute;left:0;right:0;top:0;max-width:44ch}
+@media (max-width:999px){ .js .livro__mesa{margin-top:.5rem} }
+@media (max-width:719px){ .js .livro__fala{top:-1.3rem} .ticket__face--capa .livro__capa{left:calc(var(--aba) * -1)} }
+@media (min-width:1000px){
+  /* fechado, a fala fica ao lado da capa e a comida flutua em volta */
+  .js .livro__fala{left:0;right:auto;top:40%;width:23%;margin:0;text-align:left}
+}
+.js .livro__soltos{display:block;position:absolute;inset:0;z-index:2;pointer-events:none}
+.livro__solto{position:absolute;height:auto;will-change:transform,opacity;filter:drop-shadow(0 18px 14px rgba(70,20,6,.36))}
+.livro__solto--1{left:4%;top:12%;width:clamp(64px,13vw,190px)}
+.livro__solto--2{right:3%;top:14%;width:clamp(56px,10vw,150px)}
+.livro__solto--3{right:7%;top:56%;width:clamp(80px,15vw,215px)}
+.livro__solto--4{left:11%;top:74%;width:clamp(64px,11vw,160px)}
+.livro__solto--5{right:21%;top:36%;width:clamp(36px,5vw,76px)}
+@media (max-width:999px){
+  .livro__solto--1{left:-5%;top:26%}.livro__solto--2{right:-4%;top:20%}
+  .livro__solto--3{right:-8%;top:62%}.livro__solto--4{left:-6%;top:74%}.livro__solto--5{display:none}
+}
+@media (max-width:719px){
+  .livro__abas{flex-wrap:wrap;gap:.4rem;padding-bottom:1rem}
+  .livro__aba{flex:1 1 30%;padding:.85rem .3rem;margin:0;border-radius:14px;font-size:1.02rem;transform:none !important;opacity:.62}
+  .livro__aba[aria-current="true"]{opacity:1;box-shadow:0 0 0 3px var(--creme),0 0 0 6px var(--pg)}
+  .ticket__item{--foto:48px;gap:0 .6rem;padding-inline:0}
+  .ticket__nome{font-size:.98rem}
+  .ticket__preco{font-size:1.08rem}
+  .ticket__ing{font-size:.86rem}
+}
 @media (max-width:379px){
-  .ticket{padding-inline:1.1rem}
-  .ticket__nome{font-size:.85rem;letter-spacing:0}
-  .ticket__preco{font-size:.85rem}
-  .ticket__ing{font-size:.76rem}
-}
-
-@media (min-width:720px){
-  /* duas colunas, lendo de cima para baixo */
-  /* Duas colunas valem para a lista SOLTA — a dos 111 itens que aparece
-     sem JS. Com o livro montado cada pagina ja e uma coluna, e as duas
-     colunas da tela viram as duas paginas abertas. */
-  .secao-card .ticket__lista{
-    grid-template-columns:1fr 1fr;column-gap:clamp(2.5rem,5vw,3.75rem);
-  }
-  .secao-card .ticket__item{grid-column:auto}
+  .ticket__item{--foto:38px}
+  .ticket__nome{font-size:.88rem}
+  .ticket__preco{font-size:.98rem}
 }
 
 /* ---------------- Uma noite aqui (presa na tela) ---------------- */
@@ -1109,6 +984,8 @@ ol,ul{margin:0;padding:0;list-style:none}
   padding:.9rem 1.3rem;border-radius:var(--r-pill);font-weight:700;text-transform:uppercase;
   border:3px solid #fff;
 }
+.ligar-fixo.curto{padding:.95rem}
+.ligar-fixo.curto span{display:none}
 .ligar-fixo svg{width:18px;height:18px;fill:currentColor}
 
 /* ---------------- Lightbox ---------------- */

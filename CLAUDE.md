@@ -76,7 +76,8 @@ inteira em 3D na frente de uma palavra do tamanho da tela.
    vai para o lado e entram **as quatro ações** (Rodízio, Para viagem, Disk
    pizza, Onde fica); ela volta ao meio, sobe o **MIA**, e uma fatia sai
    puxando queijo. As duas palavras juntas são o nome da casa.
-2. **O forno** (`#sabores`): escolher qualquer uma das 75 pizzas e ver montar.
+2. **O forno** (`#sabores`): **a pizza é o controle**. Passar o dedo nela troca
+   o sabor; a esteira embaixo é atalho.
 3. **A semana**, em amarelo, um cartão de cor sólida por dia com a comida
    saltando para fora. **Letreiro** fechando a seção.
 4. **O cardápio**, o livro de couro, sobre creme.
@@ -122,6 +123,15 @@ encostar num sabor do livro) e as texturas do Blender. A prova aparece sobre a
 outra página, nunca em cima do preço que se está lendo, não recebe ponteiro e
 **não vira a página**.
 
+### No forno, a pizza é o controle
+
+Pedido do dono: não ter de descer para trocar de sabor. Três telas se revezam
+(a anterior, a da vez, a próxima) e `u` diz quanto se andou entre elas. A pizza
+vai para o lado **rolando**, como roda, seguindo o dedo; ao soltar, passa se
+andou 28% ou veio rápido. As telas **trocam de papel** em vez de repintar, e é
+por isso que nada pisca. Escolher na esteira, no filtro ou no sorteio monta a
+pizza peça por peça; arrastar não, porque a vizinha já chega pronta.
+
 ### Imagens: o que é real e o que não é
 
 - **Fotos da casa** (fachada, salão, pizza na caixa): reais, da pizzaria. A
@@ -143,14 +153,12 @@ curtos da esteira e da troca de sabor.
 - **Display: Bagel Fat One.** Gorda, mole, cara de massa, e com o mesmo Z
   ondulado da logo. Tem um peso só. Os acentos dela passam da altura da linha:
   é por isso que `.linha` tem recuo em cima.
-- **O cardápio guarda a Antonio** (`--impresso`): ele é um impresso, e foi
-  aprovado assim.
 - **Vermelho é só para pedir.** Dentro do palco, que já é vermelho, o botão de
   pedir inverte para branco com letra vermelha.
 - **Itálico é exceção**: só o carimbo "HOJE".
 - Uma cor sólida por seção, sem degradê decorativo. Raio de 26px nos cartões e
   nas fotos; pílula em botão.
-- **Preço em `tabular-nums`** no cardápio, não em monoespaçada.
+- **Preço grande, na fonte de display**, com `tabular-nums`.
 - **Encostar num sabor do cardápio rasga a linha.** Vale para os 111 itens. É
   hover em CSS, não gaste GSAP com isso.
 - **O cardápio recorta o que sai dele** (`overflow:hidden`): sem isso a folha
@@ -170,39 +178,39 @@ Sendo um `<button>`, o teclado e o leitor de tela chegam junto, com
 `aria-expanded`. Tocar nela chama `virar(1)`, e o arrasto a conduz como
 conduz qualquer página.
 
-Com o livro **fechado** só a capa existe na tela. Três coisas fazem isso, e
-as três correm junto do giro:
+### Fechado: a mesma anatomia do palco
 
-- **as abas, a navegação e o pé saem do fluxo** (CSS, sob `.js`), então a
-  altura do livro cai para a altura da capa; ao abrir, ela cresce até a
-  altura cheia no mesmo tempo do giro;
-- **o papel apaga** (`.livro__papel`). Ele mora no `.livro`, e não no miolo,
-  por dois motivos: o miolo recorta o que sai dele (`overflow:hidden`) e
-  cortaria a sombra projetada, e separado ele pode acender e apagar em GSAP;
-- **a área do livro desliza** um quarto da largura (`xPercent: -25`), que é
-  meia página: é isso que deixa a capa no meio da tela com o livro fechado e
-  a traz para o lugar da página da direita ao abrir.
+O dono disse que o cardápio "não estava adequado diante do site": era texto
+miúdo em papel bege. Hoje, fechado, é a palavra CARDÁPIO na largura da tela, a
+capa na frente dela e comida flutuando em volta.
 
-Nada disso tem tween próprio: tudo é função do ângulo da folha 0, para abrir
-no dedo ficar igual a abrir no toque.
+- **O couro é uma imagem** (`capa.webp`, gerada) em **nove fatias**, por
+  `border-image`: as cantoneiras de latão e a lombada não deformam, por mais
+  comprida que a página deixe a capa. Couro marrom com metal na ponta foi
+  escolha do dono; não troque.
+- As abas, a navegação e o pé **guardam o lugar mesmo fechado**, só que
+  apagados (`revelar(k)`). Assim nada reflui no giro e a capa não pula.
+- A fala mora no lugar das abas e some quando elas acendem.
+- Tudo que não é folha obedece a `revelar(k)`, 0 fechado e 1 aberto, e `k` sai
+  do ângulo da capa: abrir no dedo é igual a abrir no toque.
 
-### A capa tem corpo, e o ouro mora na ponta
+### A abertura
 
-O dono recusou duas vezes a capa chapada. O que ficou de pé:
+A capa pesa: 1,9s, o livro sobe e inclina um pouco com ela, e as primeiras
+folhas vêm junto **num leque** antes de assentar. A metade esquerda do couro só
+aparece depois que a capa passa da vertical, na largura que ela projeta.
+Tocar na capa também traz o livro inteiro para a tela.
 
-- **A espessura vem do corte das páginas**, não da sombra: a pilha de lâminas
-  creme nos `box-shadow` da `.livro__capa`, deslocadas para a direita e para
-  baixo. O deslocamento lateral **para em 8px** — acima disso a pilha abre
-  rolagem horizontal nas telas estreitas.
-- **O ouro é de borda, não de moldura desenhada.** São o fio que contorna a
-  capa inteira (`.livro__fio`, por `inset box-shadow` e não por `border`:
-  `border` empurraria 3px a caixa das cantoneiras e elas desencontrariam o
-  canto), as quatro cantoneiras de metal fechando os cantos e os dois anéis da
-  lombada. A moldura interna continua, mas é acabamento.
-- **A cor do couro não muda.** Foi aprovada; só a espessura e o ouro estavam
-  errados.
-- **A face da capa não recorta** (`overflow:visible`). O corte das páginas e
-  a sombra caem fora da caixa dela e sumiriam.
+### Cada item tem foto, cada seção tem cor
+
+- As cores moram em `[data-secao]` (`--pg` fundo, `--pl` letra, `--pa` apagada,
+  `--pd` destaque) e valem para a página, a aba e a lista sem JS.
+- A foto é montada na §5c do `main.js`, **antes** da paginação e do portão do
+  `anima`. Pizza e esfiha são montadas pelo `pizza.js`; pacote e bebida usam
+  recorte. O que não dá para mostrar com honestidade (M&Ms, paçoca) fica só na
+  base de chocolate. Não invente recheio para enfeitar.
+- Página que só continua a seção leva "de tal a tal" no alto. Página com até
+  quatro itens ganha uma pizza grande no espaço que sobrou.
 
 ### Quantos itens por página é a proporção da capa
 
@@ -211,7 +219,7 @@ alta** — e quem decide a altura da página é quantos itens cabem nela. Com 12
 por página a capa saía **1:2,45**: uma tira de couro, não um cardápio.
 
 Hoje são **9 por página espalhado e 8 no estreito**, e o livro vai até
-1080px, o que põe a capa perto de **1:1,5** no desktop. Mexeu num desses
+1240px, o que põe a capa perto de **1:1,2** no desktop. Mexeu num desses
 números, confira a proporção antes de dar por bom.
 
 ### O livro abre em duas páginas
@@ -300,51 +308,36 @@ sem brigar com a rolagem.
 Um toque parado continua com `dx` pequeno e não vira nada — é por isso que
 encostar num sabor para ler não tira a folha do lugar.
 
-### A virada é de folha, não de cartão
+### A virada é de papel: ele curva
 
-Três coisas fazem a diferença, e as três são fáceis de desfazer sem perceber:
+A folha já foi uma chapa rígida girando, e o dono não gostou. Agora, durante a
+virada, ela é trocada por **tiras verticais encadeadas** (`dobrar()`): cada uma
+é filha da anterior e gira um pouco mais, e a soma é uma curva. A ponta vai na
+frente e a lombada atrás, como quem puxa pela beirada. No fim as tiras somem e
+a folha de verdade volta.
 
-1. **Nada de opacidade.** Papel não desbota ao virar. A folha gira até
-   `-180` e, com `backface-visibility:hidden`, some sozinha ao passar da
-   vertical — que é exatamente o que uma folha faz.
-2. **A perspectiva mora no contêiner**, no CSS do `.ticket__caderno`, nunca
-   em `transformPerspective` por tween. Por tween, cada folha ganha o seu
-   próprio ponto de fuga e a virada lê como carta girando no vazio. Com o
-   livro espalhado o ponto de fuga vai para o **meio**, que é onde fica a
-   lombada; à esquerda ele torceria as duas metades para o mesmo lado.
-3. **A sombra corre junto do giro** (`--sombra-folha`, com pico na
-   vertical). Sem ela, uma folha girando lê como imagem plana inclinando.
-   Ela fica na **face**, nunca na folha: coplanares dentro de um pai
-   `preserve-3d` brigam por profundidade e piscam.
+1. **Nada de opacidade.** Papel não desbota ao virar.
+2. **A perspectiva mora no contêiner**, nunca em `transformPerspective`.
+3. **A luz faz a curva**, mais que a geometria: cada tira escurece conforme o
+   ângulo, **em rampa** até a vizinha. Sombra chapada por tira aparece em
+   degraus.
+4. **Clonar um `<canvas>` não copia a pintura.** `copia()` redesenha cada foto.
+5. **A capa não dobra**: é couro, gira inteira.
+6. **Só as folhas que podem aparecer ficam no desenho** (`perto()`, classe
+   `longe`). Com as oito em 3D, a virada caía para metade dos quadros.
 
-`power3.inOut`, não `expo.inOut`: a expo tem um talo quase reto no meio e a
-folha parece saltar. A power3 sai, acelera e assenta — o jeito de quem passa
-o dedo. A virada por faixa, seta ou aba leva **0.8s**; a do arrasto não tem
-duração nenhuma, porque quem manda é o dedo.
+`power3.inOut`: 1,15s a folha, 1,9s a capa. No arrasto quem manda é o dedo.
 
-### A divisa é o vinco, não um enfeite no meio
+### O meio é uma lombada, e as laterais são o corte das folhas
 
-No meio das duas colunas já houve um fio tracejado com sombra, e depois uma
-fita de marca-página. Os dois caíram pelo mesmo motivo: eram **coisas postas
-no meio da tela**, sem explicação física. A fita ainda por cima tinha cara de
-gerada.
+O meio foi reclamado três vezes: fio tracejado, fita, e depois um vinco fino
+demais. O que vale é a **página mergulhando**: escuro fundo no vinco, subindo
+em curva por um quarto da página, e uma **crista clara** onde o papel volta a
+olhar para cima. Mora na face e gira com ela. O `.ticket__lombo` abre o vão no
+alto e no pé, onde aparece couro.
 
-O que ficou é a **divisa de verdade** — a página curvando para dentro da
-lombada mais o fio onde o papel dobra:
-
-- ela mora **na face** (`.ticket__face::before`) e por isso **gira junto com
-  a folha**. A página que levanta leva o seu vinco, como papel de verdade;
-- atrás das folhas há a **calha da lombada** (`.ticket__livro::before`), que
-  só aparece quando uma página levanta e descobre o fundo do livro. Ela leva
-  `translateZ(-1px)`: coplanar com as folhas num pai `preserve-3d` ela
-  brigaria por profundidade e piscaria.
-
-Medido atravessando a lombada: 244 de luminância na página, caindo suave até
-208 e um fio em 123 no vinco, simétrico dos dois lados. É esse perfil que faz
-ler como dobra em vez de borda.
-
-**Só acima de 720px**, onde o livro abre em duas páginas. Na página única não
-existe lombada no meio, e nada vai ali.
+Dos dois lados, `.livro__papel::before/::after` são o miolo de folhas: a pilha
+da direita afina e a da esquerda engrossa a cada virada (`--folhas-esq/dir`).
 
 ### Três coisas que não dá para mexer sem quebrar
 

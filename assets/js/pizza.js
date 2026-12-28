@@ -85,12 +85,14 @@
     };
   }
 
-  function montar(nome, ing) {
+  // esfiha: a mesma massa aberta, so que pequena — cabe pouca coisa em cima
+  // e cada peca aparece maior
+  function montar(nome, ing, esfiha) {
     var sabor = lerSabor(ing, nome), sorte = semente(nome), pecas = [];
     var n = sabor.ingredientes.length;
     sabor.ingredientes.forEach(function (id, k) {
       var f = FEITIO[id];
-      var quantas = Math.max(5, Math.round(f[1] * (n === 1 ? 1 : n === 2 ? .74 : n === 3 ? .58 : .46)));
+      var quantas = Math.max(5, Math.round(f[1] * (n === 1 ? 1 : n === 2 ? .74 : n === 3 ? .58 : .46) * (esfiha ? .34 : 1)));
       var fase = sorte() * 6.283;
       for (var i = 0; i < quantas; i++) {
         // girassol: espalha por igual sem fileira aparente
@@ -99,7 +101,7 @@
         r = Math.max(0, r + (sorte() - .5) * .05);
         pecas.push({
           id: id, x: Math.cos(a) * r, y: Math.sin(a) * r,
-          lado: f[0] * (.9 + sorte() * .22), giro: sorte() * 6.283,
+          lado: f[0] * (.9 + sorte() * .22) * (esfiha ? 1.75 : 1), giro: sorte() * 6.283,
           camada: f[2], vez: k / n + (i / quantas) / n
         });
       }
