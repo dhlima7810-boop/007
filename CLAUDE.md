@@ -373,10 +373,12 @@ A abertura antiga (a esquina à noite, a lua virando logo) foi **trocada a
 pedido do dono**: "feia, e sem conexão com o site". Não volte com ela. A regra
 que ficou: **o que aparece na abertura fica no site**. Nada entra só para sair.
 
-Na chegada, sem precisar rolar, ~4,4s:
+Na chegada, sem precisar rolar, ~6,2s:
 
 1. **O balcão amarelo**, com PIZZA escrita em molho.
-2. **A bola de massa** cai e abre no disco, já no lugar da pizza do palco.
+2. **A bola de massa** cai inteira, levanta farinha e é **aberta em três
+   apertos**, deitada no balcão, com marca de dedo e beirada torta. Aberta, ela
+   **se levanta** e fica de frente, no lugar da pizza do palco (pedido do dono).
 3. **O molho** entra, passa da borda e **toma a tela**: o vermelho do palco é
    esse molho. Por onde ele passa, a palavra vira amarela.
 4. **O queijo** derrete do meio para a borda, que assa junto, e **a calabresa**
@@ -389,6 +391,11 @@ O cabeçalho, com logo e telefone, está visível desde o primeiro instante.
 
 - `feito` guarda números de 0 a 1; a linha do tempo move, `pintarFeitura()` e
   `pintarPoca()` desenham. As formas moles saem de `onda()` e `mole()`.
+- A massa deitada é `pintarMassa()`: tudo no próprio canvas, com fatias
+  empilhadas para dar corpo, e não um `rotationX` no elemento. Assim o
+  `#feitura` só leva `y` na queda, e a poça pode medir o centro dele a qualquer
+  hora. `abre` é o raio, `torto` a beirada, `dedos` o aperto, `pe` o levantar,
+  `giro` a volta. No fim valem 1, 0, 0, 1 e 0, que é a pizza do palco.
 - A poça e a palavra amarela usam **a mesma beirada**: um `path` no SVG e um
   `clip-path: path()` na palavra. Mudou uma, muda a outra.
 - `#feitura` é um canvas plano. Parado no alto é ele que se vê, porque é mais

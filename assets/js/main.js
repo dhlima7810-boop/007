@@ -853,7 +853,7 @@
   var amarela = cena.querySelector('.palavrao--1');
   var poca = document.querySelectorAll('#abrePoca path');
   // tudo de 0 a 1; quem move e a linha do tempo, quem desenha e pintarFeitura
-  var feito = { bola: 0, abre: 0, molho: 0, queijo: 0, pecas: 0, poca: 0 };
+  var feito = { bola: 0, abre: 0, torto: 1, dedos: 0, po: 0, pe: 0, giro: 0, molho: 0, queijo: 0, pecas: 0, poca: 0 };
   var ing = {};
 
   // contorno mole: raios em volta de um centro, ligados por curvas
@@ -890,24 +890,113 @@
     }).join('');
   }
 
+  /* A massa no balcao. Deitada, ela e vista de lado: o disco achata para
+     .36 da altura e ganha corpo com fatias empilhadas, da base escura ao topo
+     claro. `abre` e o raio, `torto` a beirada irregular de quem ainda esta
+     sendo aberta, `dedos` a marca do ultimo aperto, `pe` o quanto ja levantou. */
+  var DEITADA = .37;
+  function pintarMassa(g, L) {
+    var R = L / 2, angulo = DEITADA + (Math.PI / 2 - DEITADA) * feito.pe;
+    var visto = Math.sin(angulo), lado = Math.cos(angulo) / Math.cos(DEITADA);
+    var chao = R + L * .17 * (1 - feito.pe) - L * .05 * Math.sin(Math.PI * feito.pe);
+    var raio = L * (.17 + .33 * feito.abre), gordo = Math.pow(1 - feito.abre, 1.4);
+    var alto = L * (.02 + .15 * gordo) * lado, aperto = Math.min(1, feito.abre / .3), i, h, k, a, x, y;
+
+    // sombra no balcao, que some quando ela levanta
+    if (feito.pe < 1) {
+      // a tela acaba em R: sombra maior que isso apareceria cortada
+      k = Math.min(R, raio * (feito.abre > 0 ? 1.16 : .4 + .5 * feito.bola));
+      g.save();
+      g.globalAlpha = (1 - feito.pe) * feito.bola;
+      g.translate(R, chao + L * .03); g.scale(1, visto);
+      var s = g.createRadialGradient(0, 0, k * .5, 0, 0, k);
+      s.addColorStop(0, 'rgba(90,40,0,.5)'); s.addColorStop(1, 'rgba(90,40,0,0)');
+      g.fillStyle = s; g.fillRect(-k, -k, k * 2, k * 2);
+      g.restore();
+    }
+
+    if (feito.abre > 0) {
+      var raios = [];
+      for (i = 0; i < 36; i++) {
+        a = i / 36 * Math.PI * 2;
+        raios.push(raio * (1 + feito.torto * aperto * (.055 * Math.sin(2 * a + .8) + .05 * Math.sin(3 * a + feito.abre * 5) + .03 * Math.sin(5 * a + 1.7))));
+      }
+      var beira = new Path2D(mole(raios, 0, 0)), n = Math.max(2, Math.ceil(alto / 3));
+      g.save();
+      g.globalAlpha = Math.min(1, aperto * 1.5);
+      function assentar3d(h) {
+        // a massa gorda e uma cupula; aberta, um disco de lado reto
+        k = (1 - gordo * (1 - Math.sqrt(1 - .82 * h * h))) * .975;
+        g.translate(R, chao - alto * h); g.scale(k, k * visto); g.rotate(feito.giro * Math.PI / 180);
+      }
+      if (lado > .01) {
+        for (i = 0; i <= n; i++) {
+          h = i / n;
+          g.save(); assentar3d(h);
+          g.fillStyle = 'rgb(' + Math.round(186 + 58 * h) + ',' + Math.round(142 + 78 * h) + ',' + Math.round(88 + 92 * h) + ')';
+          g.fill(beira); g.restore();
+        }
+      }
+      // o topo: a borda so aparece quando a massa ja esta aberta
+      g.save(); assentar3d(1); g.scale(1 / .975, 1 / .975);
+      if (feito.torto > .002) { g.clip(beira); }
+      g.globalAlpha *= Math.min(1, Math.max(0, (feito.abre - .4) / .45));
+      a = raio * 1.02 + raio * .06 * feito.torto;
+      if (feito.torto <= .002) { a = raio; }
+      g.rotate(42 * Math.PI / 180);
+      g.drawImage(ing.crua, -a, -a, a * 2, a * 2);
+      g.restore();
+      // luz no alto da massa gorda, e as marcas de quem esta apertando
+      if (feito.pe < 1) {
+        g.save(); assentar3d(1); g.clip(beira);
+        k = g.createRadialGradient(-raio * .2, -raio * .35, 0, 0, 0, raio);
+        k.addColorStop(0, 'rgba(255,252,240,' + (.15 + .5 * gordo) * (1 - feito.pe) + ')'); k.addColorStop(1, 'rgba(255,236,205,0)');
+        g.fillStyle = k; g.fillRect(-raio * 1.2, -raio * 1.2, raio * 2.4, raio * 2.4);
+        for (i = 0; i < 8 && feito.dedos > .01; i++) {
+          a = i * .785 + feito.abre * 4; x = Math.cos(a) * raio * .58; y = Math.sin(a) * raio * .58; h = raio * .2;
+          k = g.createRadialGradient(x, y, 0, x, y, h);
+          k.addColorStop(0, 'rgba(120,72,24,' + .5 * feito.dedos + ')'); k.addColorStop(.7, 'rgba(120,72,24,' + .2 * feito.dedos + ')'); k.addColorStop(1, 'rgba(120,72,24,0)');
+          g.fillStyle = k; g.fillRect(x - h, y - h, h * 2, h * 2);
+        }
+        g.restore();
+      }
+      g.restore();
+    }
+
+    // a bola: cai inteira, achata no primeiro aperto e vira o corpo acima
+    if (feito.bola > 0 && aperto < 1) {
+      g.save();
+      g.globalAlpha = 1 - Math.max(0, (aperto - .55) / .45);
+      x = L * .33 * (1 + .42 * aperto); y = L * .33 * (1 - .38 * aperto);
+      g.drawImage(ing.pecas, 224, 0, 224, 224, R - x / 2, chao + L * .055 - y, x, y);
+      g.restore();
+    }
+
+    // a farinha que sobe quando a bola bate
+    if (feito.po > 0 && feito.po < 1) {
+      g.save(); g.fillStyle = '#fffaf0';
+      for (i = 0; i < 34; i++) {
+        a = i * 2.39996; h = .35 + (i * 37 % 65) / 100; k = .34 + .66 * feito.po;
+        x = R + Math.cos(a) * L * .47 * (.5 + h / 2) * k;
+        y = chao + Math.sin(a) * L * .15 * (.5 + h / 2) * k - Math.sin(Math.PI * feito.po) * L * .13 * h;
+        g.globalAlpha = .85 * (1 - feito.po);
+        g.beginPath(); g.arc(x, y, L * (.003 + .007 * (i * 53 % 100) / 100) * (1 + feito.po), 0, 7); g.fill();
+      }
+      g.restore();
+    }
+  }
+
   function pintarFeitura() {
-    var L = feitura.width, R = L / 2, g = fctx, s;
+    var L = feitura.width, R = L / 2, g = fctx;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.globalAlpha = 1;
     g.clearRect(0, 0, L, L);
+    if (!ing.pronto) { return; }
+    // com o molho por cima inteiro, a massa crua ja nao se ve
+    if (feito.molho < 1) { pintarMassa(g, L); }
+    if (feito.molho <= 0) { return; }
     // 42 graus: a posicao em que a pizza esta no quadro 00 do 3D
-    g.translate(R, R); g.rotate(42 * Math.PI / 180); g.translate(-R, -R);
-    // a bola de massa, que achata enquanto o disco abre
-    if (ing.pecas && feito.bola > 0 && feito.abre < .5) {
-      s = L * (.3 + feito.abre * .7);
-      g.globalAlpha = Math.min(1, feito.bola * 3) * (1 - feito.abre * 2);
-      g.drawImage(ing.pecas, 224, 0, 224, 224, R - s / 2, R - s / 2, s, s);
-    }
-    if (!ing.crua || feito.abre <= 0) { return; }
-    s = L * (.3 + feito.abre * .7);
-    g.globalAlpha = Math.min(1, feito.abre * 4);
-    g.drawImage(ing.crua, R - s / 2, R - s / 2, s, s);
-    g.globalAlpha = 1;
+    g.translate(R, R); g.rotate((42 + feito.giro) * Math.PI / 180); g.translate(-R, -R);
     // molho e queijo crescem do meio; no fim a borda ja assou junto
     [['molho', feito.molho], ['mussa', feito.queijo]].forEach(function (c) {
       if (!ing[c[0]] || c[1] <= 0) { return; }
@@ -957,20 +1046,32 @@
   gsap.set(amarela, { clipPath: "path('M0 0Z')" });
   abertura
     .from('.palavrao--molho span', { yPercent: 130, rotation: 14, duration: 1, stagger: .06 }, 0)
-    .to(feito, { bola: 1, duration: .8 }, .32)
-    .from(feitura, { y: function () { return -window.innerHeight * .8; }, duration: .8, ease: 'power3.in' }, .32)
-    .from('.produto__sombra', { scale: .1, opacity: 0, duration: 1.1 }, 1.05)
-    .to(feito, { abre: 1, duration: 1.1 }, 1.1)
-    .to(feito, { molho: 1, duration: 1, ease: 'power3.inOut' }, 1.35)
+    // a bola cai no balcao
+    .to(feito, { bola: 1, duration: .7, ease: 'power3.in' }, .32)
+    .from(feitura, { y: function () { return -window.innerHeight * .85; }, duration: .7, ease: 'power3.in' }, .32)
+    .to(feito, { po: 1, duration: 1.2 }, 1.02)
+    // tres apertos abrem a massa, com um quarto de volta entre um e outro
+    .to(feito, { abre: .36, duration: .6, ease: 'power3.out' }, 1.02)
+    .to(feito, { abre: .7, duration: .6, ease: 'power3.out' }, 1.56)
+    .to(feito, { abre: 1, duration: .7, ease: 'power3.out' }, 2.1)
+    .fromTo(feito, { giro: -270 }, { giro: -200, duration: .6, ease: 'power3.inOut' }, 1.3)
+    .to(feito, { giro: -130, duration: .6, ease: 'power3.inOut' }, 1.9)
+    .fromTo(feito, { dedos: 1 }, { dedos: 0, duration: .6, ease: 'power3.in', immediateRender: false }, 1.02)
+    .fromTo(feito, { dedos: 1 }, { dedos: 0, duration: .6, ease: 'power3.in', immediateRender: false }, 1.63)
+    .fromTo(feito, { dedos: 1 }, { dedos: 0, duration: .6, ease: 'power3.in', immediateRender: false }, 2.24)
+    .to(feito, { torto: 0, duration: .9, ease: 'power3.inOut' }, 1.95)
+    // aberta, ela se levanta e fica de frente
+    .to(feito, { pe: 1, duration: .95, ease: 'power3.inOut' }, 2.7)
+    .to(feito, { giro: 0, duration: 2.6, ease: 'power3.out' }, 2.75)
+    .from('.produto__sombra', { scale: .3, opacity: 0, duration: 1, ease: 'power3.out' }, 3.1)
+    .to(feito, { molho: 1, duration: 1, ease: 'power3.inOut' }, 3.2)
     // o molho passa da borda e vira o palco
-    .to(feito, { poca: 1, duration: 2, ease: 'power3.inOut', onUpdate: pintarPoca }, 1.6)
-    .to(feito, { queijo: 1, duration: 1, ease: 'power3.inOut' }, 2.05)
-    .to(feito, { pecas: 1, duration: 1.3, ease: 'power3.out' }, 2.5)
-    .from('.soltos[data-so="calabresa"]', { scale: .1, opacity: 0, transformOrigin: '50% 62%', duration: 1.4 }, 2.6)
-    // uma volta so, do comeco ao fim
-    .fromTo(feitura, { rotation: -200 }, { rotation: 0, duration: 3.1, ease: 'power3.out' }, 1.1)
-    .from('.palco__texto > *', { y: 30, opacity: 0, duration: 1, stagger: .1 }, 3)
-    .from('.troca__sabor', { y: 40, opacity: 0, duration: 1, stagger: .08 }, 3.1);
+    .to(feito, { poca: 1, duration: 2, ease: 'power3.inOut', onUpdate: pintarPoca }, 3.5)
+    .to(feito, { queijo: 1, duration: 1, ease: 'power3.inOut' }, 3.9)
+    .to(feito, { pecas: 1, duration: 1.3, ease: 'power3.out' }, 4.35)
+    .from('.soltos[data-so="calabresa"]', { scale: .1, opacity: 0, transformOrigin: '50% 62%', duration: 1.4 }, 4.45)
+    .from('.palco__texto > *', { y: 30, opacity: 0, duration: 1, stagger: .1 }, 4.85)
+    .from('.troca__sabor', { y: 40, opacity: 0, duration: 1, stagger: .08 }, 4.95);
   abertura.eventCallback('onUpdate', pintarFeitura);
   cena.classList.add('pronta');
 
