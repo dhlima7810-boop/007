@@ -136,6 +136,8 @@ pizza peça por peça; arrastar não, porque a vizinha já chega pronta.
 
 - **Fotos da casa** (fachada, salão, pizza na caixa): reais, da pizzaria. A
   fachada à noite aparece na abertura, que some, e em "Onde estamos".
+  Os cartazes das janelas, nas duas fotos da fachada, estão **desfocados de
+  propósito** (pedido do dono): traziam preço antigo. Não volte à foto original.
 - **Pizzas, ingredientes, queijo, letreiro, esfihas, copos e caixa**: gerados
   por IA (com o sim do dono) e, na sequência do palco, renderizados em 3D no
   Blender. O rodapé diz "imagens ilustrativas" — **não tire essa linha**.
