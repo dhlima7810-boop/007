@@ -33,7 +33,7 @@ folha de estilo. Então toda entrada em GSAP que mexa em `x`, `y`, `scale` ou
 `rotation` de um elemento que **também tem hover que move** precisa terminar
 com `clearProps: 'transform'`. Sem isso o hover simplesmente não acontece:
 o carimbo não levanta, a linha do cardápio não rasga, e nada no console avisa.
-Vale hoje para `.carimbo`, `.carimbo__dia` e tudo que passa por
+Vale hoje para `.carimbo__fotos`, `.acao__palavra` e tudo que passa por
 `entrarEmGrupo`.
 
 ### Tempo e curva
@@ -62,78 +62,99 @@ Em tween preso ao scroll a `duration` só normaliza o mapa: quem manda na
 posição é o scroll. Ainda assim escreva um valor de 0.6s para cima, para o
 arquivo não ter número curto que confunda na próxima leitura.
 
-## Composição da página
+## O conceito
 
-A estrutura veio da referência que o dono mandou (o site da Tripletta),
-recomposta com conteúdo e cores da Pizza Mia:
+O dono achou o site "feio e raso" e pediu para refazer **tudo**, no espírito
+de site conceito: mesma casa, mesmos fatos, mundo visual novo. O que vale hoje:
 
-1. **Wordmark gigante** no topo, ocupando a largura toda da tela, sobre a
-   foto da fachada à noite. O nome é o hero, e é a coisa mais visível da
-   página — não encolha. Abaixo dele vêm os dois botões e mais nada: o
-   parágrafo que existia ali foi retirado de propósito.
-2. **As quatro ações** logo abaixo: Rodízio, Para viagem, Disk pizza, Onde
-   fica. Palavra enorme + seta, com faixa de cor sangrando de ponta a ponta
-   no hover. É por aqui que a pessoa escolhe o que quer, antes de qualquer
-   outra coisa — não mexa na ordem sem motivo.
-3. **Letreiro** amarelo em movimento.
-4. Seções de conteúdo em **bandas alternadas** (`.secao--banda` = `tinta-2`).
-5. **Wordmark de novo** no rodapé, fechando o livro.
+**A matéria é queijo derretido.** O que separa uma seção da outra escorre, o
+nome no rodapé é de massa com molho e queijo, e a página abre com uma pizza
+inteira em 3D na frente de uma palavra do tamanho da tela.
 
-### Caixa alta em tudo
+1. **O palco** (`#hero`, 520svh com um miolo `sticky`). A palavra PIZZA, a
+   pizza girando, os ingredientes em profundidades diferentes. Rolando: a pizza
+   vai para o lado e entram **as quatro ações** (Rodízio, Para viagem, Disk
+   pizza, Onde fica); ela volta ao meio, sobe o **MIA**, e uma fatia sai
+   puxando queijo. As duas palavras juntas são o nome da casa.
+2. **O forno** (`#sabores`): escolher qualquer uma das 75 pizzas e ver montar.
+3. **A semana**, em amarelo, um cartão de cor sólida por dia com a comida
+   saltando para fora. **Letreiro** fechando a seção.
+4. **O cardápio**, o livro de couro, sobre creme.
+5. **A casa** (`#noite`), as três fotos presas na tela.
+6. **Onde estamos**, na cor do sabor escolhido, e o **rodapé** com o letreiro
+   de massa, onde a logo pousa.
 
-**Todo título, nome, rótulo e botão do site é maiúsculo.** Wordmark do hero,
-as quatro ações, títulos de seção, nomes do cardápio, sabores e preços,
-carimbo "HOJE", wordmark do rodapé, links do menu. Não existe mais exceção
-em caixa baixa — a regra anterior, que reservava minúsculo ao wordmark,
-caiu a pedido do dono.
+### Todo o palco é função do scroll
 
-A caixa vem sempre de `text-transform` no CSS, **nunca** de texto escrito em
-maiúsculo no HTML. O JSON-LD é gerado lendo o próprio HTML: se o texto for
-gravado em caixa alta, os dados estruturados saem gritando.
+`rolagem` é uma linha do tempo só, com `scrub`, de dez unidades. O quadro da
+pizza (`estado.p`), a palavra, as ações: tudo sai do progresso. Descer avança,
+subir volta, parar para — testado comparando os pixels do canvas na ida e na
+volta. Não ponha `play()` nem estado acumulado ali.
 
-Parágrafos de corpo continuam em caixa de frase. "Tudo em maiúsculo" vale
-para a tipografia de display e os rótulos; um parágrafo inteiro em caixa
-alta não se lê.
+As quatro ações moram dentro do palco preso, então **a âncora `#acoes` não é
+uma altura na página, é um ponto da linha do tempo**: `irNoPalco(.5)`. O foco
+do teclado faz o mesmo caminho (`focusin`).
 
-Quando chegarem mais fotos, as quatro ações podem receber uma foto cada,
-que cresce no hover no lugar da faixa de cor. Hoje não dá: cada foto já
-aparece uma vez e não sobra nenhuma.
+Quem anima o quê, para dois tweens não brigarem pelo mesmo elemento:
+`#produto` e `.palavrao` são da rolagem; `.produto__inclina` é da abertura e do
+ponteiro; o `canvas` é da abertura e da troca de sabor; cada `.solto` é da
+rolagem e o grupo `.soltos` é da abertura, da troca e do ponteiro.
 
-## Sistema visual — "Fachada"
+### O sabor repinta o palco
 
-A paleta e a tipografia vêm do sistema **Fachada**, construído a partir do
-prédio amarelo e vermelho da esquina. Os tokens estão no `:root` do
-`style.css`.
+`--mundo`, `--mundo-2`, `--palavra` e `--sobre` moram no `:root` e quem os move
+é o GSAP. Quatro sabores: calabresa (vermelho da fachada, o padrão), marguerita
+(verde), portuguesa (amarelo), sensação (chocolate e rosa). A tabela está em
+`SABORES`, na §8 do `main.js`. Sabor novo no palco pede a sequência de quadros,
+o `mini.webp`, as cores e o bloco `.soltos` no HTML — e só pode soltar no ar
+ingrediente que **aquele sabor leva no cardápio**.
 
-- **Display: Antonio**, não Anton. Mesmo desenho condensado, do mesmo autor,
-  mas com pesos intermediários. **Título em 600** (`--peso-titulo`), **rótulo
-  em 500** (`--peso-rotulo`). Todo uso de `var(--display)` precisa declarar um
-  dos dois — sem isso o navegador cai no 400 e a página fica desuniforme.
-- **Vermelho é só para pedir** (telefone, disk pizza). **Amarelo é para
-  navegar** (`.botao--chunky`, pílula de borda grossa). Não inverta.
-- **Carimbo do dia**: na seção da semana, cada dia tem uma pílula torta que
-  gira entre amarelo, vermelho e papel. A cor marca o dia, não hierarquia.
-  Não espalhe essa rotação em qualquer lista — ela vale ali e nas cenas de
-  "Uma noite aqui", e só.
-- **Itálico é exceção**: só o carimbo "HOJE", que fica torto e itálico sobre
-  o dia de hoje. A caixa, mesmo ali, é alta.
-- **Cardápio**: é um cardápio de verdade, não uma nota. Fechado, uma capa de
-  **couro marrom espessa, com o ouro na ponta** e a logo no centro; aberto,
-  folhas de papel com a **divisa da lombada** entre as duas páginas e a
-  assinatura da casa no pé. A borda serrada de comprovante **saiu**: folha de
-  cardápio não é cupom rasgado.
-- **Encostar num sabor rasga a linha**: a linha inclina, desloca e abre
-  embaixo uma faixa serrada. Vale para **todos os 111 itens**, não só para as
-  pizzas. É hover de estado, feito em CSS — não gaste GSAP com isso.
-- **Preço em `tabular-nums`, não em monoespaçada.** A monoespaçada alinhava
-  as colunas mas era larga demais: `R$ 58,00` comia a linha no celular e o
-  nome do sabor quebrava em duas. `font-variant-numeric: tabular-nums` na
-  fonte do corpo dá o mesmo alinhamento numa largura bem menor.
-- **O cardápio recorta o que sai dele** (`overflow:hidden`). A folha girando
-  em `rotationY` transborda a caixa e empurra o documento: sem o recorte isso
-  abria **36px de rolagem horizontal de verdade** entre 600 e 719px — faixa
-  que uma varredura de larguras "redondas" não pega. Varra de 20 em 20px.
-- **Raio pequeno** (4–8px) e pílula. Não voltar para raio grande nem sombra.
+### As 75 pizzas são montadas, não fotografadas
+
+`assets/js/pizza.js` lê o texto de ingredientes do próprio cardápio e monta a
+pizza com recortes. **Não existe lista de receitas**: mudou o cardápio, mudou a
+pizza. O sorteio tem semente no nome, então o mesmo sabor dá sempre a mesma
+pizza. Ingrediente novo no cardápio que não esteja em `PALAVRAS` simplesmente
+não aparece na pizza — acrescente a palavra e a célula em `ingredientes.webp`.
+
+O mesmo montador serve o forno, a esteira, a **prova** (a pizza que aparece ao
+encostar num sabor do livro) e as texturas do Blender. A prova aparece sobre a
+outra página, nunca em cima do preço que se está lendo, não recebe ponteiro e
+**não vira a página**.
+
+### Imagens: o que é real e o que não é
+
+- **Fotos da casa** (fachada, salão, pizza na caixa): reais, da pizzaria. A
+  fachada à noite aparece na abertura, que some, e em "Onde estamos".
+- **Pizzas, ingredientes, queijo, letreiro, esfihas, copos e caixa**: gerados
+  por IA (com o sim do dono) e, na sequência do palco, renderizados em 3D no
+  Blender. O rodapé diz "imagens ilustrativas" — **não tire essa linha**.
+- A receita para refazer tudo está em `ferramentas/`.
+
+### Caixa alta
+
+Todo título, nome, rótulo e botão é maiúsculo, **por `text-transform`**, nunca
+escrito assim no HTML: o JSON-LD é gerado lendo o HTML e sairia gritando.
+Parágrafo continua em caixa de frase, e também a frase do palco e os nomes
+curtos da esteira e da troca de sabor.
+
+## Sistema visual
+
+- **Display: Bagel Fat One.** Gorda, mole, cara de massa, e com o mesmo Z
+  ondulado da logo. Tem um peso só. Os acentos dela passam da altura da linha:
+  é por isso que `.linha` tem recuo em cima.
+- **O cardápio guarda a Antonio** (`--impresso`): ele é um impresso, e foi
+  aprovado assim.
+- **Vermelho é só para pedir.** Dentro do palco, que já é vermelho, o botão de
+  pedir inverte para branco com letra vermelha.
+- **Itálico é exceção**: só o carimbo "HOJE".
+- Uma cor sólida por seção, sem degradê decorativo. Raio de 26px nos cartões e
+  nas fotos; pílula em botão.
+- **Preço em `tabular-nums`** no cardápio, não em monoespaçada.
+- **Encostar num sabor do cardápio rasga a linha.** Vale para os 111 itens. É
+  hover em CSS, não gaste GSAP com isso.
+- **O cardápio recorta o que sai dele** (`overflow:hidden`): sem isso a folha
+  girando abre rolagem horizontal entre 600 e 719px. Varra de 20 em 20px.
 
 ## O cardápio: a capa que abre e o livro
 
@@ -351,33 +372,26 @@ Capa e paginação são montadas em JS **de propósito**. Sem JS, sem GSAP ou so
 aparece de uma vez. São conforto, nunca suporte.
 
 
-## Abertura: a lua vira a logo
+## Abertura: a lua vira a logo, e a cor nasce de trás dela
 
-Na chegada, sem precisar rolar, roda uma sequência de ~5,5s:
+Na chegada, sem precisar rolar, ~5s:
 
-1. **A câmera sobe** pela foto da fachada — animando o `object-position` da
-   imagem, de `50% 76%` (calçada) para `50% 42%` (céu).
-2. **A lua cheia desce** para dentro do quadro e acende.
-3. **O morph**: o disco da lua apaga enquanto a face da logo acende, no mesmo
-   lugar e no mesmo tamanho. Não é morph nenhum — são duas faces do mesmo
-   elemento `#lua`, e as duas são bolas. É por isso que funciona.
-4. **O voo**: a logo formada vai até a vaga do cabeçalho e cruza com a
-   `.marca__logo` de verdade num cross-fade de 0.6s, no mesmo ponto e tamanho.
+1. A noite na esquina, com a câmera subindo (`yPercent` da foto ampliada a
+   1,36 — a sobra é o que impede fresta).
+2. A lua desce e acende.
+3. **O morph**: disco e logo são duas faces do mesmo `#lua`, uma apaga
+   enquanto a outra acende.
+4. **A cor**: um círculo abre de trás da logo e toma a tela. É o palco inteiro
+   recortado por `clip-path`. No fim ele vira `none`.
+5. **O voo** até a vaga do cabeçalho, enquanto a pizza sobe de baixo como a
+   lua desceu de cima.
 
-**A câmera sobe pelo `object-position`, não deslocando `.hero__media`.** O
-transbordo desse elemento é de 4%; empurrá-lo para baixo abriria fresta preta
-no topo. Mexendo no enquadramento dentro do mesmo retângulo não há fresta
-possível — e também não há briga com o parallax da seção 9, que escreve
-`yPercent` no mesmo elemento.
-
-**A regra que não pode cair: existe uma logo só.** O dono rejeitou
-explicitamente uma cópia caindo ao lado da logo do cabeçalho. `#lua` e
-`.marca__logo` nunca podem estar visíveis ao mesmo tempo em **lugares
-diferentes**. No mesmo ponto, durante o cross-fade, é o projeto.
+**A regra que não pode cair: existe uma logo só.** `#lua` e `.marca__logo`
+nunca podem estar visíveis ao mesmo tempo em **lugares diferentes**. No mesmo
+ponto, durante o cross-fade, é o projeto.
 
 A lua é enfeite: não recebe ponteiro, não entra na árvore de acessibilidade e
-some inteira sem GSAP ou sob `prefers-reduced-motion`. **Nunca ponha
-informação nela.**
+some inteira sem GSAP ou sob `prefers-reduced-motion`.
 
 ### A abertura tem de ser pulável
 
@@ -407,10 +421,9 @@ dá 2160 — seis voltas exatas. Mexeu nos graus de uma queda, acerte o pouso.
 bamboleio e o pouso disputariam o `x` do mesmo elemento e a logo nunca
 chegaria no alvo.
 
-**Onde ela para é ao lado do texto**, encostada no "MIA". O retângulo do
-`<p class="wordmark">` é a largura do **contêiner**, não a do texto — por ele
-a logo pousava lá na margem, longe do nome. Um `Range` sobre o conteúdo
-devolve a caixa do texto de verdade.
+**Onde ela para é ao lado do letreiro**, no espaço de 18% que a imagem deixa à
+direita. A imagem é recortada rente às letras, então o retângulo dela é a caixa
+do nome; o `yPercent` da entrada do letreiro é descontado na conta.
 
 O alvo do pouso é calculado para o **scroll máximo**, não para onde o rodapé
 está no instante do tween. E o centro natural da logo sai do retângulo menos
@@ -423,9 +436,8 @@ isso que faz a queda ler como queda.
 
 ### A vaga se fecha por transform, nunca por layout
 
-Quando a logo sai, o texto "PIZZA MIA" **desliza por `transform`** até o lugar
-onde ela estava — os 36px da logo mais o `gap` do `.marca`, lidos do próprio
-elemento em vez de escritos à mão.
+Quando a logo sai, o texto "PIZZA MIA" **desliza por `transform`** e o fundo da
+pílula encolhe por `clip-path` (`--fecha`), os dois sem refluir nada.
 
 Não anime `width`, `margin` nem `gap` para fechar essa vaga. Qualquer um
 desses força o navegador a recalcular a caixa a cada quadro, e é exatamente
@@ -542,8 +554,8 @@ normal — e é compatível com a rede de segurança abaixo, que tira a classe.
 
 As três situações acima só valem **depois que o `main.js` consegue rodar** — e
 ele vem atrás de três `<script>` bloqueantes das libs. Se essas libs penderem
-(rede ruim, não falha instantânea), o CSS já escondeu a cortina do hero e todo
-`[data-entra]` sob `.js`, e não há quem reacenda: o hero fica preto e **o botão
+(rede ruim, não falha instantânea), o CSS já recortou o palco (`clip-path`) e escondeu
+`[data-entra]` sob `.js`, e não há quem reacenda: a tela fica na noite e **o botão
 do telefone fica invisível** durante toda a espera. Medido: com as libs
 penduradas 7s, opacidade 0 no CTA até o fim.
 
@@ -569,30 +581,17 @@ CARDÁPIO.
 `scrollY > 40` ou existe um `location.hash`. A conferência se repete no
 `load`, porque o navegador às vezes só restaura o scroll depois.
 
-### Subtítulo que aparece no hover
-
-Os subtítulos do cardápio (`.item__revela`) e das três cenas
-(`.noite__revela`) ficam invisíveis até o ponteiro chegar no nome. Três
-regras seguram isso de pé:
-
-1. O espaço fica **reservado desde o início** — anima-se `opacity` e
-   `transform`, nunca `max-height`. Crescer no hover empurraria a seção
-   inteira e a página pularia debaixo do mouse.
-2. Em tela sem ponteiro, `@media (hover:none)` deixa tudo aberto. Num
-   celular o gesto não existe, e o conteúdo não pode depender dele.
-3. Teclado chega junto: os blocos têm `tabindex="0"` e as regras respondem a
-   `:focus-visible` e `:focus-within` além de `:hover`.
-
-Leitor de tela lê os dois de qualquer jeito — `opacity:0` não esconde de
-tecnologia assistiva.
-
 ## Estrutura
 
 ```
 index.html            página única
 assets/css/style.css  estilos
+assets/js/pizza.js    o montador de pizzas (sem dependências)
 assets/js/main.js     Lenis + GSAP + ScrollTrigger
-assets/img/           fotos (cada foto aparece uma vez só no site)
+assets/img/           fotos da casa
+assets/img/pizza/     bases, ingredientes, queijo, letreiro
+assets/img/seq/       a pizza do palco, quadro a quadro, por sabor
+ferramentas/          como as imagens foram feitas (o site não usa)
 assets/vendor/        libs
 ```
 

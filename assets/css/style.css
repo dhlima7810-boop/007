@@ -1,92 +1,98 @@
 /* =========================================================
-   Pizza Mia
+   Pizza Mia — o conceito
 
-   Direção visual tirada dos benchmarks (Adobe Stock e afins):
-   superfície quase preta como padrão, tipografia contida, um
-   único acento vibrante, raios pequenos e hairlines no lugar
-   de sombra. O que envelhecia o site antigo era o contrário:
-   raio de 16px em tudo, sombra em todo card e fundo creme.
+   A materia deste site e queijo derretido. O que divide uma secao da
+   outra escorre, o letreiro do rodape e de massa, e quem abre a pagina
+   e uma pizza inteira, em 3D, na frente de uma palavra do tamanho da
+   tela. A cor de cada sabor repinta o palco: --mundo, --palavra e
+   --sobre moram no <html> e quem os move e o GSAP.
    ========================================================= */
 
 :root{
-  /* superfícies */
-  --tinta:#121010;
-  --tinta-2:#1a1716;
-  --tinta-3:#221d1b;
-  --papel:#f4efe6;
+  /* o mundo do sabor escolhido (nasce calabresa: o vermelho da fachada) */
+  --mundo:#d0121f;
+  --mundo-2:#8d0713;
+  --palavra:#ffc420;
+  --sobre:#fff6e3;
 
-  /* acentos: um vibrante (amarelo) e um de ação (vermelho) */
+  /* as cores fixas da casa */
+  --vinho:#3b060c;
+  --vinho-2:#560b13;
+  --noite:#160606;
+  --creme:#fff1d2;
+  --amarelo:#ffc420;
+
+  /* nomes antigos, usados pelo livro do cardapio e pelas paginas legais */
+  --tinta:#160606;
+  --tinta-2:#240a0c;
+  --tinta-3:#340f12;
+  --papel:#f4efe6;
   --acento:#ffc420;
   --acao:#e01230;
   --acao-2:#ff2444;
 
-  /* a capa do cardapio: couro e ouro */
   --couro:#3a2011;
   --couro-claro:#5a3620;
   --ouro:#c9a44a;
 
-  /* texto */
-  --txt:#f6f0e7;
-  --txt-2:#a2958a;
-  --txt-3:#6f645c;
-  --txt-escuro:#191413;
-  --txt-escuro-2:#6b5f55;
+  --txt:#fff6e3;
+  --txt-2:#d9b9a8;
+  --txt-3:#b8968a;
+  --txt-escuro:#2a0a08;
+  --txt-escuro-2:#6b4a3f;
 
-  /* traços */
-  --fio:rgba(246,240,231,.14);
-  --fio-forte:rgba(246,240,231,.3);
+  --fio:rgba(255,241,210,.16);
+  --fio-forte:rgba(255,241,210,.36);
 
-  /* raios pequenos: a cara "moderna" vem daqui */
   --r:4px;
   --r-md:8px;
+  --r-lg:26px;
   --r-pill:999px;
 
-  /* medidas */
-  --larg:1180px;
-  --gutter:clamp(1.25rem, 5vw, 3.5rem);
-  --sec-y:clamp(5.5rem, 11vw, 9.5rem);
-  --topo-h:68px;
+  --larg:1240px;
+  --gutter:clamp(1.25rem, 5vw, 4rem);
+  --sec-y:clamp(5.5rem, 11vw, 10rem);
+  --topo-h:76px;
 
   /* mesmas curvas do GSAP: expo.out e expo.inOut */
   --saida:cubic-bezier(.16,1,.3,1);
   --dupla:cubic-bezier(.87,0,.13,1);
 
-  /* Antonio: mesmo desenho condensado da Anton, do mesmo autor, mas com
-     pesos intermediarios. Titulo em 600, rotulo em 500 — a forma continua
-     reconhecivel e o texto fala em vez de gritar. */
-  --display:'Antonio', 'Arial Narrow', Impact, sans-serif;
+  /* Bagel Fat One: gorda, mole, cara de massa crua — e com o mesmo Z
+     ondulado da logo da casa. So tem um peso. */
+  --display:'Bagel Fat One', 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
+  /* o cardapio e um impresso: guarda a tipografia dele */
+  --impresso:'Antonio', 'Arial Narrow', Impact, sans-serif;
   --peso-titulo:600;
   --peso-rotulo:500;
   --corpo:'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
 
 html{
   /* o scroll é do Lenis — nada de scroll-behavior aqui */
   scroll-padding-top:var(--topo-h);
   -webkit-text-size-adjust:100%;
 }
-
 body{
   margin:0;
   font-family:var(--corpo);
-  font-size:clamp(1rem,.96rem + .2vw,1.0625rem);
-  line-height:1.6;
+  font-size:clamp(1rem,.96rem + .2vw,1.125rem);
+  line-height:1.55;
   color:var(--txt);
-  background:var(--tinta);
+  background:var(--noite);
   -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
 }
-
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-h1,h2,h3{margin:0;line-height:1.02;font-weight:400}
-p{margin:0}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1;font-weight:400}
+p,figure{margin:0}
 ol,ul{margin:0;padding:0;list-style:none}
 
 .faixa-util{width:min(100% - var(--gutter) * 2, var(--larg));margin-inline:auto}
-
 .so-leitor{
   position:absolute;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
@@ -96,455 +102,402 @@ ol,ul{margin:0;padding:0;list-style:none}
   background:var(--acao);color:#fff;padding:.75rem 1.25rem;
 }
 .pular:focus{left:0}
-:focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:2px}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px;border-radius:4px}
+.secao--amarela :focus-visible,.secao--creme :focus-visible{outline-color:var(--vinho)}
 
 /* ---------------- Tipografia ---------------- */
 .titulo{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  font-size:clamp(2.4rem,6.5vw,5rem);
-  text-transform:uppercase;
-  letter-spacing:.01em;
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(2.7rem,8.2vw,7.4rem);
+  line-height:.94;text-transform:uppercase;text-wrap:balance;
 }
-.rotulo{
-  display:flex;align-items:center;gap:.6rem;
-  font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--txt-2);
-}
-.rotulo__ponto{width:5px;height:5px;border-radius:50%;background:var(--acento);flex:none}
+.rotulo{font-weight:700;margin-bottom:.2rem}
 
-/* as letras sobem de dentro da janela */
-.linha{display:block;overflow:hidden;padding-bottom:.09em;margin-bottom:-.07em}
+/* as letras sobem de dentro da janela. O recuo de cima guarda os acentos,
+   que nesta fonte passam da altura da linha. */
+.linha{display:block;overflow:hidden;padding:.2em 0 .1em;margin:-.2em 0 -.06em}
 .linha__in{display:block}
-.linha__in--destaque{color:var(--acento)}
-.letra{display:inline-block;white-space:pre;will-change:transform}
+.letra{display:inline-block;white-space:pre}
 .palavra{display:inline-block;white-space:nowrap}
 
 /* ---------------- Botões ---------------- */
 .botao{
   display:inline-flex;align-items:center;justify-content:center;
-  padding:.95rem 1.7rem;border-radius:var(--r-pill);
-  font-weight:700;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;
-  text-decoration:none;border:1px solid transparent;
+  padding:1rem 1.7rem;border-radius:var(--r-pill);
+  font-weight:700;font-size:1rem;text-transform:uppercase;letter-spacing:.02em;
+  text-decoration:none;border:2px solid transparent;
   transition:background .25s var(--saida), border-color .25s var(--saida), color .25s var(--saida);
 }
+/* vermelho e so para pedir. No palco vermelho ele precisa de contorno
+   proprio, senao some no fundo. */
 .botao--acento{background:var(--acao);color:#fff}
-.botao--acento:hover{background:var(--acao-2)}
-.botao--fantasma{border-color:var(--fio-forte);color:var(--txt)}
-.botao--fantasma:hover{border-color:var(--acento);color:var(--acento)}
-
-/* Do sistema: pilula de borda grossa amarela para navegar. Vermelho
-   solido fica reservado para pedir — telefone e disk pizza. */
-.botao--chunky{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.08em;font-size:.88rem;
-  border:2px solid var(--acento);color:var(--acento);background:transparent;
-}
+.botao--acento:hover{background:#b90c25}
+.botao--chunky{border-color:var(--acento);color:var(--acento)}
 .botao--chunky:hover{background:var(--acento);color:var(--txt-escuro)}
 
 /* ---------------- Barra de progresso ---------------- */
 .progresso{
-  position:fixed;top:0;left:0;height:2px;width:100%;z-index:70;
+  position:fixed;top:0;left:0;height:4px;width:100%;z-index:70;
   background:var(--acento);transform:scaleX(0);transform-origin:left center;
 }
 
 /* ---------------- A lua que vira a logo ----------------
-   Abertura: a camera sobe pela fachada, a lua cheia desce para dentro do
-   quadro e troca de pele. O "morph" nao e morph nenhum: sao dois circulos
-   do mesmo tamanho, no mesmo lugar, um apagando enquanto o outro acende.
-   Formada, a logo voa para a vaga do cabecalho e cruza com a logo de
-   verdade ali — por isso nunca ha duas na tela.
-
-   z-index acima do topo: ela tem de pousar POR CIMA do cabecalho, senao
-   termina o voo atras do vidro fosco do `.topo` e chega embacada.
-
-   E enfeite: nao recebe ponteiro, nao entra na arvore de acessibilidade e
-   some inteira sem GSAP ou sob prefers-reduced-motion. Nenhuma informacao
-   mora aqui.
+   Dois circulos do mesmo tamanho no mesmo lugar, um apagando enquanto o
+   outro acende. Formada a logo, a cor do sabor nasce de tras dela e toma
+   a tela, e ela voa para a vaga do cabecalho. Enfeite puro.
    ------------------------------------------------------- */
 .lua{
-  display:none;
-  position:fixed;z-index:60;
-  top:11vh;left:14%;
-  width:clamp(96px,13vw,188px);aspect-ratio:1;
+  display:none;position:fixed;z-index:60;
+  top:18vh;left:50%;margin-left:calc(clamp(130px,17vw,240px) / -2);
+  width:clamp(130px,17vw,240px);aspect-ratio:1;
   pointer-events:none;will-change:transform;
 }
 .js .lua{display:block}
-@media (prefers-reduced-motion:reduce){ .lua{display:none !important} }
-
-.lua__disco,.lua__logo{
-  position:absolute;inset:0;width:100%;height:100%;
-  border-radius:50%;display:block;
-}
-/* luz fria, fora do centro, com halo — e uma lua, nao um circulo branco */
+.lua__disco,.lua__logo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
 .lua__disco{
   opacity:0;
-  background:radial-gradient(circle at 38% 33%,
-    #fffdf6 0%, #f4edda 44%, #d9ceb5 76%, #b7aa90 100%);
-  box-shadow:
-    0 0 0 1px rgba(255,253,246,.2),
-    0 0 38px rgba(255,248,224,.5),
-    0 0 115px rgba(255,240,200,.32),
-    0 0 230px rgba(255,236,186,.18);
+  background:radial-gradient(circle at 38% 33%, #fffdf6 0%, #f4edda 44%, #d9ceb5 76%, #b7aa90 100%);
+  box-shadow:0 0 38px rgba(255,248,224,.5),0 0 115px rgba(255,240,200,.32),0 0 230px rgba(255,236,186,.18);
 }
 .lua__logo{opacity:0;object-fit:cover}
 
-/* ---------------- Topo ---------------- */
-.topo{
-  position:sticky;top:0;z-index:50;
-  background:rgba(18,16,16,.72);
-  backdrop-filter:blur(14px) saturate(140%);
-  border-bottom:1px solid transparent;
-  transition:border-color .7s var(--saida), background .7s var(--saida);
+/* ---------------- Topo ----------------
+   Duas pilulas soltas por cima da pagina. O .topo nao recorta: a logo sai
+   dele caindo.
+   -------------------------------------- */
+.topo{position:sticky;top:0;z-index:50;height:var(--topo-h);pointer-events:none}
+.topo__inner{
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;height:100%;
+  width:calc(100% - clamp(1rem,3vw,3rem) * 2);
 }
-.topo.rolou{border-bottom-color:var(--fio);background:rgba(18,16,16,.92)}
-.topo__inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:var(--topo-h)}
+.topo__inner > *{pointer-events:auto}
 
-.marca{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:var(--txt)}
-.marca img{width:36px;height:36px;border-radius:50%;object-fit:cover;pointer-events:none}
-/* A logo do cabecalho nasce apagada sob .js e so acende no fim do voo da
-   lua. Sem isto ela pisca visivel entre o script do <head> e o main.js
-   (medido: ainda visivel aos 365ms) e so volta 5s depois. Mesmo contrato
-   do [data-entra]: sem .js — sem JS, libs caidas, movimento reduzido ou
-   rede de seguranca — ela aparece normal. */
-.js .marca__logo{opacity:0}
-.marca__nome{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  font-size:1.35rem;letter-spacing:.02em;text-transform:uppercase;
+.marca{
+  position:relative;isolation:isolate;
+  display:flex;align-items:center;gap:.6rem;
+  text-decoration:none;color:var(--txt);
+  padding:.4rem 1.2rem .4rem .45rem;
 }
+/* o fundo da pilula encolhe por clip-path quando a logo cai: nao reflui */
+.marca::before{
+  content:'';position:absolute;z-index:-1;inset:0;background:#2a0b0c;
+  clip-path:inset(0 calc(var(--fecha,0) * 1px) 0 0 round 99px);
+}
+.marca img{width:42px;height:42px;border-radius:50%;object-fit:cover;pointer-events:none}
+/* nasce apagada sob .js e so acende no fim do voo da lua. Sem .js — sem JS,
+   libs caidas, movimento reduzido, rede de seguranca — aparece normal. */
+.js .marca__logo{opacity:0}
+.marca__nome{font-family:var(--display);font-size:1.35rem;line-height:1;text-transform:uppercase}
 .marca__nome em{color:var(--acento);font-style:normal}
 
-.nav{display:flex;align-items:center;gap:2rem}
+.nav{display:flex;align-items:center;gap:.15rem;background:#2a0b0c;border-radius:var(--r-pill);padding:.35rem}
 .nav a{
-  color:var(--txt-2);text-decoration:none;font-weight:700;font-size:.76rem;
-  text-transform:uppercase;letter-spacing:.1em;
-  transition:color .25s var(--saida);
+  color:var(--txt);text-decoration:none;font-weight:700;font-size:.86rem;
+  text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;
+  padding:.62rem .85rem;border-radius:var(--r-pill);
+  transition:color .25s var(--saida), background .25s var(--saida);
 }
-.nav a:hover{color:var(--txt)}
-.nav__cta{
-  background:var(--acao);color:#fff !important;font-weight:700 !important;
-  border:1px solid transparent;border-radius:var(--r-pill);
-  padding:.55rem 1.15rem;
-}
-.nav__cta:hover{background:var(--acao-2);color:#fff !important}
+.nav a:hover{background:var(--creme);color:var(--txt-escuro)}
+.nav .nav__cta{background:var(--acao);color:#fff}
+.nav .nav__cta:hover{background:var(--acao-2);color:#fff}
 
 .menu-btn{
-  display:none;width:40px;height:34px;background:none;border:0;cursor:pointer;
+  display:none;width:50px;height:50px;background:#2a0b0c;border:0;border-radius:50%;cursor:pointer;
   flex-direction:column;justify-content:center;gap:7px;padding:0;
 }
-.menu-btn span{display:block;height:1.5px;width:22px;margin-inline:auto;background:var(--txt);transition:transform .7s var(--dupla), opacity .6s var(--dupla)}
-.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(4.25px) rotate(45deg)}
-.menu-btn[aria-expanded="true"] span:nth-child(2){transform:translateY(-4.25px) rotate(-45deg)}
+.menu-btn span{display:block;height:2.5px;border-radius:2px;width:22px;margin-inline:auto;background:var(--txt);transition:transform .7s var(--dupla)}
+.menu-btn[aria-expanded="true"] span:nth-child(1){transform:translateY(4.75px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:nth-child(2){transform:translateY(-4.75px) rotate(-45deg)}
 
-/* ---------------- Hero (foto parada) ---------------- */
-.hero{
-  position:relative;isolation:isolate;overflow:hidden;
-  min-height:100svh;min-height:100vh;
-  display:flex;align-items:flex-end;
-  padding-bottom:clamp(5rem,10vh,8rem);
+/* ---------------- O palco ----------------
+   O estado sem .js vem primeiro e e uma pagina composta e parada: palavra,
+   pizza, texto, acoes, empilhados. O palco preso so existe sob .js.
+   ----------------------------------------- */
+.palco{position:relative;margin-top:calc(var(--topo-h) * -1);background:var(--mundo);color:var(--sobre)}
+.palco__noite{display:none}
+.palco__cena{
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1.5rem;
+  padding:calc(var(--topo-h) + 1.5rem) var(--gutter) 4rem;text-align:center;
+  background:var(--mundo);
 }
-.hero__media{position:absolute;inset:-4% 0;z-index:-3;will-change:transform}
-.hero__media img{width:100%;height:100%;object-fit:cover;object-position:center 42%}
-.hero__veu{
-  position:absolute;inset:0;z-index:-2;
-  background:
-    linear-gradient(to top, rgba(18,16,16,.97) 4%, rgba(18,16,16,.78) 34%, rgba(18,16,16,.4) 72%),
-    linear-gradient(100deg, rgba(18,16,16,.86) 0%, rgba(18,16,16,.42) 55%, rgba(18,16,16,.14) 100%);
+.palavrao{
+  font-family:var(--display);text-transform:uppercase;white-space:nowrap;
+  font-size:30vw;line-height:.8;color:var(--palavra);user-select:none;
 }
-.hero__cortina{position:absolute;inset:0;z-index:-1;background:var(--tinta);opacity:0;pointer-events:none}
-.js .hero__cortina{opacity:1}
+.palavrao span{display:inline-block}
+.palavrao--2{display:none}
+.soltos,.troca{display:none}
+.produto{width:min(94vw,760px);margin-top:-12vw}
+.produto__inclina{position:relative}
+.produto__parado,.produto__tela{width:100%;height:auto}
+.produto__tela{position:absolute;inset:0;display:none}
+.produto__sombra{
+  position:absolute;left:14%;right:14%;top:74%;height:17%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(20,2,2,.62), rgba(20,2,2,.26) 58%, transparent);
+}
+.palco__texto{display:grid;gap:1rem;justify-items:center}
+.palco__lugar{font-weight:700}
+.palco__frase{font-family:var(--display);font-size:clamp(1.4rem,2.3vw,2.3rem);line-height:1.05;max-width:17ch;text-wrap:balance}
+/* aqui o botao de pedir inverte: fundo claro, letra vermelha. Vermelho
+   sobre o vermelho do palco nao se ve. */
+.palco .botao--acento{background:#fff;color:#b40a22}
+.palco .botao--acento:hover{background:var(--noite);color:#fff}
 
-.hero__inner{position:relative;z-index:1}
-.hero__rotulo{margin-bottom:clamp(1.25rem,3vh,2rem);color:var(--acento)}
-
-.marcaovo{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  font-size:clamp(3.7rem,23vw,21rem);
-  text-transform:uppercase;letter-spacing:-.005em;
-  line-height:.84;
-  color:var(--papel);
-  text-shadow:0 2px 70px rgba(0,0,0,.72);
-  margin-block:clamp(.5rem,2vh,1.5rem);
-}
-@media (min-width:860px){
-  /* as duas palavras lado a lado quando ha largura */
-  .marcaovo{display:flex;gap:.22em;align-items:baseline}
-}
-
-.hero__base{
-  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;
-  gap:2rem clamp(2rem,6vw,5rem);
-  margin-top:clamp(2rem,5vh,3.25rem);
-  padding-top:clamp(1.5rem,3vh,2.25rem);
-  border-top:1px solid var(--fio);
-}
-.hero__acoes{display:flex;flex-wrap:wrap;gap:.75rem}
-
-.rolar{
-  position:absolute;right:var(--gutter);bottom:1.75rem;z-index:2;
-  display:flex;align-items:center;gap:.8rem;
-  text-decoration:none;color:var(--txt-3);
-}
-.rolar__txt{font-size:.62rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--txt-2)}
-.rolar__trilho{
-  width:34px;height:1px;background:var(--fio-forte);position:relative;overflow:hidden;
-}
-.rolar__bola{position:absolute;inset:0;width:12px;background:var(--acento)}
-
-/* ---------------- As quatro ações ----------------
-   Quatro palavras enormes, cada uma com sua faixa de cor entrando por
-   tras no hover. Caixa alta como o resto do site; o que distingue este
-   bloco e o tamanho, nao a caixa.
-   ------------------------------------------------- */
-.acoes{border-top:1px solid var(--fio)}
+.acoes{width:min(100%,720px);text-align:left}
 .acao{
-  position:relative;display:grid;
-  grid-template-columns:auto 1fr auto;
-  align-items:center;gap:.5rem clamp(1rem,3vw,2.5rem);
-  width:min(100% - var(--gutter) * 2, var(--larg));margin-inline:auto;
-  padding:clamp(1.6rem,4vw,3rem) 0;
-  border-bottom:1px solid var(--fio);
-  text-decoration:none;color:var(--txt);
-  isolation:isolate;
+  position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 1.5rem;
+  padding:clamp(.7rem,2vh,1.3rem) 0;border-bottom:3px solid currentColor;
+  text-decoration:none;color:var(--sobre);
 }
-/* a faixa sangra para fora do container, de ponta a ponta da tela */
-.acao__faixa{
-  position:absolute;z-index:-1;
-  top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%) scaleX(0);
-  transform-origin:left center;
-  transition:transform .7s var(--saida);
-}
-.acao:hover .acao__faixa{transform:translateX(-50%) scaleX(1)}
-.acao--1 .acao__faixa{background:var(--acento)}
-.acao--2 .acao__faixa{background:var(--papel)}
-.acao--3 .acao__faixa{background:var(--acao)}
-.acao--4 .acao__faixa{background:var(--tinta-3)}
-
-.acao__num{
-  font-family:var(--display);font-weight:var(--peso-rotulo);
-  font-size:.85rem;letter-spacing:.14em;color:var(--txt-3);
-  align-self:start;padding-top:.5em;
-  transition:color .25s var(--saida);
-}
+.acao:first-child{border-top:3px solid currentColor}
 .acao__palavra{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:-.005em;line-height:.9;
-  font-size:clamp(2.1rem,7.6vw,6.1rem);
-  padding-bottom:.08em;
+  font-family:var(--display);font-size:clamp(2rem,5.1vw,min(5rem,9.5vh));line-height:.98;text-transform:uppercase;
+  transition:color .25s var(--saida), transform .7s var(--saida);
+}
+.acao__nota{grid-column:1;font-size:1.02rem;font-weight:500}
+.acao__seta{
+  grid-column:2;grid-row:1 / span 2;display:grid;place-items:center;
+  width:clamp(2.6rem,4vw,3.6rem);aspect-ratio:1;border-radius:50%;
+  background:var(--palavra);color:var(--mundo);
   transition:transform .7s var(--saida);
 }
-.acao:hover .acao__palavra{transform:translateX(clamp(.5rem,1.5vw,1.5rem))}
-.acao__nota{
-  grid-column:2;grid-row:2;
-  font-size:clamp(.85rem,1.1vw,.95rem);color:var(--txt-2);
-  transition:color .25s var(--saida);
-}
-.acao__seta{
-  display:grid;place-items:center;
-  width:clamp(2.4rem,4vw,3.4rem);height:clamp(2.4rem,4vw,3.4rem);
-  border:1.5px solid var(--fio-forte);border-radius:50%;
-  color:var(--txt);
-  transition:transform .7s var(--saida), border-color .25s var(--saida), color .25s var(--saida);
-}
-.acao__seta svg{width:55%;height:55%}
-.acao:hover .acao__seta{transform:translateX(clamp(.4rem,1vw,1rem))}
+.acao__seta svg{width:52%}
+.acao:hover .acao__palavra{color:var(--palavra);transform:translateX(.6rem)}
+.acao:hover .acao__seta{transform:rotate(-45deg)}
 
-/* no hover a faixa clara pede texto escuro */
-.acao--1:hover .acao__palavra,.acao--1:hover .acao__num,.acao--1:hover .acao__nota,.acao--1:hover .acao__seta,
-.acao--2:hover .acao__palavra,.acao--2:hover .acao__num,.acao--2:hover .acao__nota,.acao--2:hover .acao__seta{
-  color:var(--txt-escuro);
+/* ---- com o motor ligado ---- */
+.js .palco{height:520vh;height:520svh}
+.js .palco__fixo{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.js .palco__noite{display:block;position:absolute;inset:0;background:var(--noite)}
+.palco__noite img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+.palco__noite::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom, rgba(22,6,6,.72), rgba(22,6,6,.2) 45%, rgba(22,6,6,.6));
 }
-.acao--1:hover .acao__seta,.acao--2:hover .acao__seta{border-color:rgba(25,20,19,.35)}
-.acao--3:hover .acao__palavra,.acao--3:hover .acao__num,.acao--3:hover .acao__nota,.acao--3:hover .acao__seta{color:#fff}
-.acao--3:hover .acao__seta{border-color:rgba(255,255,255,.5)}
-.acao--4:hover .acao__num,.acao--4:hover .acao__nota{color:var(--txt-2)}
-.acao--4:hover .acao__seta{border-color:var(--acento);color:var(--acento)}
+.js .palco__cena{position:absolute;inset:0;display:block;padding:0;text-align:left;clip-path:circle(0px at 50% 30%)}
+.js .palavrao{
+  position:absolute;left:0;right:0;top:calc(var(--topo-h) + 2svh);text-align:center;font-size:min(33vw,64vh);
+}
+.js .palavrao--2{display:block;font-size:min(43vw,74vh);top:calc(var(--topo-h) - 1svh)}
+.js .produto{
+  position:absolute;left:50%;top:65%;margin:0;
+  width:min(122svh,80vw);aspect-ratio:800/640;margin-left:calc(min(122svh,80vw) / -2);margin-top:calc(min(122svh,80vw) * -.4);
+  pointer-events:none;will-change:transform;
+}
+.js .produto__inclina{height:100%}
+.js .produto__tela{display:block;height:100%}
+.js .soltos{display:block;position:absolute;inset:0;pointer-events:none}
+.solto{position:absolute;height:auto;filter:drop-shadow(0 16px 12px rgba(30,2,2,.36))}
+.solto--1{left:7%;top:47%;width:clamp(74px,11vw,170px)}
+.solto--2{right:9%;top:42%;width:clamp(70px,10vw,160px)}
+.solto--3{right:22%;top:9%;width:clamp(48px,6.5vw,104px)}
+.solto--4{left:24%;top:11%;width:clamp(40px,5vw,80px);filter:blur(2px)}
+.solto--5{left:19%;bottom:-20%;width:clamp(130px,17vw,280px);filter:blur(6px)}
+.solto--6{right:-5%;top:4%;width:clamp(110px,16vw,250px);filter:blur(6px)}
+/* o que esta perto da camera passa na frente da pizza */
+.js .soltos{z-index:0}
+.js .palco__texto{
+  position:absolute;left:clamp(1rem,3vw,3rem);bottom:clamp(1.5rem,5svh,3.2rem);z-index:3;
+  justify-items:start;gap:.9rem;max-width:min(30vw,24rem);
+}
+.js .troca{
+  position:absolute;right:clamp(1rem,3vw,3rem);bottom:clamp(1.5rem,5svh,3.2rem);z-index:3;
+  display:flex;gap:.5rem;
+}
+.troca__sabor{
+  display:grid;justify-items:center;gap:.25rem;width:6.4rem;padding:.55rem .3rem .6rem;
+  border:0;border-radius:20px;cursor:pointer;background:rgba(22,6,6,.22);color:var(--sobre);
+  font-weight:700;font-size:.9rem;
+  transition:background .25s var(--saida), color .25s var(--saida);
+}
+.troca__sabor img{width:66px;height:66px}
+.troca__sabor:hover{background:rgba(22,6,6,.42)}
+.troca__sabor[aria-pressed="true"]{background:var(--noite);color:#fff}
+.js .acoes{
+  position:absolute;right:clamp(1.25rem,6vw,6.5rem);top:50%;width:min(43vw,660px);z-index:3;
+  transform:translateY(-46%);pointer-events:none;
+}
+.js .palco.no-meio .acoes{pointer-events:auto}
+.js .palco.saiu .palco__texto,.js .palco.saiu .troca{pointer-events:none}
 
-@media (max-width:720px){
-  .acao{grid-template-columns:1fr auto}
-  .acao__num{grid-row:1;grid-column:1;align-self:center;padding-top:0;margin-bottom:.3rem}
-  .acao__palavra{grid-column:1;grid-row:2}
-  .acao__nota{grid-column:1;grid-row:3}
-  .acao__seta{grid-column:2;grid-row:1 / span 3}
+@media (max-width:820px){
+  .js .palavrao{font-size:35vw;top:calc(var(--topo-h) + 3.5svh)}
+  .js .palavrao--2{font-size:52vw;top:calc(var(--topo-h) + 1svh)}
+  .js .produto{width:min(148vw,82svh);margin-left:calc(min(148vw,82svh) / -2);margin-top:calc(min(148vw,82svh) * -.4);top:43%}
+  .js .palco__texto{left:1.25rem;right:1.25rem;max-width:none;bottom:calc(8.8rem + 1.5svh);justify-items:center;text-align:center;gap:.6rem}
+  .palco__lugar{display:none}
+  .palco__frase{max-width:20ch;font-size:clamp(1.25rem,5.6vw,1.7rem)}
+  .js .troca{left:1rem;right:1rem;bottom:1.1rem;justify-content:center;gap:.4rem}
+  .troca__sabor{flex:1;max-width:6.4rem;min-width:0;font-size:.78rem;border-radius:16px}
+  .troca__sabor img{width:54px;height:54px}
+  .js .acoes{left:1.25rem;right:1.25rem;width:auto;top:auto;bottom:2svh;transform:none}
+  .acao{padding:clamp(.4rem,1.2svh,.8rem) 0}
+  .acao__palavra{font-size:clamp(1.7rem,min(9vw,6svh),3rem)}
+  .acao__nota{font-size:.95rem}
+  .solto--1{left:-3%;top:26%}.solto--2{right:-4%;top:50%}.solto--3{right:8%;top:11%}
+  .solto--4{left:12%;top:12%}.solto--5{left:-16%;bottom:16%}.solto--6{right:-13%;top:24%}
 }
 
-/* ---------------- Bandas alternadas ---------------- */
-.secao--banda{background:var(--tinta-2)}
+@media (min-width:821px) and (max-height:760px){
+  .palco__lugar{display:none}
+  .palco__frase{font-size:1.45rem}
+  .solto--1{top:22%;left:3%;width:clamp(60px,8vw,110px)}
+}
 
-/* ---------------- Letreiro ---------------- */
-.letreiro{
-  background:var(--acento);color:var(--txt-escuro);
-  overflow:hidden;border-block:1px solid var(--acento);
+/* ---------------- O forno: escolha e veja montar ---------------- */
+.forno{
+  position:relative;color:var(--txt);
+  background:radial-gradient(60% 46% at 32% 62%, #8c2408 0%, #5c1009 45%, var(--vinho) 100%);
+  padding:clamp(18rem,37vw,40rem) 0 var(--sec-y);
+  overflow:clip;
 }
-.marquee{padding:.9rem 0}
-.marquee__trilho{display:flex;width:max-content;will-change:transform}
-.marquee__grupo{display:flex;align-items:center;gap:1.6rem;padding-right:1.6rem;flex:none}
-.marquee__grupo b{
-  font-family:var(--display);font-size:clamp(1rem,2vw,1.3rem);text-transform:uppercase;
-  font-weight:var(--peso-titulo);white-space:nowrap;letter-spacing:.02em;
+.forno__queijo{
+  position:absolute;top:-2px;left:50%;width:max(100%,900px);max-width:none;
+  margin-left:calc(max(100%,900px) / -2);transform-origin:50% 0;
+  filter:drop-shadow(0 18px 14px rgba(20,2,2,.45));pointer-events:none;
 }
-.marquee__grupo i{width:4px;height:4px;border-radius:50%;background:var(--acao);flex:none}
+.forno__topo{display:grid;gap:1rem;margin-bottom:clamp(1.5rem,4vw,3rem)}
+.cabecalho__texto{font-size:clamp(1.05rem,1.4vw,1.3rem);max-width:46ch}
+.forno__mesa{
+  display:grid;gap:clamp(1.5rem,3vw,2.5rem) clamp(1.5rem,5vw,5rem);
+  grid-template-columns:minmax(0,1fr);
+}
+.forno__prato{position:relative;width:min(100%,640px);justify-self:center}
+.forno__prato::before{
+  content:'';position:absolute;left:4%;right:4%;top:12%;bottom:-7%;border-radius:50%;
+  background:radial-gradient(closest-side, rgba(10,0,0,.8), rgba(10,0,0,.35) 70%, transparent);
+}
+.forno__prato canvas{position:relative;display:block;width:100%;height:auto}
+.forno__ficha{container-type:inline-size;min-width:0;display:grid;gap:1rem;align-content:center;justify-items:start}
+.forno__ficha > *{max-width:100%}
+.forno__nome{
+  font-family:var(--display);/* a maior palavra do nome cabe sempre na coluna: --letras vem do JS */
+  font-size:min(clamp(2.5rem,6vw,5.6rem), calc(100cqi / (var(--letras,10) * .7)));line-height:.94;
+  text-transform:uppercase;color:var(--acento);
+}
+.forno__ing{font-size:clamp(1.1rem,1.6vw,1.4rem);line-height:1.4;max-width:32ch}
+.forno__ing::first-letter{text-transform:uppercase}
+.forno__soltos{display:flex;flex-wrap:wrap;gap:.3rem;min-height:74px}
+.forno__soltos canvas{width:74px;height:74px;display:block;filter:drop-shadow(0 6px 5px rgba(10,0,0,.5))}
+.forno__pe{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.5rem}
+.forno__preco{font-family:var(--display);font-size:clamp(1.8rem,3vw,2.6rem);line-height:1;font-variant-numeric:tabular-nums}
+.forno__escolha{min-width:0}
+.forno__filtros{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.ficha{
+  border:2px solid var(--fio-forte);background:none;border-radius:var(--r-pill);cursor:pointer;
+  padding:.6rem 1.15rem;font-weight:700;text-transform:uppercase;font-size:.9rem;
+  transition:background .25s var(--saida), color .25s var(--saida), border-color .25s var(--saida);
+}
+.ficha:hover{border-color:var(--acento)}
+.ficha[aria-pressed="true"]{background:var(--acento);border-color:var(--acento);color:var(--txt-escuro)}
+.ficha--sorte{margin-left:auto;border-color:var(--acento);color:var(--acento)}
+/* a esteira rola de lado, na mao: rolagem horizontal do proprio navegador.
+   O Lenis cuida da pagina, que e vertical. */
+.esteira{
+  display:flex;gap:.6rem;overflow-x:auto;overscroll-behavior-x:contain;
+  margin-inline:calc(50% - 50vw);padding:.4rem calc(50vw - 50%) 1.2rem;
+  scrollbar-color:var(--acento) transparent;scrollbar-width:thin;
+}
+.esteira__sabor{
+  flex:none;width:8.2rem;display:grid;justify-items:center;gap:.5rem;align-content:start;
+  border:0;border-radius:20px;background:rgba(255,241,210,.07);cursor:pointer;
+  padding:.8rem .5rem .9rem;font-weight:700;font-size:.92rem;line-height:1.15;text-align:center;
+  transition:background .25s var(--saida), color .25s var(--saida);
+}
+.esteira__sabor canvas{width:100px;height:100px}
+.esteira__sabor:hover{background:rgba(255,241,210,.18)}
+.esteira__sabor[aria-pressed="true"]{background:var(--creme);color:var(--txt-escuro)}
+@media (min-width:900px){
+  .forno__mesa{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
+  .forno__escolha{grid-column:1 / -1}
+}
+@media (max-width:520px){ .ficha--sorte{margin-left:0} }
 
 /* ---------------- Seções ---------------- */
-.secao{padding:var(--sec-y) 0}
+.secao{padding:var(--sec-y) 0;position:relative}
+.cabecalho{display:grid;gap:1rem;margin-bottom:clamp(2.5rem,6vw,5rem)}
+.secao--amarela{background:var(--amarelo);color:var(--txt-escuro)}
+.secao--amarela .titulo{color:#b40a1a}
+.secao--creme{background:var(--creme);color:var(--txt-escuro)}
+.secao--creme .titulo{color:#b40a1a}
 
-/* cabeçalho alinhado à esquerda, no lugar do centralizado de antes */
-.cabecalho{
-  display:grid;gap:1.1rem;
-  margin-bottom:clamp(3rem,7vw,5rem);
-  max-width:60ch;
+.junto{white-space:nowrap}
+/* a cor da secao de cima escorrendo para dentro da de baixo */
+.escorre{
+  position:absolute;top:-1px;left:0;width:100%;height:clamp(80px,12vw,170px);
+  transform-origin:50% 0;pointer-events:none;
 }
-.cabecalho__texto{color:var(--txt-2);font-size:1.02rem;max-width:52ch}
+.escorre--vinho{fill:var(--vinho)}
+.escorre--noite{fill:var(--noite)}
+.secao:has(> .escorre){padding-top:calc(var(--sec-y) + clamp(50px,8vw,110px))}
 
-/* ---------------- A semana (carimbo do dia) ----------------
-   Do sistema: cada dia ganha um carimbo colorido, girando entre
-   amarelo, vermelho e papel. A cor marca o dia, nao hierarquia —
-   por isso a rotacao e por posicao, nao por importancia.
-   ----------------------------------------------------------- */
+/* ---------------- Letreiro ---------------- */
+.letreiro{background:#b40a1a;color:var(--creme);overflow:hidden}
+.marquee{padding:clamp(.7rem,1.5vw,1.2rem) 0}
+.marquee__trilho{display:flex;width:max-content;will-change:transform}
+.marquee__grupo{display:flex;align-items:center;gap:clamp(1.2rem,3vw,2.6rem);padding-right:clamp(1.2rem,3vw,2.6rem);flex:none}
+.marquee__grupo b{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,4.4vw,3.8rem);line-height:1.1;text-transform:uppercase;white-space:nowrap}
+.marquee__grupo i{width:.9rem;height:.9rem;border-radius:50%;background:var(--amarelo);flex:none}
+
+/* ---------------- A semana ----------------
+   Um dia, um cartao de cor solida, e a comida do dia pulando para fora
+   dele. Hoje e o maior e chega primeiro para os olhos.
+   ------------------------------------------ */
 .semana{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));
-  gap:clamp(1rem,2vw,1.5rem);
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:clamp(5.5rem,9vw,8rem) clamp(.8rem,1.6vw,1.4rem);
+  padding-top:clamp(3rem,6vw,5rem);
 }
 .carimbo{
-  background:var(--tinta-2);
-  border:1.5px dashed var(--fio-forte);
-  border-radius:var(--r-md);
-  padding:clamp(1.1rem,2vw,1.4rem);
-  display:flex;flex-direction:column;align-items:flex-start;
-  position:relative;isolation:isolate;overflow:hidden;
-  --cor-dia:var(--acento);
-  transition:border-color .25s var(--saida), transform .7s var(--saida);
+  --fundo:var(--vinho);--letra:var(--creme);--dia:var(--amarelo);
+  grid-column:span 4;position:relative;
+  display:flex;flex-direction:column;align-items:flex-start;gap:.7rem;
+  background:var(--fundo);color:var(--letra);border-radius:var(--r-lg);
+  padding:clamp(5.4rem,8vw,7.2rem) clamp(1.1rem,2vw,1.7rem) 1.5rem;
 }
-/* a lavagem da cor do dia sobe por tras, como a faixa das quatro acoes */
-.carimbo::before{
-  content:'';position:absolute;z-index:-1;inset:0;
-  background:var(--cor-dia);opacity:0;transform:translateY(101%);
-  transition:transform .8s var(--saida), opacity .8s var(--saida);
+.carimbo:nth-child(n+4){grid-column:span 3}
+.carimbo:nth-child(3n+2){--fundo:#b40a1a;--letra:#fff;--dia:var(--amarelo)}
+.carimbo:nth-child(3n+3){--fundo:var(--creme);--letra:var(--txt-escuro);--dia:#b40a1a}
+.carimbo__fotos{position:absolute;left:0;right:0;top:0;height:0;display:block;pointer-events:none}
+.carimbo__fotos img{
+  position:absolute;bottom:clamp(-5rem,-6vw,-4.2rem);left:50%;width:auto;max-width:78%;
+  height:clamp(8.2rem,12vw,11rem);object-fit:contain;object-position:50% 100%;
+  transform:translateX(-50%);
+  filter:drop-shadow(0 16px 12px rgba(40,6,2,.4));
 }
-.carimbo:hover,.carimbo:focus-within{
-  border-color:var(--cor-dia);transform:translateY(-8px) rotate(-.5deg);
-}
-.carimbo:hover::before,.carimbo:focus-within::before{transform:none;opacity:.12}
-
-.carimbo__dia{
-  display:inline-block;
-  font-family:var(--display);font-weight:var(--peso-rotulo);
-  text-transform:uppercase;font-size:.74rem;letter-spacing:.09em;
-  padding:.32rem .75rem;border-radius:var(--r-pill);
-  margin-bottom:.9rem;transform:rotate(-3deg);
-  background:var(--cor-dia);
-  transition:transform .7s var(--saida);
-}
-/* o carimbo endireita quando o dia e o alvo */
-.carimbo:hover .carimbo__dia,.carimbo:focus-within .carimbo__dia{transform:rotate(0deg) scale(1.07)}
-/* a rotacao de cor: amarelo, vermelho, papel */
-.carimbo:nth-child(3n+1){--cor-dia:var(--acento)}
-.carimbo:nth-child(3n+2){--cor-dia:var(--acao)}
-.carimbo:nth-child(3n+3){--cor-dia:var(--papel)}
-.carimbo:nth-child(3n+1) .carimbo__dia{color:var(--txt-escuro)}
-.carimbo:nth-child(3n+2) .carimbo__dia{color:#fff}
-.carimbo:nth-child(3n+3) .carimbo__dia{color:var(--txt-escuro)}
-
-.carimbo__titulo{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.015em;
-  font-size:clamp(1.05rem,1.9vw,1.25rem);line-height:1.15;
-  margin-bottom:.5rem;
-}
-.carimbo__preco{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  font-size:1.7rem;line-height:1;color:var(--acento);
-  margin-bottom:.5rem;letter-spacing:.01em;
-}
-.carimbo__obs{color:var(--txt-2);font-size:.86rem;line-height:1.5;margin-bottom:1.1rem}
+.carimbo__fotos--2 img{max-width:58%}
+.carimbo__fotos--2 img:first-child{left:32%}
+.carimbo__fotos--2 img:last-child{left:70%}
+.carimbo[data-dia="2"] .carimbo__fotos img{height:clamp(5.6rem,8vw,7.6rem);bottom:clamp(-4.6rem,-5.4vw,-3.6rem)}
+.carimbo__fotos{transition:transform .7s var(--saida)}
+.carimbo:hover .carimbo__fotos{transform:translateY(-12px) rotate(-3deg)}
+.carimbo__dia{font-family:var(--display);font-size:clamp(1.7rem,2.6vw,2.4rem);line-height:1;text-transform:uppercase;color:var(--dia)}
+.carimbo__titulo{font-size:1.15rem;font-weight:700;line-height:1.2;text-transform:uppercase}
+.carimbo__preco{font-family:var(--display);font-size:1.7rem;line-height:1;color:var(--dia)}
+.carimbo__obs{font-size:1rem;line-height:1.4}
 .carimbo__link{
-  margin-top:auto;
-  font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--txt-2);text-decoration:none;
-  border-bottom:1px solid var(--fio-forte);padding-bottom:3px;
-  transition:color .25s var(--saida), border-color .25s var(--saida);
+  margin-top:auto;font-weight:700;text-transform:uppercase;font-size:.9rem;text-decoration-thickness:2px;text-underline-offset:.3em;
+  transition:color .25s var(--saida);
 }
-.carimbo__link:hover,.carimbo:hover .carimbo__link{color:var(--cor-dia);border-color:var(--cor-dia)}
-/* o titulo do dia desloca junto, so o suficiente para notar */
-.carimbo__titulo{transition:transform .7s var(--saida)}
-.carimbo:hover .carimbo__titulo{transform:translateX(.3rem)}
-
-/* hoje: borda inteira em vez de tracejada, e o carimbo "hoje" torto.
-   No desktop ocupa duas colunas — alem de destacar o dia mais util,
-   fecha a grade de 7 em duas linhas cheias de 4. */
-.carimbo--hoje{
-  border-style:solid;border-color:var(--acento);background:var(--tinta-3);
-  position:relative;
-}
+.carimbo__link:hover{color:var(--dia)}
+/* hoje: anel grosso e o carimbo torto — o unico italico do site */
+.carimbo--hoje{box-shadow:0 0 0 6px var(--amarelo),0 0 0 11px var(--vinho)}
 .carimbo--hoje::after{
-  content:'hoje';
-  position:absolute;top:.9rem;right:1rem;
-  font-family:var(--corpo);font-weight:700;font-style:italic;text-transform:uppercase;
-  font-size:.7rem;letter-spacing:.08em;color:var(--acento);
-  border:1.5px dashed var(--acento);border-radius:var(--r-pill);
-  padding:.15rem .6rem;transform:rotate(-4deg);
+  content:'hoje';position:absolute;top:-1rem;right:-.5rem;z-index:2;
+  font-weight:700;font-style:italic;text-transform:uppercase;font-size:1.05rem;line-height:1;
+  background:var(--vinho);color:#fff;border-radius:var(--r-pill);
+  padding:.55rem 1rem;transform:rotate(7deg);
 }
-@media (min-width:860px){
-  .carimbo--hoje{grid-column:span 2}
-}
+@media (max-width:1020px){ .carimbo,.carimbo:nth-child(n+4){grid-column:span 6} .carimbo:last-child{grid-column:1 / -1} }
+@media (max-width:560px){ .carimbo,.carimbo:nth-child(n+4){grid-column:1 / -1} .semana{row-gap:5.8rem;column-gap:0} }
 
-/* ---------------- Cardápio ---------------- */
-/* Sem fios entre os blocos: quem separa é o espaço. A coluna de
-   respiro entre eles é maior que a entrelinha do texto, que é o
-   que faz a vista ler quatro blocos em vez de um parágrafo só. */
-.itens{
-  display:grid;
-  grid-template-columns:1fr;
-  gap:clamp(2.5rem,4.5vw,4rem) clamp(2.25rem,4vw,3.75rem);
-  align-items:start;
+/* a pizza do sabor em que se encosta no cardapio */
+.prova{
+  position:fixed;z-index:40;left:0;top:0;width:clamp(150px,17vw,230px);aspect-ratio:1;
+  pointer-events:none;visibility:hidden;opacity:0;
+  filter:drop-shadow(0 18px 14px rgba(30,6,2,.5));
 }
-/* são quatro blocos fixos: 4 ou 2 por linha, nunca 3 e um órfão */
-@media (min-width:560px){ .itens{grid-template-columns:repeat(2,1fr)} }
-@media (min-width:1100px){ .itens{grid-template-columns:repeat(4,1fr)} }
-/* A caixa do nome e o alvo: muda de cor no hover e puxa o subtitulo
-   para fora. Em tela sem hover (dedo) o subtitulo fica sempre aberto,
-   senao o conteudo depende de um gesto que nao existe ali. */
-.item{max-width:34ch;cursor:default}
-.item:focus{outline:none}
-.item:focus-visible{outline:2px solid var(--acento);outline-offset:6px;border-radius:var(--r)}
-.item__num{
-  display:block;font-family:var(--display);font-weight:var(--peso-rotulo);
-  font-size:.9rem;color:var(--acao);margin-bottom:.9rem;letter-spacing:.1em;
-}
-.item__nome{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  font-size:clamp(1.3rem,2.2vw,1.6rem);text-transform:uppercase;letter-spacing:.015em;
-  margin-bottom:0;line-height:1.1;
-}
-.item__caixa{
-  display:inline-block;
-  padding:.26em .5em .3em;
-  border:1.5px solid var(--fio-forte);border-radius:var(--r);
-  transition:background .25s var(--saida), border-color .25s var(--saida), color .25s var(--saida);
-}
-/* a rotacao de cor do sistema: amarelo, vermelho, papel, amarelo */
-.item:hover .item__caixa,.item:focus-visible .item__caixa{
-  background:var(--acento);border-color:var(--acento);color:var(--txt-escuro);
-}
-.item:nth-child(2):hover .item__caixa,.item:nth-child(2):focus-visible .item__caixa{
-  background:var(--acao);border-color:var(--acao);color:#fff;
-}
-.item:nth-child(3):hover .item__caixa,.item:nth-child(3):focus-visible .item__caixa{
-  background:var(--papel);border-color:var(--papel);color:var(--txt-escuro);
-}
-
-.item__revela{
-  display:block;
-  opacity:0;transform:translateY(-.55rem);
-  transition:opacity .7s var(--saida), transform .7s var(--saida);
-}
-.item:hover .item__revela,.item:focus-visible .item__revela,.item:focus-within .item__revela{
-  opacity:1;transform:none;
-}
-.item__desc{display:block;padding-top:.7rem;color:var(--txt-2);font-size:.95rem;line-height:1.6}
-@media (hover:none){
-  .item__revela{opacity:1;transform:none}
-}
+.prova canvas{width:100%;height:100%;display:block}
 
 /* ---------------- O cardápio: capa e folhas ----------------
    Fechado e um cardapio de couro marrom, espesso, com o ouro na ponta
@@ -561,7 +514,7 @@ ol,ul{margin:0;padding:0;list-style:none}
    lista inteira dos 111 itens aparece de uma vez. A capa e conforto,
    nunca suporte.
    ----------------------------------------------------------- */
-.livro{position:relative;margin-top:clamp(3rem,6vw,4.5rem);max-width:1080px}
+.livro{position:relative;margin:clamp(3rem,6vw,4.5rem) auto 0;max-width:1080px}
 
 .livro__capa{
   display:none;
@@ -682,7 +635,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 /* os dois fios de ouro ancoram o bloco no meio de uma capa alta */
 .livro__titulo{
   position:relative;
-  font-family:var(--display);font-weight:var(--peso-titulo);
+  font-family:var(--impresso);font-weight:var(--peso-titulo);
   text-transform:uppercase;letter-spacing:.16em;
   font-size:clamp(2.1rem,6.2vw,3.9rem);line-height:1;
   color:var(--ouro);
@@ -740,11 +693,12 @@ ol,ul{margin:0;padding:0;list-style:none}
 .js .livro:not(.aberto) .livro__abas,
 .js .livro:not(.aberto) .ticket__nav,
 .js .livro:not(.aberto) .ticket__pe,
-.js .livro:not(.aberto) .folha-virar{display:none}
+.js .livro:not(.aberto) .folha-virar,
+.js .livro:not(.aberto) .ticket__folha::before{display:none !important}
 
 /* ---- cabeçalho de cada seção ---- */
 .secao-card__nome{
-  font-family:var(--display);font-weight:var(--peso-titulo);
+  font-family:var(--impresso);font-weight:var(--peso-titulo);
   text-transform:uppercase;letter-spacing:.03em;
   font-size:clamp(1.15rem,2.2vw,1.5rem);
   padding-bottom:.6rem;margin-bottom:.7rem;
@@ -762,7 +716,7 @@ ol,ul{margin:0;padding:0;list-style:none}
   border-bottom:1.5px dashed rgba(25,20,19,.26);
 }
 .livro__aba{
-  font-family:var(--display);font-weight:var(--peso-rotulo);
+  font-family:var(--impresso);font-weight:var(--peso-rotulo);
   font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
   padding:.34rem .7rem;cursor:pointer;
   color:var(--txt-escuro-2);background:transparent;
@@ -844,7 +798,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 .ticket__nota--fim{font-size:.63rem;letter-spacing:.07em}
 /* o nome da casa fecha o cupom, como a assinatura de um comprovante */
 .ticket__assina{
-  font-family:var(--display);font-weight:var(--peso-titulo);
+  font-family:var(--impresso);font-weight:var(--peso-titulo);
   text-transform:uppercase;letter-spacing:.03em;
   font-size:clamp(1.9rem,5.5vw,2.9rem);line-height:1;
   margin:.75rem 0 .6rem;color:var(--txt-escuro);
@@ -976,7 +930,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 .ticket__pag{height:100%}
 
 .ticket__folha__cabeca{
-  font-family:var(--display);font-weight:var(--peso-titulo);
+  font-family:var(--impresso);font-weight:var(--peso-titulo);
   text-transform:uppercase;letter-spacing:.04em;
   font-size:.82rem;color:var(--txt-escuro-2);
   padding-bottom:.5rem;margin-bottom:.6rem;
@@ -1038,355 +992,177 @@ ol,ul{margin:0;padding:0;list-style:none}
   .secao-card .ticket__item{grid-column:auto}
 }
 
-/* ---------------- Uma noite aqui (pin scroll) ---------------- */
-.noite{background:var(--tinta-2);padding:var(--sec-y) 0;overflow:hidden}
-.noite__cabecalho{display:grid;gap:1.1rem;margin-bottom:clamp(2.5rem,6vw,4rem)}
-
-.noite__palco{position:relative}
-.noite__cena{margin-bottom:clamp(3.5rem,8vw,6rem)}
+/* ---------------- Uma noite aqui (presa na tela) ---------------- */
+.noite{background:var(--noite);padding:var(--sec-y) 0;overflow:clip}
+.noite__cabecalho{margin-bottom:clamp(2rem,5vw,4rem)}
+.noite .titulo{font-size:clamp(2.2rem,6vw,5.6rem);color:var(--acento)}
+.noite__cena{margin-bottom:clamp(3rem,7vw,5rem)}
 .noite__cena:last-child{margin-bottom:0}
-.noite__cena-in{display:grid;gap:clamp(1.5rem,3vw,3rem);align-items:center}
-
+.noite__cena-in{display:grid;gap:clamp(1.25rem,3vw,2.5rem);align-items:center}
+.noite__quadro{display:block}
 .noite__foto{
-  padding:0;border:0;cursor:pointer;background:var(--tinta-3);
-  border-radius:var(--r);overflow:hidden;display:block;width:100%;
-  border:1px solid var(--fio);
+  display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;
+  border-radius:var(--r-lg);overflow:hidden;
 }
-.noite__foto img{width:100%;display:block;transition:transform .8s var(--saida)}
-/* a foto de viagem e quase quadrada (768x750): o quadro acompanha a
-   proporcao real dela, senao a pizza sai cortada no enquadramento */
-.noite__quadro--quadrado{max-width:520px;margin-inline:auto}
+.noite__foto img{width:100%;height:auto;transition:transform .9s var(--saida)}
 .noite__foto:hover img{transform:scale(1.03)}
-
-.noite__texto{display:grid;gap:.75rem;align-content:center}
-.noite__num{
-  font-family:var(--display);font-weight:var(--peso-rotulo);
-  font-size:clamp(2.2rem,5vw,3.4rem);
-  line-height:1;color:var(--acento);letter-spacing:.06em;
-}
-/* a mesma rotacao de cor do carimbo da semana, aplicada as cenas */
-.noite__cena:nth-child(3n+2) .noite__num{color:var(--papel)}
-.noite__cena:nth-child(3n+3) .noite__num{color:var(--acao-2)}
-.noite__titulo{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.01em;
-  font-size:clamp(1.7rem,3.6vw,2.7rem);
-}
-.noite__titulo{cursor:default}
-.noite__texto:focus{outline:none}
-.noite__texto:focus-visible{outline:2px solid var(--acento);outline-offset:8px;border-radius:var(--r)}
-/* o titulo ganha o mesmo fio do cardapio: acende quando o texto e alvo */
-.noite__titulo{
-  /* justify-self: item de grade com inline-block e "blockificado" e
-     estica a coluna toda — o fio tem de medir a palavra, nao a coluna */
-  display:inline-block;justify-self:start;
-  border-bottom:2px solid transparent;padding-bottom:.08em;
-  transition:border-color .25s var(--saida), color .25s var(--saida);
-}
-.noite__texto:hover .noite__titulo,.noite__texto:focus-visible .noite__titulo{
-  border-bottom-color:var(--acento);
-}
-.noite__cena:nth-child(3n+2) .noite__texto:hover .noite__titulo{border-bottom-color:var(--papel)}
-.noite__cena:nth-child(3n+3) .noite__texto:hover .noite__titulo{border-bottom-color:var(--acao-2)}
-
-.noite__revela{
-  display:block;
-  opacity:0;transform:translateY(-.55rem);
-  transition:opacity .7s var(--saida), transform .7s var(--saida);
-}
-.noite__texto:hover .noite__revela,.noite__texto:focus-visible .noite__revela,
-.noite__texto:focus-within .noite__revela{
-  opacity:1;transform:none;
-}
-.noite__desc{display:block;padding-top:.6rem;color:var(--txt-2);font-size:1rem;line-height:1.65;max-width:44ch}
-@media (hover:none){
-  .noite__revela{opacity:1;transform:none}
-}
-
-/* ---- quadros: cada foto montada de um jeito ----
-   Uma moldura deslocada por tras, na cor da cena, e uma inclinacao
-   minima. E o que tira as tres fotos do mesmo retangulo chapado. */
-.noite__cena{--moldura:var(--acento)}
-.noite__cena:nth-child(3n+2){--moldura:var(--papel)}
-.noite__cena:nth-child(3n+3){--moldura:var(--acao-2)}
-.noite__quadro{position:relative;display:block}
-.noite__quadro::before{
-  content:'';position:absolute;z-index:0;
-  inset:0;border:2px solid var(--moldura);border-radius:var(--r);
-  pointer-events:none;
-}
-.noite__cena:nth-child(3n+1) .noite__quadro::before{transform:translate(-14px,14px)}
-.noite__cena:nth-child(3n+2) .noite__quadro::before{transform:translate(16px,-12px)}
-.noite__cena:nth-child(3n+3) .noite__quadro::before{transform:translate(13px,13px) rotate(-1.6deg)}
-.noite__quadro{transition:transform .7s var(--saida)}
-.noite__cena:nth-child(3n+1) .noite__quadro{transform:rotate(-.7deg)}
-.noite__cena:nth-child(3n+2) .noite__quadro{transform:rotate(.8deg)}
-.noite__cena:nth-child(3n+3) .noite__quadro{transform:rotate(-1.4deg)}
-.noite__quadro:hover{transform:rotate(0deg)}
-.noite__foto{position:relative;z-index:1}
-@media (max-width:560px){
-  /* em tela estreita a moldura deslocada vira recorte: encosta */
-  .noite__quadro,.noite__quadro::before{transform:none !important}
-}
-
-/* no modo pin as cenas se empilham: so a de cima recebe o ponteiro,
-   senao o hover da cena 03 responde por cima da cena 01 */
-.noite.pin-ativo .noite__cena{pointer-events:none}
-.noite.pin-ativo .noite__cena.cena-ativa{pointer-events:auto}
-
-.noite__rodape{
-  display:flex;align-items:center;gap:1.25rem;
-  margin-top:clamp(2.5rem,5vw,3.5rem);
-}
-.noite__contador{
-  font-family:var(--display);font-weight:var(--peso-rotulo);
-  font-size:.9rem;letter-spacing:.22em;color:var(--txt-3);
-  flex:none;
-}
+.noite__texto{display:grid;gap:1rem}
+.noite__titulo{font-family:var(--display);font-size:clamp(2rem,4.6vw,4.3rem);line-height:.96;text-transform:uppercase;text-wrap:balance}
+.noite__desc{font-size:clamp(1.05rem,1.4vw,1.3rem);max-width:38ch}
+.noite__rodape{display:flex;align-items:center;gap:1.25rem;margin-top:clamp(2rem,4vw,3rem)}
+.noite__contador{font-family:var(--display);font-size:1.2rem;flex:none}
 .noite__contador span{color:var(--acento)}
-.noite__barra{flex:1;height:1px;background:var(--fio);position:relative;overflow:hidden}
-.noite__barra span{
-  position:absolute;inset:0;background:var(--acento);
-  transform:scaleX(0);transform-origin:left center;
-}
+.noite__barra{flex:1;height:6px;border-radius:3px;background:var(--fio);position:relative;overflow:hidden}
+.noite__barra span{position:absolute;inset:0;border-radius:3px;background:var(--acento);transform:scaleX(0);transform-origin:left center}
+@media (min-width:860px){ .noite__cena-in{grid-template-columns:1.25fr .75fr;gap:clamp(2.5rem,5vw,5rem)} }
 
-@media (min-width:860px){
-  .noite__cena-in{grid-template-columns:1.1fr .9fr;gap:clamp(2.5rem,5vw,5rem)}
-  .noite__foto img{max-height:58vh;object-fit:cover}
-}
-
-/* modo pin: as cenas dividem o mesmo espaço */
-.noite.pin-ativo{
-  height:100svh;height:100vh;padding:var(--topo-h) 0 0;
-  display:flex;flex-direction:column;
-}
-.noite.pin-ativo .noite__cabecalho{flex:none;margin:clamp(.75rem,2vh,1.5rem) auto}
-.noite.pin-ativo .noite__cabecalho .titulo{font-size:clamp(1.8rem,4vw,2.8rem)}
+/* modo preso: as cenas dividem o mesmo espaço */
+.noite.pin-ativo{height:100svh;padding:var(--topo-h) 0 0;display:flex;flex-direction:column}
+.noite.pin-ativo .noite__cabecalho{flex:none;margin:clamp(.5rem,2vh,1.5rem) auto}
+.noite.pin-ativo .noite__cabecalho .titulo{font-size:clamp(1.7rem,4.4vw,3.6rem)}
 .noite.pin-ativo .noite__palco{flex:1 1 auto;min-height:0;position:relative}
-.noite.pin-ativo .noite__cena{position:absolute;inset:0;margin:0;display:flex;align-items:center}
+.noite.pin-ativo .noite__cena{position:absolute;inset:0;margin:0;display:flex;align-items:center;pointer-events:none}
+.noite.pin-ativo .noite__cena.cena-ativa{pointer-events:auto}
 .noite.pin-ativo .noite__cena-in{width:min(100% - var(--gutter) * 2, var(--larg))}
-/* a foto em pé é estreita: a coluna dela encolhe junto, senão abre um vão
-   entre a foto e o texto */
-@media (min-width:860px){
-    .noite.pin-ativo .noite__cena-in--quadro{
-    grid-template-columns:auto minmax(0,1fr);
-    gap:clamp(2.5rem,4.5vw,4rem);
-  }
-}
-.noite.pin-ativo .noite__quadro{aspect-ratio:4/3;max-height:min(46vh,440px)}
-.noite.pin-ativo .noite__quadro--quadrado{
-  aspect-ratio:768/750;width:auto;height:min(52vh,470px);max-height:none;
-  justify-self:center;
-}
-.noite.pin-ativo .noite__foto{width:100%;height:100%}
-.noite.pin-ativo .noite__foto img{width:100%;height:100%;object-fit:cover;max-height:none}
+.noite.pin-ativo .noite__quadro{aspect-ratio:16/10;max-height:min(60vh,600px);width:100%}
+.noite.pin-ativo .noite__quadro--quadrado{aspect-ratio:768/750;width:auto;height:min(60vh,600px);max-height:none;justify-self:center}
+.noite.pin-ativo .noite__foto,.noite.pin-ativo .noite__foto img{width:100%;height:100%;object-fit:cover}
 .noite.pin-ativo .noite__rodape{flex:none;margin:0 auto clamp(1rem,3vh,2rem)}
-
-/* no celular as cenas são mais baixas, para caber foto e texto */
+@media (min-width:860px){
+  .noite.pin-ativo .noite__cena-in--quadro{grid-template-columns:auto minmax(0,1fr)}
+}
 @media (max-width:859px){
-  .noite.pin-ativo .noite__quadro{aspect-ratio:3/2;max-height:32svh}
-  .noite.pin-ativo .noite__quadro--quadrado{aspect-ratio:768/750;height:min(38svh,320px);max-height:none}
-  .noite.pin-ativo .noite__num{font-size:1.8rem}
-  .noite.pin-ativo .noite__titulo{font-size:1.45rem}
-  .noite.pin-ativo .noite__desc{font-size:.92rem;line-height:1.5}
-  .noite.pin-ativo .noite__cena-in{gap:1.1rem}
+  .noite.pin-ativo .noite__quadro{aspect-ratio:3/2;max-height:36svh}
+  .noite.pin-ativo .noite__quadro--quadrado{aspect-ratio:768/750;height:min(38svh,340px)}
+  .noite.pin-ativo .noite__desc{font-size:1rem;line-height:1.45}
+  .noite.pin-ativo .noite__texto{gap:.6rem}
 }
 
 /* ---------------- Local ---------------- */
-.local{display:grid;gap:clamp(2rem,4vw,3.5rem);align-items:start}
-.local__info{display:grid;gap:clamp(1.75rem,3vw,2.5rem);align-content:start}
-.dado{display:grid;gap:.5rem;padding-top:1.25rem;border-top:1px solid var(--fio)}
-.dado__rotulo{
-  font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--txt-3);font-family:var(--corpo);
-}
-.dado__valor{font-size:1.05rem;line-height:1.6}
-.dado__nota{color:var(--txt-3);font-size:.9rem}
-
+#local{background:var(--mundo);color:var(--sobre);padding-bottom:clamp(4rem,8vw,7rem)}
+#local .titulo{color:var(--palavra)}
+.local__foto{border-radius:var(--r-lg);overflow:hidden;margin-bottom:clamp(2rem,4vw,3.5rem);aspect-ratio:21/9}
+.local__foto img{width:100%;height:112%;object-fit:cover}
+@media (max-width:700px){ .local__foto{aspect-ratio:4/3} }
+.local{display:grid;gap:clamp(2rem,4vw,4rem);align-items:start}
+.local__info{display:grid;gap:clamp(1.5rem,3vw,2.2rem);align-content:start}
+.dado{display:grid;gap:.4rem;padding-top:1.2rem;border-top:3px solid currentColor}
+.dado__rotulo{font-family:var(--display);font-size:clamp(1.5rem,2.2vw,2rem);line-height:1;text-transform:uppercase}
+.dado__valor{font-size:1.15rem;line-height:1.5}
 /* ---- o selo de aberto ou fechado ----
-   Preenchido e aceso pelo JS (secao 3b do main.js), que o entrega com o
-   atributo hidden removido. Nao tem transition nem keyframes de proposito:
-   ele precisa funcionar sem GSAP, e a regra de animacao do projeto manda o
-   movimento todo para o GSAP — entao a saida e nao se mover.
-   O ponto muda de cor; o texto, de peso. Nada pisca. */
+   Preenchido e aceso pelo JS (secao 3b do main.js). Nao tem transition nem
+   keyframes de proposito: precisa funcionar sem GSAP. */
 .dado__selo{
-  display:inline-flex;align-items:center;gap:.5rem;
-  justify-self:start;
-  font-family:var(--corpo);font-size:.82rem;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;
-  color:var(--txt-3);
-  border:1.5px solid var(--fio-forte);border-radius:var(--r-pill);
-  padding:.3rem .75rem;
+  display:inline-flex;align-items:center;gap:.6rem;justify-self:start;margin-top:.4rem;
+  font-size:1.05rem;font-weight:700;text-transform:uppercase;
+  background:var(--noite);color:#fff;border-radius:var(--r-pill);padding:.6rem 1.15rem;
 }
-.dado__selo[hidden]{display:none}
-.dado__selo-ponto{
-  width:.5rem;height:.5rem;border-radius:50%;
-  background:var(--txt-3);flex:none;
-}
-.dado__selo--aberto{color:var(--acento);border-color:var(--acento)}
-.dado__selo--aberto .dado__selo-ponto{background:var(--acento)}
+.dado__selo-ponto{width:.75rem;height:.75rem;border-radius:50%;background:#a58b84;flex:none}
+.dado__selo--aberto{background:#0f6b34}
+.dado__selo--aberto .dado__selo-ponto{background:#8dffb0}
 .elo{
-  color:var(--txt);text-decoration:none;
-  border-bottom:1px solid var(--fio-forte);padding-bottom:1px;
-  transition:color .25s var(--saida), border-color .25s var(--saida);
+  color:inherit;font-weight:700;text-decoration-thickness:2px;text-underline-offset:.25em;
+  transition:color .25s var(--saida);
 }
-.elo:hover{color:var(--acento);border-color:var(--acento)}
-.local__mapa{border-radius:var(--r);overflow:hidden;border:1px solid var(--fio);background:var(--tinta-2)}
-.local__mapa iframe{width:100%;height:clamp(300px,45vh,460px);border:0;display:block}
-
-@media (min-width:860px){
-  .local{grid-template-columns:.85fr 1.15fr}
-}
-
-/* ---------------- Páginas legais ---------------- */
-.pagina-legal{background:var(--tinta)}
-.legal{padding:clamp(3.5rem,8vw,6rem) 0 clamp(4rem,8vw,6rem)}
-.legal__inner{max-width:68ch}
-.legal__rotulo{
-  font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
-  color:var(--acento);margin-bottom:1rem;
-}
-.legal__titulo{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.01em;
-  font-size:clamp(2rem,5vw,3.25rem);margin-bottom:.75rem;
-}
-.legal__data{color:var(--txt-3);font-size:.85rem;margin-bottom:clamp(2.5rem,5vw,3.5rem)}
-.legal h2{
-  font-family:var(--corpo);font-weight:700;font-size:1.15rem;
-  margin:2.5rem 0 .85rem;line-height:1.3;
-}
-.legal h2:first-of-type{margin-top:0}
-.legal p{color:var(--txt-2);margin-bottom:1.1rem;line-height:1.75}
-.legal p strong{color:var(--txt)}
-.legal ul{margin:0 0 1.1rem;padding-left:1.1rem;list-style:disc}
-.legal li{color:var(--txt-2);margin-bottom:.7rem;line-height:1.7}
-.legal li strong{color:var(--txt)}
-.legal code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;
-  background:var(--tinta-2);padding:.12em .4em;border-radius:3px;color:var(--txt);
-}
-.legal__volta{margin-top:clamp(2.5rem,5vw,3.5rem);padding-top:1.5rem;border-top:1px solid var(--fio)}
-
-/* o rodapé das páginas legais e do site compartilham o mesmo bloco */
-.rodape__endereco strong{color:var(--txt)}
-.rodape__legal{display:flex;flex-direction:column;gap:.7rem;align-items:flex-start}
-.rodape__social{display:flex;flex-wrap:wrap;gap:1.1rem;align-items:center}
-.rodape__social .elo{font-weight:700}
-@media (min-width:860px){
-  .rodape__legal{align-items:flex-end;text-align:right}
-}
+.elo:hover{color:var(--acento)}
+#local .elo:hover{color:var(--palavra)}
+.local__mapa{border-radius:var(--r-lg);overflow:hidden;background:rgba(22,6,6,.25)}
+.local__mapa iframe{width:100%;height:clamp(320px,52vh,520px);border:0;display:block}
+@media (min-width:860px){ .local{grid-template-columns:.8fr 1.2fr} }
 
 /* ---------------- Rodapé ---------------- */
-.rodape{border-top:1px solid var(--fio);padding:clamp(2.5rem,5vw,3.5rem) 0}
+.rodape{background:var(--vinho);padding:clamp(3rem,7vw,6rem) 0 clamp(2rem,4vw,3rem);overflow:clip}
+/* o nome em massa, molho e queijo. Deixa lugar a direita: e ali que a logo
+   que veio caindo a pagina inteira pousa. */
+.wordmark{margin-bottom:clamp(2rem,5vw,4rem)}
+.wordmark img{width:82%;height:auto}
+.rodape__inner{display:flex;flex-wrap:wrap;gap:1.5rem 2rem;align-items:flex-start;justify-content:space-between}
+.rodape__endereco{font-size:1.02rem}
+.rodape__legal{display:grid;gap:.7rem}
+.rodape__social{display:flex;flex-wrap:wrap;gap:1.1rem}
+.rodape__creditos{color:var(--txt-2);font-size:.95rem}
+@media (min-width:860px){ .rodape__legal{justify-items:end;text-align:right} }
 
-/* Do sistema: wordmark gigante fechando o livro. Mesma caixa alta do
-   resto do site; o que fecha e o tamanho, nao a caixa. */
-.wordmark{
-  font-family:var(--display);font-weight:var(--peso-titulo);
-  text-transform:uppercase;letter-spacing:.005em;
-  font-size:clamp(2.6rem,10vw,6rem);line-height:.88;
-  margin-bottom:clamp(1.75rem,4vw,2.5rem);
-  color:var(--txt);
-}
-.wordmark em{color:var(--acento);font-style:normal}
-.rodape__inner{
-  display:flex;flex-wrap:wrap;gap:1.5rem 2rem;
-  align-items:center;justify-content:space-between;
-}
-.rodape__endereco{color:var(--txt-2);font-size:.92rem;line-height:1.6}
-.rodape__creditos{color:var(--txt-3);font-size:.8rem}
+/* ---------------- Páginas legais ---------------- */
+.pagina-legal{background:var(--noite)}
+.pagina-legal .topo{height:auto;pointer-events:auto;background:var(--noite)}
+.pagina-legal .topo__inner{height:var(--topo-h)}
+.legal{padding:clamp(3rem,7vw,5rem) 0 clamp(4rem,8vw,6rem)}
+.legal__inner{max-width:68ch}
+.legal__rotulo{font-weight:700;color:var(--acento);margin-bottom:.6rem}
+.legal__titulo{font-family:var(--display);text-transform:uppercase;font-size:clamp(2.2rem,6vw,4.4rem);margin-bottom:.75rem}
+.legal__data{color:var(--txt-3);margin-bottom:clamp(2rem,5vw,3.5rem)}
+.legal h2{font-weight:700;font-size:1.25rem;margin:2.5rem 0 .85rem;line-height:1.3}
+.legal h2:first-of-type{margin-top:0}
+.legal p,.legal li{color:var(--txt-2);line-height:1.7}
+.legal p{margin-bottom:1.1rem}
+.legal p strong,.legal li strong{color:var(--txt)}
+.legal ul{margin:0 0 1.1rem;padding-left:1.1rem;list-style:disc}
+.legal li{margin-bottom:.7rem}
+.legal code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--tinta-3);padding:.12em .4em;border-radius:3px;color:var(--txt)}
+.legal__volta{margin-top:clamp(2.5rem,5vw,3.5rem);padding-top:1.5rem;border-top:3px solid var(--fio)}
 
 /* ---------------- Botão fixo (celular) ---------------- */
 .ligar-fixo{
-  display:none;
-  position:fixed;right:1rem;bottom:1rem;z-index:60;
-  background:var(--acao);color:#fff;text-decoration:none;
-  align-items:center;gap:.5rem;
-  padding:.85rem 1.25rem;border-radius:var(--r-pill);font-weight:700;font-size:.9rem;
-  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  display:none;position:fixed;right:1rem;bottom:1rem;z-index:55;
+  background:var(--acao);color:#fff;text-decoration:none;align-items:center;gap:.5rem;
+  padding:.9rem 1.3rem;border-radius:var(--r-pill);font-weight:700;text-transform:uppercase;
+  border:3px solid #fff;
 }
 .ligar-fixo svg{width:18px;height:18px;fill:currentColor}
 
 /* ---------------- Lightbox ---------------- */
 .lightbox{
-  position:fixed;inset:0;z-index:100;background:rgba(8,6,6,.96);
+  position:fixed;inset:0;z-index:100;background:rgba(18,3,3,.96);
   display:flex;align-items:center;justify-content:center;padding:clamp(1rem,4vw,2.5rem);
 }
-.lightbox[hidden]{display:none}
-.lightbox__figura{margin:0;max-width:min(1100px,92vw);text-align:center}
-.lightbox__figura img{max-height:80vh;width:auto;margin-inline:auto;border-radius:var(--r)}
-.lightbox__figura figcaption{color:var(--txt-2);margin-top:1.25rem;font-size:.92rem}
-.lightbox__fechar{
-  position:absolute;top:1rem;right:1.25rem;
-  background:none;border:0;color:var(--txt);font-size:2.4rem;line-height:1;cursor:pointer;
-}
+.lightbox__figura{max-width:min(1100px,92vw);text-align:center}
+.lightbox__figura img{max-height:80vh;width:auto;margin-inline:auto;border-radius:var(--r-lg)}
+.lightbox__figura figcaption{margin-top:1.25rem}
+.lightbox__fechar{position:absolute;top:1rem;right:1.25rem;background:none;border:0;font-size:2.6rem;line-height:1;cursor:pointer}
 
 /* ---------------- Estado inicial das animações ----------------
-   Só vale com o JS ligado. Sem JS, ou se GSAP/Lenis não
-   carregarem, o main.js tira a classe .js e tudo aparece.
+   Só vale com o JS ligado. Sem JS, ou se GSAP/Lenis não carregarem, o
+   main.js tira a classe .js e tudo aparece.
    ------------------------------------------------------------- */
 .js [data-entra]{opacity:0}
-.js .rolar{opacity:0}
 
-/* ---------------- Responsivo ---------------- */
-@media (max-width:860px){
+/* ---------------- Menu estreito ---------------- */
+@media (max-width:1080px){
   .menu-btn{display:flex}
-  .nav{
-    position:absolute;top:100%;left:0;right:0;
-    flex-direction:column;align-items:stretch;gap:0;
-    background:rgba(18,16,16,.98);backdrop-filter:blur(14px);
-    border-bottom:1px solid var(--fio);
-    padding:.5rem var(--gutter) 1.5rem;
+  .pagina-legal .nav{background:none}
+  body:not(.pagina-legal) .nav{
+    position:absolute;top:calc(100% - 4px);left:clamp(1rem,3vw,3rem);right:clamp(1rem,3vw,3rem);
+    flex-direction:column;align-items:stretch;gap:0;border-radius:var(--r-lg);padding:.8rem;
   }
-
-  /* O estado FECHADO mora sob `.js`, e so sob `.js`. Sem JavaScript nao ha
-     quem abra o menu: a nav precisa chegar aberta, senao os seis links
-     ficam recortados por `max-height:0` e inalcancaveis — medido com
-     elementFromPoint, nenhum deles recebia o ponteiro. Sem JS ela sai do
-     dropdown e empilha no proprio cabecalho, em vez de cobrir o hero. */
-  html:not(.js) .topo__inner{flex-wrap:wrap}
-  html:not(.js) .nav{
-    position:static;width:100%;
-    background:none;backdrop-filter:none;border-bottom:0;
-    padding:0 0 .75rem;
-  }
+  /* O fechado mora sob .js, e so sob .js: sem JavaScript nao ha quem abra,
+     entao a nav chega aberta, empilhada no proprio cabecalho. */
+  html:not(.js) body:not(.pagina-legal) .topo{position:static;height:auto;background:var(--noite)}
+  html:not(.js) body:not(.pagina-legal) .topo__inner{flex-wrap:wrap;height:auto;padding:.6rem 0}
+  html:not(.js) body:not(.pagina-legal) .nav{position:static;width:100%}
   html:not(.js) .menu-btn{display:none}
-
-  /* visibility tira os links da ordem de tabulacao. Recortados so por
-     max-height eles continuavam focaveis: o Tab entrava nos seis e o foco
-     sumia da tela, sem anel visivel em lugar nenhum (WCAG 2.4.7). O atraso
-     de 0.7s segura a visibilidade ate a animacao de fechar terminar. */
-  .js .nav{
+  html:not(.js) .palco{margin-top:0}
+  html:not(.js) .palco__cena{padding-top:2.5rem}
+  /* visibility tira os links da ordem de tabulacao com o menu fechado
+     (WCAG 2.4.7); o atraso segura ate a animacao de fechar terminar */
+  .js body:not(.pagina-legal) .nav{
     max-height:0;overflow:hidden;padding-block:0;visibility:hidden;
-    transition:max-height .7s var(--dupla), padding .7s var(--dupla),
-               visibility 0s linear .7s;
+    transition:max-height .7s var(--dupla), padding .7s var(--dupla), visibility 0s linear .7s;
   }
-  .js .nav.aberto{
-    max-height:26rem;padding-block:.5rem 1.5rem;visibility:visible;
-    transition:max-height .7s var(--dupla), padding .7s var(--dupla),
-               visibility 0s linear 0s;
+  .js body:not(.pagina-legal) .nav.aberto{
+    max-height:32rem;padding-block:.8rem;visibility:visible;
+    transition:max-height .7s var(--dupla), padding .7s var(--dupla), visibility 0s linear 0s;
   }
-  .nav a{padding:.95rem 0;border-bottom:1px solid var(--fio);font-size:1rem}
-  .nav__cta{margin-top:1rem;text-align:center;border-bottom:1px solid var(--fio-forte)}
-
-  .hero{padding-bottom:6.5rem}
-  .hero__base{gap:1.5rem}
-  .hero__acoes{width:100%}
-  .hero__acoes .botao{flex:1 1 100%}
-
-  .dia{grid-template-columns:1fr;gap:.5rem;padding:1.5rem 0}
-  .dia__nome{font-size:.72rem;font-weight:700;letter-spacing:.2em;font-family:var(--corpo)}
-  .dia__link{justify-self:start;margin-top:.35rem}
-
-
-  .rolar{display:none}
+  body:not(.pagina-legal) .nav a{padding:.85rem 1rem;font-size:1.15rem}
+  body:not(.pagina-legal) .nav .nav__cta{margin-top:.5rem;text-align:center}
+}
+@media (max-width:820px){
   .ligar-fixo{display:inline-flex}
   .rodape{padding-bottom:6rem}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .hero__media{inset:0}
+  .lua{display:none !important}
   .marquee__trilho{transform:none !important}
   *,*::before,*::after{transition-duration:.01ms !important}
 }

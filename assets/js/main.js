@@ -24,8 +24,6 @@
   if (!anima) {
     // sem libs ou com movimento reduzido: mostra tudo, parado
     raiz.classList.remove('js');
-    var cortina = document.getElementById('heroCortina');
-    if (cortina) { cortina.style.display = 'none'; }
   }
 
   /* =======================================================
@@ -217,6 +215,151 @@
   var ano = document.getElementById('ano');
   if (ano) { ano.textContent = new Date().getFullYear(); }
 
+  /* =======================================================
+     5b. O forno: escolher um sabor e ver montar
+
+     Nome, ingredientes e preco saem dos <li> do cardapio, que e o
+     unico lugar onde eles existem. Funciona sem GSAP: a pizza so
+     aparece pronta em vez de montada peca por peca.
+     ======================================================= */
+  var sabores = [];
+  document.querySelectorAll('.secao-card[data-secao="salgadas"] .ticket__item, .secao-card[data-secao="doces"] .ticket__item')
+    .forEach(function (li) {
+      var ing = li.querySelector('.ticket__ing');
+      sabores.push({
+        tipo: li.closest('.secao-card').dataset.secao,
+        nome: li.querySelector('.ticket__nome').textContent.trim(),
+        ing: ing ? ing.textContent.trim() : '',
+        preco: li.querySelector('.ticket__preco').textContent.trim(),
+        li: li
+      });
+    });
+
+  // a materia que cobre a massa tambem vira ficha
+  var COBERTURA = [[/mussarela/, 'derretida'], [/chocolate derretido/, 'chocolate'],
+    [/doce de leite/, 'doceleite'], [/condensado/, 'condensado']];
+
+  (function forno() {
+    var mesa = document.getElementById('forno');
+    if (!mesa || !window.PizzaMia || !sabores.length) { return; }
+    var tela = document.getElementById('fornoTela');
+    var esteira = document.getElementById('esteira');
+    var nome = document.getElementById('fornoNome');
+    var ing = document.getElementById('fornoIng');
+    var preco = document.getElementById('fornoPreco');
+    var soltos = document.getElementById('fornoSoltos');
+    var filtros = mesa.querySelectorAll('[data-tipo]');
+    var atual = -1, corre = null, ctx;
+
+    if (window.innerWidth < 700) { tela.width = tela.height = 680; }
+    ctx = tela.getContext('2d');
+    mesa.hidden = false;
+    document.querySelector('.forno__semjs').hidden = true;
+
+    var olheiro = 'IntersectionObserver' in window ? new IntersectionObserver(function (vistos) {
+      vistos.forEach(function (v) {
+        if (!v.isIntersecting) { return; }
+        olheiro.unobserve(v.target);
+        desenharMini(v.target);
+      });
+    }, { rootMargin: '300px 200px' }) : null;
+
+    function desenharMini(b) {
+      var s = sabores[+b.dataset.i];
+      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
+        PizzaMia.pintar(b.querySelector('canvas').getContext('2d'), z, 1);
+      }).catch(function () {});
+    }
+
+    sabores.forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'esteira__sabor'; b.dataset.i = i;
+      b.setAttribute('aria-pressed', 'false');
+      b.hidden = s.tipo !== 'salgadas';
+      var c = document.createElement('canvas'); c.width = c.height = 170;
+      c.setAttribute('aria-hidden', 'true');
+      var n = document.createElement('span'); n.textContent = s.nome;
+      b.appendChild(c); b.appendChild(n); esteira.appendChild(b);
+      s.botao = b;
+      if (olheiro) { olheiro.observe(b); } else { desenharMini(b); }
+    });
+
+    function filtrar(tipo) {
+      filtros.forEach(function (f) { f.setAttribute('aria-pressed', String(f.dataset.tipo === tipo)); });
+      sabores.forEach(function (s) { s.botao.hidden = s.tipo !== tipo; });
+    }
+
+    function centralizar(b) {
+      var alvo = b.offsetLeft - (esteira.clientWidth - b.offsetWidth) / 2;
+      if (anima) { gsap.to(esteira, { scrollLeft: alvo, duration: 1, ease: 'expo.out', overwrite: true }); }
+      else { esteira.scrollLeft = alvo; }
+    }
+
+    function mostrar(i, leva) {
+      if (i === atual) { return; }
+      var s = sabores[i];
+      if (atual >= 0) { sabores[atual].botao.setAttribute('aria-pressed', 'false'); }
+      atual = i;
+      s.botao.setAttribute('aria-pressed', 'true');
+      if (s.botao.hidden) { filtrar(s.tipo); }
+      if (leva) { centralizar(s.botao); }
+      nome.textContent = s.nome;
+      nome.style.setProperty('--letras', Math.max.apply(null, s.nome.split(' ').map(function (w) { return w.length; })));
+      ing.textContent = s.ing || s.nome;
+      preco.textContent = s.preco;
+      tela.setAttribute('aria-label', 'Pizza ' + s.nome + (s.ing ? ': ' + s.ing : ''));
+
+      var pizza = PizzaMia.montar(s.nome, s.ing);
+      var fichas = pizza.ingredientes.slice();
+      COBERTURA.forEach(function (c) { if (c[0].test(s.ing) && fichas.indexOf(c[1]) < 0) { fichas.push(c[1]); } });
+      soltos.textContent = '';
+      fichas.forEach(function (id) {
+        var li = document.createElement('li'), c = document.createElement('canvas');
+        c.width = c.height = 150; li.appendChild(c); soltos.appendChild(li);
+        PizzaMia.soltar(c.getContext('2d'), id).catch(function () {});
+      });
+
+      PizzaMia.carregar(pizza).then(function () {
+        if (atual !== i) { return; }
+        if (!anima) { PizzaMia.pintar(ctx, pizza, 1); return; }
+        if (corre) { corre.kill(); }
+        var g = { t: 0 };
+        corre = gsap.timeline()
+          .fromTo(tela, { rotation: -46, scale: .9 }, { rotation: 0, scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
+          .to(g, { t: 1, duration: 2.2, ease: 'power3.out', onUpdate: function () { PizzaMia.pintar(ctx, pizza, g.t); } }, 0)
+          .from(nome, { yPercent: 40, opacity: 0, duration: .8, ease: 'expo.out' }, 0)
+          .from([ing, preco], { y: 16, opacity: 0, duration: .8, ease: 'expo.out', stagger: .08 }, .1)
+          .from(soltos.children, { y: -40, rotation: -50, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07 }, .15);
+      }).catch(function () {});
+    }
+
+    esteira.addEventListener('click', function (e) {
+      var b = e.target.closest('.esteira__sabor');
+      if (b) { mostrar(+b.dataset.i, true); }
+    });
+    filtros.forEach(function (f) {
+      f.addEventListener('click', function () {
+        filtrar(f.dataset.tipo);
+        esteira.scrollLeft = 0;
+        mostrar(sabores.findIndex(function (s) { return s.tipo === f.dataset.tipo; }), false);
+      });
+    });
+    document.getElementById('fornoSorte').addEventListener('click', function () {
+      var i; do { i = Math.floor(Math.random() * sabores.length); } while (i === atual);
+      mostrar(i, true);
+    });
+
+    // a primeira so monta quando a secao chega: e ali que se ve montar
+    var primeira = sabores.findIndex(function (s) { return s.nome === 'Portuguesa'; });
+    if (primeira < 0) { primeira = 0; }
+    if ('IntersectionObserver' in window) {
+      var chegada = new IntersectionObserver(function (v) {
+        if (v[0].isIntersecting) { chegada.disconnect(); if (atual < 0) { mostrar(primeira, true); } }
+      }, { threshold: .25 });
+      chegada.observe(tela);
+    } else { mostrar(primeira, true); }
+  })();
+
   /* -------------------------------------------------------
      Sem animação? Liga o scroll do navegador nas âncoras e sai.
      ------------------------------------------------------- */
@@ -266,7 +409,10 @@
       if (!alvo) { return; }
       e.preventDefault();
       fecharMenu();
-      lenis.scrollTo(alvo, { offset: -4, duration: 1.2 });
+      // as quatro acoes moram dentro do palco preso: o lugar delas nao e uma
+      // altura na pagina, e um ponto da linha do tempo
+      if (alvo.id === 'acoes') { irNoPalco(.5); return; }
+      lenis.scrollTo(alvo, { offset: 0, duration: 1.4 });
     });
   });
 
@@ -291,11 +437,9 @@
       });
       el.appendChild(spanPalavra);
       if (i < todas.length - 1) {
-        var espaco = document.createElement('span');
-        espaco.className = 'letra';
-        espaco.textContent = ' ';
-        el.appendChild(espaco);
-        letras.push(espaco);
+        // espaco de verdade, nao um bloco: como bloco ele abria a segunda
+        // linha do titulo e a deixava recuada
+        el.appendChild(document.createTextNode(' '));
       }
     });
     return letras;
@@ -309,20 +453,198 @@
   function letrasDe(el) { return divididos[el.dataset.splitId] || []; }
 
   /* =======================================================
-     8. Abertura: a camera sobe, a lua acende e vira a logo
+     8. O palco: a pizza em quadros, o sabor e a rolagem
 
-     A camera sobe animando o `object-position` da foto, nao a posicao
-     do elemento: deslocar `.hero__media` para baixo abriria fresta no
-     topo, porque o transbordo dela e so de 4%. Mexendo no enquadramento
-     dentro do mesmo retangulo, nao ha fresta possivel — e tambem nao ha
-     briga com o parallax da secao 9, que escreve `yPercent` no elemento.
-
-     A lua desce para dentro do quadro e troca de pele: dois circulos do
-     mesmo tamanho no mesmo lugar, um apagando enquanto o outro acende.
-     Formada, a logo voa ate a vaga do cabecalho e cruza com a logo de
-     verdade ali. Nunca ha duas na tela: e sempre a mesma bola.
+     A pizza e uma sequencia de imagens feita no Blender (assets/img/seq).
+     O quadro na tela e funcao do progresso do scroll e de mais nada: por
+     isso descer avanca, subir volta, e parar para.
      ======================================================= */
-  var linhasTitulo = document.querySelectorAll('.marcaovo [data-split]');
+  var palco = document.getElementById('hero');
+  var cena = document.getElementById('palcoCena');
+  var tela = document.getElementById('produtoTela');
+  var parado = document.getElementById('produtoParado');
+  var tctx = tela.getContext('2d');
+  var estado = { p: 0 };
+  var saborVivo = 'calabresa';
+
+  var SABORES = {
+    calabresa:  { quadros: 60, '--mundo': '#d0121f', '--mundo-2': '#8d0713', '--palavra': '#ffc420', '--sobre': '#fff6e3' },
+    marguerita: { quadros: 44, '--mundo': '#12603a', '--mundo-2': '#0a3a22', '--palavra': '#ffe9b8', '--sobre': '#fff6e3' },
+    portuguesa: { quadros: 44, '--mundo': '#ffb400', '--mundo-2': '#c98100', '--palavra': '#b40a1a', '--sobre': '#3b060c' },
+    sensacao:   { quadros: 44, '--mundo': '#4d1b10', '--mundo-2': '#2c0d07', '--palavra': '#ff8296', '--sobre': '#fff0e6' }
+  };
+  // no telefone vai metade dos quadros: a tela e pequena e a rede e do 4G
+  var passo = window.innerWidth < 700 ? 2 : 1;
+
+  function endereco(k, i) {
+    var u = 'assets/img/seq/' + k + '/' + String(i).padStart(2, '0') + '.webp';
+    return window.__embutidos ? window.__embutidos[u] : u;
+  }
+  function pedir(k, i) {
+    var S = SABORES[k];
+    S.im = S.im || [];
+    if (S.im[i]) { return S.im[i].feito; }
+    var im = new Image(), u = endereco(k, i);
+    S.im[i] = im;
+    im.feito = new Promise(function (ok) {
+      im.onload = function () { im.pronto = true; ok(); if (k === saborVivo) { desenhar(); } };
+      im.onerror = ok;
+      if (u) { im.src = u; } else { ok(); }
+    });
+    return im.feito;
+  }
+  // do grosso para o fino: com um quadro a cada oito a rotacao ja existe
+  function pedirTodos(k) {
+    var S = SABORES[k], fila = [];
+    if (S.pedido) { return; }
+    S.pedido = true;
+    [8, 4, 2, 1].forEach(function (d) {
+      for (var i = 0; i < S.quadros; i += d) { if (i % passo === 0 && fila.indexOf(i) < 0) { fila.push(i); } }
+    });
+    fila.push(S.quadros - 1);
+    (function proximo() {
+      var lote = fila.splice(0, 6);
+      if (lote.length) { Promise.all(lote.map(function (i) { return pedir(k, i); })).then(proximo); }
+    })();
+  }
+  function quadroDe(k) { return Math.round(estado.p * (SABORES[k].quadros - 1)); }
+
+  var ultimo = null;
+  function desenhar() {
+    var S = SABORES[saborVivo], q = quadroDe(saborVivo), melhor = null;
+    for (var d = 0; d < S.quadros && !melhor; d++) {
+      [q - d, q + d].forEach(function (i) { if (!melhor && S.im && S.im[i] && S.im[i].pronto) { melhor = S.im[i]; } });
+    }
+    if (!melhor || melhor === ultimo) { return; }
+    ultimo = melhor;
+    tctx.clearRect(0, 0, tela.width, tela.height);
+    tctx.drawImage(melhor, 0, 0, tela.width, tela.height);
+    if (parado) { parado.style.visibility = 'hidden'; }
+  }
+  pedir('calabresa', 0);
+  window.addEventListener('load', function () { pedirTodos('calabresa'); });
+
+  /* ---- a troca de sabor repinta o mundo ---- */
+  var trocando = null;
+  function trocar(k) {
+    if (k === palco.dataset.sabor) { return; }
+    var S = SABORES[k], sai = cena.querySelector('.soltos[data-so="' + palco.dataset.sabor + '"]');
+    var entra = cena.querySelector('.soltos[data-so="' + k + '"]');
+    palco.dataset.sabor = k;
+    cena.querySelectorAll('[data-trocar]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.trocar === k));
+    });
+    if (trocando) { trocando.progress(1); }
+    trocando = gsap.timeline()
+      .to(document.documentElement, {
+        '--mundo': S['--mundo'], '--mundo-2': S['--mundo-2'], '--palavra': S['--palavra'], '--sobre': S['--sobre'],
+        duration: 1, ease: 'power3.inOut'
+      }, 0)
+      .to(tela, { rotation: 120, scale: .72, duration: .6, ease: 'power3.in' }, 0)
+      .to(sai, { yPercent: -40, opacity: 0, duration: .6, ease: 'power3.in' }, 0)
+      .add(function () {
+        sai.hidden = true; entra.hidden = false;
+        pedir(k, quadroDe(k)).then(function () {
+          if (palco.dataset.sabor !== k) { return; }
+          saborVivo = k; ultimo = null; desenhar(); pedirTodos(k);
+        });
+      }, .6)
+      .fromTo(tela, { rotation: -120, scale: .72 }, { rotation: 0, scale: 1, duration: 1.1, ease: 'expo.out', immediateRender: false }, .62)
+      .fromTo(entra, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out', immediateRender: false }, .62);
+  }
+  cena.querySelectorAll('[data-trocar]').forEach(function (b) {
+    b.addEventListener('click', function () { trocar(b.dataset.trocar); });
+    // quem chega perto ja paga o primeiro quadro
+    b.addEventListener('pointerenter', function () { pedir(b.dataset.trocar, quadroDe(b.dataset.trocar)); });
+  });
+
+  /* ---- a rolagem ----
+     Dez unidades de tempo ao longo do palco:
+       0–3,5   a palavra sobe, a pizza vai para o lado
+       2,6–5   as quatro acoes entram e ficam
+       6–7,5   elas saem, a pizza volta ao meio e sobe o MIA
+       6,6–9,4 a fatia sai puxando queijo                       */
+  var estreito = window.matchMedia('(max-width: 820px)');
+  var acoes = cena.querySelectorAll('.acao');
+  var rolagem = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: palco, start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true,
+      onUpdate: function (s) {
+        palco.classList.toggle('saiu', s.progress > .12);
+        palco.classList.toggle('no-meio', s.progress > .3 && s.progress < .66);
+      }
+    }
+  });
+  function alturas(n) { return function () { return window.innerHeight * n; }; }
+
+  gsap.set('.palavrao--2', { y: alturas(1.15) });
+  gsap.set(acoes, { x: 90, opacity: 0 });
+  rolagem
+    .to(estado, { p: .56, duration: 6.4, onUpdate: desenhar }, 0)
+    .to(estado, { p: 1, duration: 2.8, onUpdate: desenhar }, 6.6)
+    .to('.palavrao--1', { y: alturas(-1.05), duration: 3.4 }, 0)
+    .to('.palco__texto', { y: alturas(-.35), opacity: 0, duration: 1.4 }, .15)
+    .to('.troca', { y: alturas(-.25), opacity: 0, duration: 1.2 }, .15)
+    .to('#produto', {
+      x: function () { return estreito.matches ? 0 : window.innerWidth * -.26; },
+      y: function () { return window.innerHeight * (estreito.matches ? -.17 : -.12); },
+      scale: function () { return estreito.matches ? .82 : .98; }, duration: 3
+    }, .5)
+    .to(acoes, { x: 0, opacity: 1, duration: 1, stagger: .35 }, 2.5)
+    .to(acoes, { x: -70, opacity: 0, duration: .8, stagger: .12 }, 6)
+    .to('#produto', { x: 0, y: function () { return window.innerHeight * (estreito.matches ? .12 : -.04); },
+      scale: function () { return estreito.matches ? 1.12 : 1.14; }, duration: 1.8 }, 6)
+    .to('.palavrao--2', { y: 0, duration: 2 }, 6)
+    .to({}, { duration: .6 }, 9.4);
+  // cada ingrediente sobe na sua velocidade: quem esta perto passa rapido
+  [1, 1.15, .8, .6, 2.1, 1.7].forEach(function (v, i) {
+    rolagem.to('.solto--' + (i + 1), { y: alturas(-v), rotation: (i % 2 ? -1 : 1) * 130, duration: 3.6 }, 0);
+  });
+
+  function irNoPalco(p) {
+    var r = palco.getBoundingClientRect();
+    lenis.scrollTo(r.top + window.scrollY + (palco.offsetHeight - window.innerHeight) * p, { duration: 1.4 });
+  }
+  // no teclado, o foco leva a pagina ate o ponto em que aquilo esta visivel
+  palco.addEventListener('focusin', function (e) {
+    if (!e.target.matches(':focus-visible')) { return; }
+    var p = rolagem.scrollTrigger.progress;
+    if (e.target.closest('.acoes')) { if (p < .42 || p > .58) { irNoPalco(.5); } }
+    else if (p > .1) { irNoPalco(0); }
+  });
+
+  // o botao fixo de ligar so entra depois do palco, que ja tem o seu
+  gsap.set('.ligar-fixo', { autoAlpha: 0, y: 30 });
+  ScrollTrigger.create({
+    trigger: palco, start: 'bottom 60%', end: 'max',
+    onToggle: function (st) {
+      gsap.to('.ligar-fixo', { autoAlpha: st.isActive ? 1 : 0, y: st.isActive ? 0 : 30, duration: .7, ease: 'expo.out', overwrite: true });
+    }
+  });
+
+  /* ---- o ponteiro inclina a pizza e empurra os ingredientes ---- */
+  if (window.matchMedia('(hover:hover)').matches) {
+    gsap.set('.produto__inclina', { transformPerspective: 1300 });
+    var rx = gsap.quickTo('.produto__inclina', 'rotationX', { duration: .9, ease: 'power3.out' });
+    var ry = gsap.quickTo('.produto__inclina', 'rotationY', { duration: .9, ease: 'power3.out' });
+    var sx = gsap.quickTo('.soltos', 'x', { duration: 1.2, ease: 'power3.out' });
+    palco.addEventListener('pointermove', function (e) {
+      var mx = e.clientX / window.innerWidth * 2 - 1, my = e.clientY / window.innerHeight * 2 - 1;
+      ry(mx * 9); rx(my * -7); sx(mx * -26);
+    });
+  }
+
+  /* =======================================================
+     9. Abertura: a lua vira a logo, e a cor nasce de tras dela
+
+     A noite na esquina, a camera subindo, a lua. Ela troca de pele com a
+     logo e, no mesmo instante, um circulo de cor abre de tras dela e toma
+     a tela: e o palco inteiro, recortado por clip-path. A logo voa para o
+     cabecalho e a pizza sobe de baixo, como a lua desceu de cima.
+
+     Nunca ha duas logos em lugares diferentes: e sempre a mesma bola.
+     ======================================================= */
   var lua = document.getElementById('lua');
   var logoTopo = document.querySelector('.marca__logo');
   var temLua = !!(lua && logoTopo);
@@ -331,113 +653,64 @@
     var r = el.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
   }
-
-  if (temLua) {
-    // A logo do cabecalho so acende no fim do voo — e isso e feito em
-    // GSAP, nunca em CSS: sem JS ela tem de aparecer normal, como
-    // qualquer outra imagem da pagina.
-    gsap.set(logoTopo, { autoAlpha: 0 });
-    gsap.set(lua, { y: -240, scale: .84 });
+  function circulo(raio) {
+    return function () {
+      var x = lua.offsetLeft + lua.offsetWidth / 2, y = lua.offsetTop + lua.offsetHeight / 2;
+      return 'circle(' + Math.round(raio * Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px at ' + Math.round(x) + 'px ' + Math.round(y) + 'px)';
+    };
   }
 
-  var abertura = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  gsap.set(logoTopo, { autoAlpha: 0 });
+  gsap.set(lua, { y: -320, scale: .84 });
 
+  var letras = cena.querySelectorAll('.palavrao--1 span');
+  var abertura = gsap.timeline({ defaults: { ease: 'expo.out' } });
   abertura
-    .fromTo('.hero__media', { scale: 1.14 }, { scale: 1, duration: 3.6, ease: 'expo.out' }, 0)
-    // a camera subindo: o enquadramento sobe da calcada para o ceu
-    .fromTo('.hero__media img',
-      { objectPosition: '50% 76%' },
-      { objectPosition: '50% 42%', duration: 3.2, ease: 'expo.inOut' }, 0.4)
-    .to('.hero__cortina', { opacity: 0, duration: 1.4, ease: 'expo.inOut' }, 0.2);
+    // a camera subindo: o enquadramento vai da calcada para o ceu
+    .fromTo('.palco__noite img', { yPercent: -15, scale: 1.36 },
+      { yPercent: 15, scale: 1.36, duration: 2.8, ease: 'expo.inOut' }, 0)
+    .to('.lua__disco', { opacity: 1, duration: 1.2 }, .7)
+    .to(lua, { y: 0, scale: 1, duration: 1.7 }, .7)
+    // a troca de pele: as duas bolas no mesmo lugar
+    .to('.lua__disco', { opacity: 0, duration: .9, ease: 'expo.inOut' }, 2)
+    .to('.lua__logo', { opacity: 1, duration: .9, ease: 'expo.inOut' }, 2)
+    // a cor
+    .fromTo(cena, { clipPath: circulo(0) }, { clipPath: circulo(1.02), duration: 1.5, ease: 'power3.inOut' }, 2.5)
+    .set(cena, { clipPath: 'none' }, 4)
+    .set('#palcoNoite', { display: 'none' }, 4)
+    // o voo ate a vaga. Os retangulos sao lidos no instante do tween.
+    .to(lua, {
+      x: function () { return gsap.getProperty(lua, 'x') + centroDe(logoTopo).x - centroDe(lua).x; },
+      y: function () { return gsap.getProperty(lua, 'y') + centroDe(logoTopo).y - centroDe(lua).y; },
+      scale: function () { return logoTopo.offsetWidth / (lua.offsetWidth || 1); },
+      rotation: 360, duration: 1.3, ease: 'expo.inOut'
+    }, 3)
+    .to(lua, { autoAlpha: 0, duration: .6, ease: 'power3.inOut' }, 4.2)
+    .to(logoTopo, { autoAlpha: 1, duration: .6, ease: 'power3.inOut' }, 4.2)
+    .from(letras, { yPercent: 130, rotation: 14, duration: 1.2, stagger: .07 }, 3)
+    .from('.produto__inclina', { yPercent: 120, scale: .7, duration: 1.7 }, 3.1)
+    .from(tela, { rotation: -200, duration: 2 }, 3.1)
+    .from('.soltos[data-so="calabresa"]', { scale: .3, opacity: 0, duration: 1.5 }, 3.5)
+    .from('.palco__texto > *', { y: 30, opacity: 0, duration: 1, stagger: .1 }, 3.7)
+    .from('.troca__sabor', { y: 40, opacity: 0, duration: 1, stagger: .08 }, 3.8);
 
-  if (temLua) {
-    abertura
-      // a lua entra por cima, como quem estava fora do quadro
-      .to('.lua__disco', { opacity: 1, duration: 1.4, ease: 'expo.out' }, 1.5)
-      .to(lua, { y: 0, scale: 1, duration: 1.8, ease: 'expo.out' }, 1.5)
-      // o morph: as duas bolas trocam sem sair do lugar
-      .to('.lua__disco', { opacity: 0, duration: 1, ease: 'expo.inOut' }, 2.9)
-      .to('.lua__logo', { opacity: 1, duration: 1, ease: 'expo.inOut' }, 2.9)
-      // o voo ate a vaga do cabecalho. Os retangulos sao lidos em funcao,
-      // isto e, no instante do tween: lidos na montagem da linha do tempo
-      // mirariam uma posicao de 4 segundos antes.
-      .to(lua, {
-        x: function () { return gsap.getProperty(lua, 'x') + centroDe(logoTopo).x - centroDe(lua).x; },
-        y: function () { return gsap.getProperty(lua, 'y') + centroDe(logoTopo).y - centroDe(lua).y; },
-        scale: function () { return centroDe(logoTopo).w / (lua.offsetWidth || 1); },
-        rotation: 300,
-        duration: 1.3, ease: 'expo.inOut'
-      }, 3.8)
-      // a cruzada invisivel: mesmo ponto, mesmo tamanho, meio segundo cada
-      .to(lua, { autoAlpha: 0, duration: .6, ease: 'power3.inOut' }, 5.0)
-      .to(logoTopo, { autoAlpha: 1, duration: .6, ease: 'power3.inOut' }, 5.0);
-  }
-
-  abertura.fromTo('.hero__rotulo',
-    { opacity: 0, y: 14, filter: 'blur(5px)' },
-    { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1 }, temLua ? 3.9 : 0.65);
-
-  var tLetras = temLua ? 4.3 : 1.05;
-  linhasTitulo.forEach(function (linha, i) {
-    abertura.from(letrasDe(linha), {
-      yPercent: 115, rotate: 4, opacity: 0,
-      duration: 1.1, ease: 'expo.out', stagger: 0.045
-    }, tLetras + i * 0.2);
-  });
-
-  abertura
-    .set('.hero__acoes', { opacity: 1 }, tLetras + 0.85)
-    .from('.hero__acoes .botao', { y: 20, opacity: 0, duration: .9, stagger: .12 }, tLetras + 0.85)
-    .to('.rolar', { opacity: 1, duration: .9 }, tLetras + 1.35);
-
-  gsap.fromTo('.rolar__bola',
-    { x: -12 }, { x: 34, duration: 1.9, repeat: -1, ease: 'power3.inOut' });
-
-  // Sao ~4,5s ate o wordmark. Se a pessoa rolar, clicar ou teclar antes do
-  // fim, a abertura termina na hora — senao a chegada vira armadilha, e a
-  // sequencia da lua ficaria rodando por cima de uma pagina ja em curso.
+  // Se a pessoa rolar, clicar ou teclar antes do fim, a abertura termina na
+  // hora — senao a chegada vira armadilha.
   function pularAbertura() {
     if (abertura.progress() < 1) { abertura.progress(1); }
   }
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (evt) {
     window.addEventListener(evt, pularAbertura, { once: true, passive: true });
   });
-
-  // Chegando FORA do topo — F5 no meio da pagina, ou um link /#cardapio — a
-  // abertura nao tem sentido: a lua acenderia por cima da secao que a
-  // pessoa pediu, e o voo miraria uma .marca__logo que a queda ja deslocou
-  // pelo scroll, terminando fora da tela. O cabecalho ficaria sem logo
-  // nenhuma. Nesse caso a linha do tempo vai direto para o fim.
-  // A conferencia se repete no `load` porque o navegador restaura o scroll
-  // depois, e as vezes so entao a pagina sai do topo.
+  // Chegando fora do topo (F5 no meio, /#cardapio) a abertura nao tem
+  // sentido. Repete no load: o navegador as vezes so restaura o scroll ali.
   function conferirEntrada() {
     if (window.scrollY > 40 || location.hash) { pularAbertura(); }
   }
   conferirEntrada();
   window.addEventListener('load', conferirEntrada);
-
-  // Redimensionar a janela no meio da abertura move a vaga do cabecalho,
-  // mas o voo ja mirou a posicao antiga: no cross-fade as duas logos
-  // aparecem em lugares DIFERENTES (medido: 41px de distancia aos 4,8s),
-  // e isso quebra a regra de uma logo so. A abertura e enfeite — diante de
-  // um resize ela vai direto para o fim, onde as duas coincidem.
+  // e um resize no meio move a vaga que o voo ja mirou
   window.addEventListener('resize', pularAbertura);
-
-  /* =======================================================
-     9. Parallax do hero e saída do indicador
-     ======================================================= */
-  gsap.to('.rolar', {
-    opacity: 0, duration: 1, ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: '14% top', scrub: true }
-  });
-  gsap.to('.hero__media', {
-    yPercent: 12, duration: 1, ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true }
-  });
-  gsap.to('.hero__inner', {
-    y: 70, opacity: 0, duration: 1, ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: '75% top', scrub: true }
-  });
 
   /* =======================================================
      10. Letreiro em movimento contínuo
@@ -449,7 +722,7 @@
       trilho.appendChild(grupo.cloneNode(true));
     }
     var umGrupo = grupo.offsetWidth;
-    gsap.to(trilho, { x: -umGrupo, duration: umGrupo / 55, ease: 'none', repeat: -1 });
+    gsap.to(trilho, { x: -umGrupo, duration: umGrupo / 90, ease: 'none', repeat: -1 });
   }
 
   /* =======================================================
@@ -459,13 +732,6 @@
     gsap.from(letrasDe(linha), {
       yPercent: 110, opacity: 0, duration: 1, ease: 'expo.out', stagger: .04,
       scrollTrigger: { trigger: linha, start: 'top 88%' }
-    });
-  });
-
-  document.querySelectorAll('.cabecalho .rotulo, .noite__cabecalho .rotulo').forEach(function (el) {
-    gsap.from(el, {
-      opacity: 0, x: -14, duration: 1, ease: 'power3.out',
-      scrollTrigger: { trigger: el, start: 'top 92%' }
     });
   });
 
@@ -490,23 +756,37 @@
       });
     });
   }
-  entrarEmGrupo('.acoes', '.acao', 34);
-  // Os dias nao sobem como uma lista: eles descem e assentam, e a pilula
-  // chega girando até o tombo que o CSS deixou. E um carimbo batendo.
-  document.querySelectorAll('.semana').forEach(function (lista) {
-    gsap.from(lista.querySelectorAll('.carimbo'), {
-      opacity: 0, y: -30, scale: .94, duration: 1.1, ease: 'power3.out', stagger: .08,
-      clearProps: 'transform',
-      scrollTrigger: { trigger: lista, start: 'top 84%' }
-    });
-    gsap.from(lista.querySelectorAll('.carimbo__dia'), {
-      rotation: 9, scale: .8, duration: 1.1, ease: 'expo.out', stagger: .08,
-      clearProps: 'transform',
-      scrollTrigger: { trigger: lista, start: 'top 84%' }
+  // cada dia sobe, e a comida dele cai em cima logo depois
+  document.querySelectorAll('.carimbo').forEach(function (dia, i) {
+    var tl = gsap.timeline({ scrollTrigger: { trigger: dia, start: 'top 94%' } });
+    tl.from(dia, { y: 70, opacity: 0, duration: 1, ease: 'expo.out', delay: (i % 4) * .08, clearProps: 'transform,opacity' }, 0);
+    tl.from(dia.querySelectorAll('.carimbo__fotos img'), {
+      y: -150, rotation: -22, opacity: 0, duration: 1.2, ease: 'expo.out', stagger: .12,
+      clearProps: 'transform,opacity'
+    }, .25 + (i % 4) * .08);
+  });
+
+  // o queijo estica conforme a secao chega
+  gsap.fromTo('#queijo', { scaleY: .3 }, {
+    scaleY: 1.06, duration: 1, ease: 'none',
+    scrollTrigger: { trigger: '#sabores', start: 'top bottom', end: 'top -10%', scrub: true }
+  });
+  document.querySelectorAll('.escorre').forEach(function (e) {
+    gsap.fromTo(e, { scaleY: .25 }, {
+      scaleY: 1.1, duration: 1, ease: 'none',
+      scrollTrigger: { trigger: e, start: 'top bottom', end: 'top 10%', scrub: true }
     });
   });
-  entrarEmGrupo('.itens', '.item', 24);
-  entrarEmGrupo('.ticket__lista', '.ticket__item', 18, .022);
+  gsap.fromTo('.local__foto img', { yPercent: -10 }, {
+    yPercent: 0, duration: 1, ease: 'none',
+    scrollTrigger: { trigger: '.local__foto', start: 'top bottom', end: 'bottom top', scrub: true }
+  });
+  gsap.from('.wordmark img', {
+    yPercent: 45, opacity: 0, duration: 1.2, ease: 'expo.out',
+    scrollTrigger: { trigger: '.wordmark', start: 'top 96%' }
+  });
+
+    entrarEmGrupo('.ticket__lista', '.ticket__item', 18, .022);
   entrarEmGrupo('.local__info', '.dado', 22);
 
   gsap.from('.local__mapa', {
@@ -1109,6 +1389,57 @@
   }
 
   /* =======================================================
+     12c. A prova: a pizza do sabor em que se encosta
+
+     No mouse ela aparece ao lado, por cima da OUTRA pagina, para nao
+     tapar o preco que a pessoa esta lendo. No dedo, um toque parado
+     mostra e o proximo gesto tira. Nao vira pagina nem recebe ponteiro.
+     ======================================================= */
+  (function prova() {
+    var caixa = document.getElementById('prova');
+    if (!caixa || !livro || !window.PizzaMia) { return; }
+    var ctx = document.getElementById('provaTela').getContext('2d');
+    var vez = null, sai = null;
+    gsap.set(caixa, { scale: .5, rotation: -40 });
+
+    function mostrar(li) {
+      if (vez === li) { return; }
+      var s = sabores.find(function (x) { return x.li === li; });
+      if (!s) { esconder(); return; }
+      vez = li;
+      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
+        if (vez !== li) { return; }
+        PizzaMia.pintar(ctx, z, 1);
+        var r = li.getBoundingClientRect(), w = caixa.offsetWidth, L = livro.getBoundingClientRect();
+        var naEsquerda = r.left + r.width / 2 < L.left + L.width / 2;
+        var x = r.width > L.width * .6 ? L.right - w - 6 : (naEsquerda ? r.right + 14 : r.left - w - 14);
+        var y = r.width > L.width * .6 ? r.top - w - 8 : r.top + r.height / 2 - w / 2;
+        y = Math.max(84, Math.min(window.innerHeight - w - 12, y));
+        gsap.to(caixa, { x: x, y: y, autoAlpha: 1, scale: 1, rotation: 0, duration: .7, ease: 'expo.out', overwrite: true });
+      }).catch(function () {});
+      clearTimeout(sai);
+    }
+    function esconder() {
+      if (!vez) { return; }
+      vez = null; clearTimeout(sai);
+      gsap.to(caixa, { autoAlpha: 0, scale: .5, rotation: 40, duration: .6, ease: 'power3.out', overwrite: true });
+    }
+    livro.addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse') { return; }
+      var li = e.target.closest('.ticket__item');
+      if (li) { mostrar(li); } else { esconder(); }
+    });
+    livro.addEventListener('pointerleave', esconder);
+    livro.addEventListener('pointerdown', esconder);
+    livro.addEventListener('click', function (e) {
+      var li = e.target.closest('.ticket__item');
+      if (!li || window.matchMedia('(hover:hover)').matches) { return; }
+      mostrar(li); sai = setTimeout(esconder, 2600);
+    });
+    lenis.on('scroll', function (e) { if (Math.abs(e.velocity) > 1.5) { esconder(); } });
+  })();
+
+  /* =======================================================
      13. A logo despencando — e pousando no rodape
 
      E a logo do cabecalho em pessoa, a mesma que nasceu da lua: nao
@@ -1150,23 +1481,19 @@
       if (!wm) { return { x: 0, y: window.innerHeight + 180, escala: 1 }; }
       var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
 
-      // O retangulo do <p> e a largura do CONTEINER, nao a do texto — por
-      // ele a logo pousava la na margem, longe do nome. Um Range sobre o
-      // conteudo devolve a caixa do texto de verdade, e e ao lado DELE que
-      // ela tem de parar.
-      var faixa = document.createRange();
-      faixa.selectNodeContents(wm);
-      var texto = faixa.getBoundingClientRect();
+      // O nome e uma imagem recortada rente as letras, entao o retangulo
+      // dela E a caixa do nome. A entrada do letreiro escreve um y nela: o
+      // que vale e onde ela assenta, por isso ele e descontado.
+      var letra = wm.querySelector('img');
+      var r = letra.getBoundingClientRect();
+      var subiu = (parseFloat(gsap.getProperty(letra, 'yPercent')) || 0) / 100 * r.height;
+      var texto = { top: r.top - subiu, right: r.right, height: r.height };
       var bloco = wm.getBoundingClientRect();
-      if (!texto.width) { texto = bloco; }
 
-      var tamanho = texto.height * .72;                   // proporcional ao nome
-      var centroX = texto.right + tamanho * .66;          // logo depois do "MIA"
-      // se nao couber ao lado, encosta na borda do conteudo em vez de sair
-      var limite = bloco.right - tamanho / 2;
-      if (centroX > limite) { centroX = limite; }
+      var tamanho = Math.min(texto.height * .78, (bloco.right - texto.right) * .92);
+      var centroX = texto.right + (bloco.right - texto.right) / 2;
 
-      var topoNoFim = texto.top + window.scrollY - maxScroll;
+            var topoNoFim = texto.top + window.scrollY - maxScroll;
       return {
         x: centroX - berco.x,
         y: (topoNoFim + texto.height / 2) - berco.y,
@@ -1230,8 +1557,14 @@
           // texto deslizava mais do que devia e ficava desalinhado para
           // sempre. offsetWidth e a largura de layout, imune ao transform.
           var pai = getComputedStyle(logoTopo.parentElement);
-          return -(logoTopo.offsetWidth + (parseFloat(pai.columnGap || pai.gap) || 0));
+          return -(logoTopo.offsetWidth + (parseFloat(pai.columnGap || pai.gap) || 0) - 10);
         },
+        duration: 1, ease: 'none',
+        scrollTrigger: { start: 'top top', end: '+=420', scrub: .7, invalidateOnRefresh: true }
+      });
+      // a pilula encolhe junto, por clip-path: pinta de novo, nao reflui
+      gsap.fromTo('.marca', { '--fecha': 0 }, {
+        '--fecha': function () { return logoTopo.offsetWidth; },
         duration: 1, ease: 'none',
         scrollTrigger: { start: 'top top', end: '+=420', scrub: .7, invalidateOnRefresh: true }
       });

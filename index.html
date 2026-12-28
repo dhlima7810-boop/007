@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pizza Mia — Pizzaria e Rodízio em Vila Galvão, Guarulhos</title>
 <meta name="description" content="Pizza Mia — rodízio de pizzas, esfihas e pizzas para viagem na Av. Emilio Ribas, 3175, Vila Galvão, Guarulhos. Cardápio completo com 66 pizzas salgadas, doces, esfihas e bebidas. Todos os dias das 18h à meia-noite. Disk pizza (11) 2452-8022.">
-<meta name="theme-color" content="#121010">
+<meta name="theme-color" content="#d0121f">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 
 <!-- O endereço que o site declara ser o seu. Netlify e Cloudflare servem
@@ -22,7 +22,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Bagel+Fat+One&family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/seq/calabresa/00.webp" type="image/webp">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="assets/css/style.css">
 
@@ -1281,9 +1282,10 @@
 
     <nav class="nav" id="navegacao" aria-label="Menu principal">
       <a href="#acoes">O que tem</a>
+      <a href="#sabores">Sabores</a>
       <a href="#semana">Na semana</a>
       <a href="#cardapio">Cardápio</a>
-      <a href="#noite">Uma noite especial</a>
+      <a href="#noite">A casa</a>
       <a href="#local">Onde estamos</a>
       <a class="nav__cta" href="tel:+551124528022">(11) 2452-8022</a>
     </nav>
@@ -1292,85 +1294,221 @@
 
 <main id="conteudo">
 
-  <!-- ============ HERO (parado) ============ -->
-  <section class="hero" id="hero">
-    <div class="hero__media">
-      <img src="assets/img/fachada-noite.jpg" alt="Fachada da Pizza Mia à noite, na esquina da Av. Emilio Ribas, com o salão cheio visto pelas janelas" fetchpriority="high">
-    </div>
-    <div class="hero__veu" aria-hidden="true"></div>
-    <div class="hero__cortina" id="heroCortina" aria-hidden="true"></div>
+  <!-- ============ O PALCO ============
+       A palavra gigante, a pizza em 3D na frente dela e a rolagem no
+       comando: ela gira, vai para o lado enquanto as quatro acoes entram,
+       volta para o meio e solta uma fatia.
+       A pizza e uma sequencia de quadros (assets/img/seq) desenhada num
+       canvas. Sem JS fica o primeiro quadro, parado, e tudo empilha.
+       ================================== -->
+  <section class="palco" id="hero" data-sabor="calabresa">
+    <div class="palco__fixo">
+      <!-- a abertura: a noite na esquina, antes de a cor tomar a tela -->
+      <div class="palco__noite" id="palcoNoite" aria-hidden="true">
+        <img src="assets/img/fachada-noite.jpg" alt="" fetchpriority="high">
+      </div>
 
-    <div class="faixa-util hero__inner">
-      <p class="rotulo hero__rotulo" data-entra>
-        <span class="rotulo__ponto" aria-hidden="true"></span>
-        Vila Galvão · Guarulhos · desde a esquina da Emilio Ribas
-      </p>
+      <div class="palco__cena" id="palcoCena">
+        <h1 class="so-leitor">Pizza Mia — pizzaria e rodízio em Vila Galvão, Guarulhos</h1>
+        <p class="palavrao palavrao--1" aria-hidden="true"><span>P</span><span>i</span><span>z</span><span>z</span><span>a</span></p>
+        <p class="palavrao palavrao--2" aria-hidden="true"><span>M</span><span>i</span><span>a</span></p>
 
-      <h1 class="marcaovo" aria-label="Pizza Mia">
-        <span class="linha"><span class="linha__in" data-split>Pizza</span></span>
-        <span class="linha"><span class="linha__in linha__in--destaque" data-split>Mia</span></span>
-      </h1>
+        <div class="soltos" data-so="calabresa">
+          <img class="solto solto--1" src="assets/img/pizza/f-calabresa.webp" alt="" width="300" height="300" decoding="async">
+          <img class="solto solto--2" src="assets/img/pizza/f-ralada.webp" alt="" width="300" height="300" decoding="async">
+          <img class="solto solto--3" src="assets/img/pizza/f-mussarela.webp" alt="" width="300" height="300" decoding="async">
+          <img class="solto solto--4" src="assets/img/pizza/f-calabresa.webp" alt="" width="300" height="300" decoding="async">
+          <img class="solto solto--5" src="assets/img/pizza/f-ralada.webp" alt="" width="300" height="300" decoding="async">
+          <img class="solto solto--6" src="assets/img/pizza/f-calabresa.webp" alt="" width="300" height="300" decoding="async">
+        </div>
+        <div class="soltos" data-so="marguerita" hidden>
+          <img class="solto solto--1" src="assets/img/pizza/f-tomate.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--2" src="assets/img/pizza/f-manjericao.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--3" src="assets/img/pizza/f-mussarela.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--4" src="assets/img/pizza/f-manjericao.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--5" src="assets/img/pizza/f-tomate.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--6" src="assets/img/pizza/f-manjericao.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+        </div>
+        <div class="soltos" data-so="portuguesa" hidden>
+          <img class="solto solto--1" src="assets/img/pizza/f-ovo.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--2" src="assets/img/pizza/f-presunto.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--3" src="assets/img/pizza/f-cebola.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--4" src="assets/img/pizza/f-mussarela.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--5" src="assets/img/pizza/f-ovo.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--6" src="assets/img/pizza/f-presunto.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+        </div>
+        <div class="soltos" data-so="sensacao" hidden>
+          <img class="solto solto--1" src="assets/img/pizza/f-morango.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--2" src="assets/img/pizza/f-chocolate.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--3" src="assets/img/pizza/f-morango.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--4" src="assets/img/pizza/f-morango.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--5" src="assets/img/pizza/f-chocolate.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+          <img class="solto solto--6" src="assets/img/pizza/f-morango.webp" alt="" width="300" height="300" decoding="async" loading=lazy>
+        </div>
 
-      <div class="hero__base">
-        <div class="hero__acoes" data-entra>
+        <div class="produto" id="produto">
+          <div class="produto__inclina">
+            <span class="produto__sombra" aria-hidden="true"></span>
+            <img class="produto__parado" id="produtoParado" src="assets/img/seq/calabresa/00.webp" alt="Pizza inteira de calabresa com mussarela, de borda alta e tostada" width="800" height="640" fetchpriority="high">
+            <canvas class="produto__tela" id="produtoTela" width="800" height="640" aria-hidden="true"></canvas>
+          </div>
+        </div>
+
+        <div class="palco__texto">
+          <p class="palco__lugar">Vila Galvão · Guarulhos</p>
+          <p class="palco__frase">Rodízio, esfiha e pizza para viagem, na esquina da Emilio Ribas.</p>
           <a class="botao botao--acento" href="tel:+551124528022">Disk Pizza (11) 2452-8022</a>
-          <a class="botao botao--chunky" href="#acoes">O que tem aqui</a>
+        </div>
+
+        <div class="troca" role="group" aria-label="Trocar o sabor da pizza">
+          <button type="button" class="troca__sabor" data-trocar="calabresa" aria-pressed="true">
+            <img src="assets/img/seq/calabresa/mini.webp" alt="" width="120" height="120" decoding="async"><span>Calabresa</span>
+          </button>
+          <button type="button" class="troca__sabor" data-trocar="marguerita" aria-pressed="false">
+            <img src="assets/img/seq/marguerita/mini.webp" alt="" width="120" height="120" decoding="async"><span>Marguerita</span>
+          </button>
+          <button type="button" class="troca__sabor" data-trocar="portuguesa" aria-pressed="false">
+            <img src="assets/img/seq/portuguesa/mini.webp" alt="" width="120" height="120" decoding="async"><span>Portuguesa</span>
+          </button>
+          <button type="button" class="troca__sabor" data-trocar="sensacao" aria-pressed="false">
+            <img src="assets/img/seq/sensacao/mini.webp" alt="" width="120" height="120" decoding="async"><span>Sensação</span>
+          </button>
+        </div>
+
+        <!-- ============ AS QUATRO AÇÕES ============ -->
+        <div class="acoes" id="acoes" role="group" aria-label="O que a Pizza Mia tem">
+        <a class="acao acao--1" href="#semana">
+          <h2 class="acao__palavra">Rodízio</h2>
+          <span class="acao__nota">salgadas e doces saindo do forno a noite toda</span>
+          <span class="acao__seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="acao acao--2" href="#cardapio">
+          <h2 class="acao__palavra">Para viagem</h2>
+          <span class="acao__nota">retirada no balcão</span>
+          <span class="acao__seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="acao acao--3" href="tel:+551124528022">
+          <h2 class="acao__palavra">Disk pizza</h2>
+          <span class="acao__nota">(11) 2452-8022</span>
+          <span class="acao__seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
+        <a class="acao acao--4" href="#local">
+          <h2 class="acao__palavra">Onde fica</h2>
+          <span class="acao__nota">Av. Emilio Ribas, 3175</span>
+          <span class="acao__seta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </a>
         </div>
       </div>
     </div>
-
-    <a class="rolar" href="#semana" id="rolar" aria-label="Role para ver a semana">
-      <span class="rolar__txt">Role</span>
-      <span class="rolar__trilho" aria-hidden="true"><span class="rolar__bola"></span></span>
-    </a>
   </section>
 
+  <!-- ============ O FORNO: qualquer pizza do cardapio ============
+       A lista de sabores e montada em JS lendo os <li> do cardapio la
+       embaixo: nome, ingredientes e preco saem de um lugar so. O que esta
+       escrito aqui e o que aparece sem JS.
+       ============================================================= -->
+  <section class="forno" id="sabores">
+    <img class="forno__queijo" id="queijo" src="assets/img/pizza/queijo.webp" alt="" width="2000" height="772" decoding="async">
+    <div class="faixa-util forno__inner">
+      <header class="forno__topo">
+        <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Escolha e veja montar</span></span></h2>
+        <p class="cabecalho__texto">São 66 salgadas e 9 doces. Toque num sabor e os ingredientes dele caem na massa.</p>
+      </header>
+      <div class="forno__mesa" id="forno" hidden>
+        <div class="forno__prato">
+          <canvas id="fornoTela" width="900" height="900" role="img" aria-label="Pizza montada"></canvas>
+        </div>
+        <div class="forno__ficha">
+          <p class="forno__nome" id="fornoNome" aria-live="polite"></p>
+          <p class="forno__ing" id="fornoIng"></p>
+          <ul class="forno__soltos" id="fornoSoltos" aria-hidden="true"></ul>
+          <div class="forno__pe">
+            <p class="forno__preco" id="fornoPreco"></p>
+            <a class="botao botao--acento" href="tel:+551124528022">Pedir (11) 2452-8022</a>
+          </div>
+        </div>
+        <div class="forno__escolha">
+          <div class="forno__filtros">
+            <button type="button" class="ficha" data-tipo="salgadas" aria-pressed="true">Salgadas</button>
+            <button type="button" class="ficha" data-tipo="doces" aria-pressed="false">Doces</button>
+            <button type="button" class="ficha ficha--sorte" id="fornoSorte">Escolha por mim</button>
+          </div>
+          <div class="esteira" id="esteira" role="group" aria-label="Sabores de pizza"></div>
+        </div>
+      </div>
+      <p class="forno__semjs"><a class="botao botao--chunky" href="#cardapio">Ver os sabores no cardápio</a></p>
+    </div>
+  </section>
 
-  <!-- ============ AS QUATRO AÇÕES ============
-       A espinha da pagina: quatro palavras enormes em caixa baixa, cada
-       uma com sua faixa de cor que entra por tras no hover. E por aqui
-       que a pessoa escolhe o que quer, antes de qualquer outra coisa.
-       ========================================== -->
-  <section class="acoes" id="acoes" aria-label="O que a Pizza Mia tem">
-    <a class="acao acao--1" href="#semana">
-      <span class="acao__faixa" aria-hidden="true"></span>
-      <span class="acao__num" aria-hidden="true">01</span>
-      <h2 class="acao__palavra">Rodízio</h2>
-      <span class="acao__nota">salgadas e doces a noite toda</span>
-      <span class="acao__seta" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
+  <!-- ============ A SEMANA ============ -->
+  <section class="secao secao--amarela" id="semana">
+    <svg class="escorre escorre--vinho" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V30C22 30 62 22 62 44V112a26.5 26.5 0 0 0 53 0V44C115 22 123 30 131 30C153 30 194 22 194 44V118a20.0 20.0 0 0 0 40 0V44C234 22 242 30 250 30C275 30 321 22 321 44V46a16.0 16.0 0 0 0 32 0V44C353 22 361 30 369 30C392 30 435 22 435 44V138a20.5 20.5 0 0 0 41 0V44C476 22 484 30 492 30C518 30 565 22 565 44V36a25.5 25.5 0 0 0 51 0V44C616 22 624 30 632 30C646 30 672 22 672 44V60a20.0 20.0 0 0 0 40 0V44C712 22 720 30 728 30C743 30 771 22 771 44V124a14.0 14.0 0 0 0 28 0V44C799 22 807 30 815 30C842 30 893 22 893 44V23a23.0 23.0 0 0 0 46 0V44C939 22 947 30 955 30C980 30 1027 22 1027 44V85a19.0 19.0 0 0 0 38 0V44C1065 22 1073 30 1081 30C1107 30 1156 22 1156 44V114a24.5 24.5 0 0 0 49 0V44C1205 22 1213 30 1221 30C1247 30 1296 22 1296 44V122a15.5 15.5 0 0 0 31 0V44C1327 22 1335 30 1343 30C1355 30 1377 22 1377 44V112a26.0 26.0 0 0 0 52 0V44C1429 22 1437 30 1445 30L1440 30V0Z"/></svg>
+    <div class="faixa-util">
+      <header class="cabecalho">
+        <p class="rotulo">Outlet na Pizza Mia</p>
+        <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>O que temos na semana</span></span></h2>
+        <p class="cabecalho__texto">
+          Cada dia tem a sua promoção. O dia de hoje aparece em destaque.
+          Os preços mudam de tempos em tempos — ligue e confirme o do dia.
+        </p>
+      </header>
 
-    <a class="acao acao--2" href="#cardapio">
-      <span class="acao__faixa" aria-hidden="true"></span>
-      <span class="acao__num" aria-hidden="true">02</span>
-      <h2 class="acao__palavra">Para viagem</h2>
-      <span class="acao__nota">retirada no balcão</span>
-      <span class="acao__seta" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
-
-    <a class="acao acao--3" href="tel:+551124528022">
-      <span class="acao__faixa" aria-hidden="true"></span>
-      <span class="acao__num" aria-hidden="true">03</span>
-      <h2 class="acao__palavra">Disk pizza</h2>
-      <span class="acao__nota">(11) 2452-8022</span>
-      <span class="acao__seta" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
-
-    <a class="acao acao--4" href="#local">
-      <span class="acao__faixa" aria-hidden="true"></span>
-      <span class="acao__num" aria-hidden="true">04</span>
-      <h2 class="acao__palavra">Onde fica</h2>
-      <span class="acao__nota">Av. Emilio Ribas, 3175</span>
-      <span class="acao__seta" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-    </a>
+      <ol class="semana" id="semana-lista">
+        <li class="carimbo" data-dia="1">
+          <span class="carimbo__fotos carimbo__fotos--1" aria-hidden="true"><img src="assets/img/pizza/f-fatia.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Segunda</span>
+          <h3 class="carimbo__titulo">Rodízio de pizzas</h3>
+          <!-- Quando souber o valor, descomente a linha abaixo e troque o numero.
+               O estilo do preco ja esta pronto na folha de estilo.
+          <p class="carimbo__preco">R$ 00,00</p>
+          -->
+          <p class="carimbo__obs">Exceto feriados e vésperas</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="2">
+          <span class="carimbo__fotos carimbo__fotos--2" aria-hidden="true"><img src="assets/img/pizza/f-esfiha-carne.webp" alt="" loading="lazy" decoding="async"><img src="assets/img/pizza/f-esfiha-queijo.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Terça</span>
+          <h3 class="carimbo__titulo">Esfihas de carne e queijo</h3>
+          <p class="carimbo__obs">Unidade ou no pacote: 10 de carne + 2 de queijo</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="3">
+          <span class="carimbo__fotos carimbo__fotos--1" aria-hidden="true"><img src="assets/img/pizza/f-caixa.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Quarta</span>
+          <h3 class="carimbo__titulo">Pizzas para viagem</h3>
+          <p class="carimbo__obs">Sabores selecionados</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="4">
+          <span class="carimbo__fotos carimbo__fotos--2" aria-hidden="true"><img src="assets/img/pizza/f-fatia.webp" alt="" loading="lazy" decoding="async"><img src="assets/img/pizza/f-refri.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Quinta</span>
+          <h3 class="carimbo__titulo">Rodízio com refrigerante à vontade</h3>
+          <p class="carimbo__obs">Exceto feriados e vésperas</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="5">
+          <span class="carimbo__fotos carimbo__fotos--1" aria-hidden="true"><img src="assets/img/pizza/f-refri.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Sexta</span>
+          <h3 class="carimbo__titulo">1 Coca-Cola de 1 litro grátis</h3>
+          <p class="carimbo__obs">Na compra de 1 pizza para viagem</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="6">
+          <span class="carimbo__fotos carimbo__fotos--1" aria-hidden="true"><img src="assets/img/pizza/f-chopp.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Sábado</span>
+          <h3 class="carimbo__titulo">1 chopp Brahma grátis</h3>
+          <p class="carimbo__obs">Na compra de 1 pizza, à noite</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+        <li class="carimbo" data-dia="0">
+          <span class="carimbo__fotos carimbo__fotos--2" aria-hidden="true"><img src="assets/img/pizza/f-refri.webp" alt="" loading="lazy" decoding="async"><img src="assets/img/pizza/f-fatia.webp" alt="" loading="lazy" decoding="async"></span>
+          <span class="carimbo__dia">Domingo</span>
+          <h3 class="carimbo__titulo">Rodízio com refrigerante à vontade</h3>
+          <p class="carimbo__obs">Exceto feriados e vésperas</p>
+          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
+        </li>
+      </ol>
+    </div>
   </section>
 
   <!-- ============ LETREIRO ============ -->
@@ -1386,103 +1524,16 @@
     <p class="so-leitor">Rodízio, pizzas para viagem, esfihas, salão amplo, disk pizza e promoção todo dia.</p>
   </section>
 
-  <!-- ============ A SEMANA ============ -->
-  <section class="secao secao--banda" id="semana">
-    <div class="faixa-util">
-      <header class="cabecalho">
-        <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>Outlet na Pizza Mia</p>
-        <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>O que temos na semana</span></span></h2>
-        <p class="cabecalho__texto">
-          Cada dia tem a sua promoção. O dia de hoje aparece em destaque.
-          Os preços mudam de tempos em tempos — ligue e confirme o do dia.
-        </p>
-      </header>
-
-      <ol class="semana" id="semana-lista">
-        <li class="carimbo" data-dia="1">
-          <span class="carimbo__dia">Segunda</span>
-          <h3 class="carimbo__titulo">Rodízio de pizzas</h3>
-          <!-- Quando souber o valor, descomente a linha abaixo e troque o numero.
-               O estilo do preco ja esta pronto na folha de estilo.
-          <p class="carimbo__preco">R$ 00,00</p>
-          -->
-          <p class="carimbo__obs">Exceto feriados e vésperas</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="2">
-          <span class="carimbo__dia">Terça</span>
-          <h3 class="carimbo__titulo">Esfihas de carne e queijo</h3>
-          <p class="carimbo__obs">Unidade ou no pacote: 10 de carne + 2 de queijo</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="3">
-          <span class="carimbo__dia">Quarta</span>
-          <h3 class="carimbo__titulo">Pizzas para viagem</h3>
-          <p class="carimbo__obs">Sabores selecionados</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="4">
-          <span class="carimbo__dia">Quinta</span>
-          <h3 class="carimbo__titulo">Rodízio com refrigerante à vontade</h3>
-          <p class="carimbo__obs">Exceto feriados e vésperas</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="5">
-          <span class="carimbo__dia">Sexta</span>
-          <h3 class="carimbo__titulo">1 Coca-Cola de 1 litro grátis</h3>
-          <p class="carimbo__obs">Na compra de 1 pizza para viagem</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="6">
-          <span class="carimbo__dia">Sábado</span>
-          <h3 class="carimbo__titulo">1 chopp Brahma grátis</h3>
-          <p class="carimbo__obs">Na compra de 1 pizza, à noite</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-        <li class="carimbo" data-dia="0">
-          <span class="carimbo__dia">Domingo</span>
-          <h3 class="carimbo__titulo">Rodízio com refrigerante à vontade</h3>
-          <p class="carimbo__obs">Exceto feriados e vésperas</p>
-          <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
-        </li>
-      </ol>
-    </div>
-  </section>
-
   <!-- ============ CARDÁPIO ============ -->
-  <section class="secao secao--banda" id="cardapio">
+  <section class="secao secao--creme" id="cardapio">
     <div class="faixa-util">
       <header class="cabecalho">
-        <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>O que servimos</p>
         <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Cardápio</span></span></h2>
         <p class="cabecalho__texto">
-          O cardápio inteiro da casa: pizzas salgadas e doces, bordas, esfihas,
-          pacotes e bebidas. Toque na capa para abrir.
+          O cardápio inteiro da casa: pizzas salgadas e doces, bordas, esfihas
+          abertas feitas no mesmo forno, pacotes e bebidas. Toque na capa para abrir.
         </p>
       </header>
-
-      <div class="itens">
-        <article class="item" tabindex="0">
-          <span class="item__num">01</span>
-          <h3 class="item__nome"><span class="item__caixa">Rodízio de pizzas</span></h3>
-          <span class="item__revela"><span class="item__desc">Salgadas e doces saindo do forno a noite toda, servidas na mesa.</span></span>
-        </article>
-        <article class="item" tabindex="0">
-          <span class="item__num">02</span>
-          <h3 class="item__nome"><span class="item__caixa">Pizzas para viagem</span></h3>
-          <span class="item__revela"><span class="item__desc">Retirada no balcão ou disk pizza pelo (11) 2452-8022.</span></span>
-        </article>
-        <article class="item" tabindex="0">
-          <span class="item__num">03</span>
-          <h3 class="item__nome"><span class="item__caixa">Esfihas</span></h3>
-          <span class="item__revela"><span class="item__desc">De carne e de queijo, abertas, feitas no mesmo forno.</span></span>
-        </article>
-        <article class="item" tabindex="0">
-          <span class="item__num">04</span>
-          <h3 class="item__nome"><span class="item__caixa">Bebidas</span></h3>
-          <span class="item__revela"><span class="item__desc">Refrigerantes, chopp Brahma e refrigerante à vontade no rodízio.</span></span>
-        </article>
-      </div>
 
     <!-- =========================================================
          O cardapio completo, transcrito das duas faces do impresso
@@ -2203,7 +2254,6 @@
   <!-- ============ UMA NOITE AQUI (pin scroll) ============ -->
   <section class="noite" id="noite">
     <div class="faixa-util noite__cabecalho">
-      <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>Da calçada até a mesa</p>
       <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Uma noite especial conosco</span></span></h2>
     </div>
 
@@ -2214,13 +2264,12 @@
           <span class="noite__quadro"><button class="noite__foto" data-img="assets/img/fachada.jpg" data-leg="A casa na esquina da Av. Emilio Ribas, 3175" data-entra>
             <img src="assets/img/fachada.jpg" alt="Fachada da pizzaria de dia, prédio amarelo e vermelho na esquina" loading="lazy">
           </button></span>
-          <div class="noite__texto" tabindex="0">
-            <span class="noite__num" data-entra>01</span>
+          <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>A casa na esquina</h3>
-            <span class="noite__revela"><span class="noite__desc" data-entra>
+            <p class="noite__desc" data-entra>
               Av. Emilio Ribas, 3175, em Vila Galvão. De dia dá para ver o prédio
               amarelo e vermelho de longe, antes mesmo de chegar na porta.
-            </span></span>
+            </p>
           </div>
         </div>
       </div>
@@ -2230,13 +2279,12 @@
           <span class="noite__quadro"><button class="noite__foto" data-img="assets/img/salao.jpg" data-leg="O salão lotado na hora do rodízio" data-entra>
             <img src="assets/img/salao.jpg" alt="Salão da pizzaria lotado, com mesas compridas de madeira ocupadas por famílias jantando" loading="lazy">
           </button></span>
-          <div class="noite__texto" tabindex="0">
-            <span class="noite__num" data-entra>02</span>
+          <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>Um bom ambiente</h3>
-            <span class="noite__revela"><span class="noite__desc" data-entra>
+            <p class="noite__desc" data-entra>
               Mesa de madeira, ventilador ligado, piso quadriculado. O rodízio
               começa e as pizzas passam de mesa em mesa a noite toda.
-            </span></span>
+            </p>
           </div>
         </div>
       </div>
@@ -2246,13 +2294,12 @@
           <span class="noite__quadro noite__quadro--quadrado"><button class="noite__foto" data-img="assets/img/pizza-viagem.jpg" data-leg="A mesma pizza, já em casa" data-entra>
             <img src="assets/img/pizza-viagem.jpg" alt="Pizza grande meio calabresa com cebola e meio mussarela, na caixa, pronta para comer em casa" loading="lazy">
           </button></span>
-          <div class="noite__texto" tabindex="0">
-            <span class="noite__num" data-entra>03</span>
+          <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>E também sai para viagem</h3>
-            <span class="noite__revela"><span class="noite__desc" data-entra>
+            <p class="noite__desc" data-entra>
               Não dá para ficar? A mesma pizza termina na sua mesa. Retirada no
-              balcão ou disk pizza pelo (11) 2452-8022.
-            </span></span>
+              balcão ou disk pizza pelo <span class="junto">(11) 2452-8022</span>.
+            </p>
           </div>
         </div>
       </div>
@@ -2267,11 +2314,15 @@
 
   <!-- ============ LOCAL ============ -->
   <section class="secao" id="local">
+    <svg class="escorre escorre--noite" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V30C13 30 38 22 38 44V32a13.5 13.5 0 0 0 27 0V44C65 22 73 30 81 30C97 30 127 22 127 44V35a27.0 27.0 0 0 0 54 0V44C181 22 189 30 197 30C222 30 269 22 269 44V91a13.0 13.0 0 0 0 26 0V44C295 22 303 30 311 30C330 30 365 22 365 44V118a20.0 20.0 0 0 0 40 0V44C405 22 413 30 421 30C437 30 467 22 467 44V41a21.0 21.0 0 0 0 42 0V44C509 22 517 30 525 30C551 30 599 22 599 44V86a17.5 17.5 0 0 0 35 0V44C634 22 642 30 650 30C662 30 684 22 684 44V22a23.5 23.5 0 0 0 47 0V44C731 22 739 30 747 30C769 30 810 22 810 44V57a23.0 23.0 0 0 0 46 0V44C856 22 864 30 872 30C893 30 932 22 932 44V24a21.5 21.5 0 0 0 43 0V44C975 22 983 30 991 30C1008 30 1041 22 1041 44V44a18.0 18.0 0 0 0 36 0V44C1077 22 1085 30 1093 30C1116 30 1159 22 1159 44V28a17.5 17.5 0 0 0 35 0V44C1194 22 1202 30 1210 30C1223 30 1248 22 1248 44V24a22.0 22.0 0 0 0 44 0V44C1292 22 1300 30 1308 30C1329 30 1367 22 1367 44V66a14.5 14.5 0 0 0 29 0V44C1396 22 1404 30 1412 30L1440 30L1440 30V0Z"/></svg>
     <div class="faixa-util">
       <header class="cabecalho">
-        <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>Venha comer aqui</p>
         <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Onde estamos</span></span></h2>
       </header>
+
+      <figure class="local__foto">
+        <img src="assets/img/fachada-noite.jpg" alt="Fachada da Pizza Mia à noite, na esquina da Av. Emilio Ribas, com o salão cheio visto pelas janelas" width="1600" height="900" loading="lazy">
+      </figure>
 
       <div class="local">
         <div class="local__info">
@@ -2322,7 +2373,7 @@
 
 <footer class="rodape">
   <div class="faixa-util">
-    <p class="wordmark">Pizza <em>Mia</em></p>
+    <p class="wordmark"><img src="assets/img/pizza/letreiro.webp" alt="Pizza Mia" width="1800" height="456" loading="lazy" decoding="async"></p>
   </div>
   <div class="faixa-util rodape__inner">
     <p class="rodape__endereco">
@@ -2341,6 +2392,7 @@
         <a class="elo" href="termos.html">Termos de uso</a> ·
         © <span id="ano">2026</span> Pizza Mia
       </p>
+      <p class="rodape__creditos">Pizzas e ingredientes: imagens ilustrativas.</p>
     </div>
   </div>
 </footer>
@@ -2349,6 +2401,9 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></svg>
   <span>Ligar</span>
 </a>
+
+<!-- a pizza do sabor em que a pessoa encosta no cardapio. Enfeite. -->
+<div class="prova" id="prova" aria-hidden="true"><canvas id="provaTela" width="440" height="440"></canvas></div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
   <button class="lightbox__fechar" id="lightboxFechar" aria-label="Fechar">&times;</button>
@@ -2361,6 +2416,7 @@
 <script src="assets/vendor/gsap.min.js"></script>
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/js/pizza.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

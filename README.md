@@ -26,7 +26,7 @@ CLAUDE.md               regras do projeto
 assets/
   css/style.css         estilos
   js/main.js            Lenis + GSAP + ScrollTrigger
-  img/                  fotos (cada foto aparece uma vez só no site)
+  img/                  fotos da casa; pizza/ e seq/ são as imagens geradas
   vendor/               gsap, ScrollTrigger, lenis
   favicon.png
 ```
@@ -47,113 +47,36 @@ de `node_modules/*/dist/`. `node_modules/` não vai para o repositório.
 
 ## Estrutura da página
 
-A composição veio do site de referência que o dono mandou:
-
-| Peça | O que é |
+| Seção | O que acontece |
 |---|---|
-| Wordmark gigante | o nome ocupa a tela toda, em caixa alta, sobre a fachada |
-| As quatro ações | Rodízio · Para viagem · Disk pizza · Onde fica, com faixa de cor no hover |
-| Letreiro | faixa amarela em movimento contínuo |
-| Bandas alternadas | seções escuras alternando `tinta` e `tinta-2` |
-| Wordmark no rodapé | fecha o livro |
+| Abertura | a noite na esquina, a lua vira a logo e a cor toma a tela |
+| Palco | a pizza em 3D gira com a rolagem; quatro sabores repintam a página; as quatro ações; a fatia puxando queijo |
+| Escolha e veja montar | as 75 pizzas do cardápio, montadas com os ingredientes que ele diz |
+| O que temos na semana | um cartão por dia, hoje em destaque |
+| Cardápio | o livro de couro, 111 itens; encostar num sabor mostra a pizza |
+| Uma noite especial conosco | as três fotos da casa |
+| Onde estamos | foto, mapa e o selo de aberto/fechado |
+| Rodapé | o nome em massa e queijo, com a logo pousando ao lado |
 
-As quatro ações são a espinha: é a primeira coisa depois do nome, e cada uma
-leva direto ao que a pessoa veio fazer. Quando chegarem mais fotos, cada ação
-pode receber uma, crescendo no hover no lugar da faixa de cor.
+O sistema visual e as regras de animação estão no `CLAUDE.md`.
 
-## Design — sistema "Fachada"
+## Como as imagens foram feitas
 
-A base veio de benchmarks de sites de banco de imagem (Adobe Stock e afins),
-pela skill `find-types`: superfície quase preta, tipografia contida, acento
-único, raio pequeno e hairline no lugar de sombra.
+As fotos da casa são da pizzaria. **As pizzas, os ingredientes, o queijo e o
+letreiro são imagens geradas** (IA e 3D), e o rodapé avisa que são
+ilustrativas. Para refazer, na pasta `ferramentas/`:
 
-Por cima disso entrou o sistema **Fachada**, tirado do próprio prédio amarelo
-e vermelho da esquina. O que ele trouxe de novo:
+1. `recorta.py` e `prepara.py` cortam as pranchas de ingredientes e montam
+   `assets/img/pizza/ingredientes.webp` e as bases; `prepara_avulsos.py` corta
+   as peças soltas.
+2. `texturas.js` usa o montador do próprio site para pintar a textura da pizza
+   de cada sabor do palco.
+3. `pizza_blender.py` (Blender como módulo Python, `pip install bpy`) gira a
+   pizza e puxa a fatia, quadro a quadro:
+   `python pizza_blender.py calabresa.png 0 60 1 60 800 28 f_calabresa`
+4. `quadros_webp.py` converte os quadros para `assets/img/seq/`.
 
-| Peça | Onde |
-|---|---|
-| **Antonio** no lugar da Anton | toda a tipografia de display |
-| **Carimbo do dia** | seção "O que temos na semana" |
-| **Capa de couro e livro** | seção "Cardápio" |
-| **Botão chunky** amarelo | "Ver a semana" no topo |
-| **Wordmark de fecho** | rodapé |
-
-O cardápio é um objeto: fechado, uma capa de couro marrom com fio e
-cantoneiras douradas e a logo no centro; tocar em qualquer parte abre o livro.
-São 111 itens em seis seções, repartidos em folhas — 8 páginas no desktop, 14
-no celular. As abas pulam direto para uma seção e a passagem sequencial
-continua inteira. **Encostar num sabor não vira a página**: a virada mora só
-nas faixas de margem, à direita dos preços e à esquerda dos nomes.
-
-A logo cai pela tela enquanto a página desce e **pousa ao lado do wordmark do
-rodapé**, num tamanho tirado da altura dele. Capa, folhas e queda somem sob
-`prefers-reduced-motion` — aí a lista inteira aparece de uma vez.
-
-Os subtítulos do cardápio e das três cenas só aparecem quando o ponteiro
-chega no nome. O espaço deles fica reservado desde o início (anima `opacity`
-e `transform`, nunca `max-height`), em tela de toque ficam sempre abertos, e
-o teclado chega por `tabindex` + `:focus-visible`.
-
-Duas coisas do sistema **não** foram adotadas como estavam:
-
-1. Os *story cards* do sistema são blocos de cor chapada, porque o documento
-   não tinha fotos. A seção "Uma noite aqui" tem fotos reais da casa e um pin
-   scroll — trocar foto por gradiente pioraria o site. Adotei a ideia pela
-   cor: o número de cada cena gira entre amarelo, papel e vermelho, igual ao
-   carimbo da semana.
-2. A escala `--space-*` não entrou. O CSS já usa `clamp()` direto em cada
-   lugar, que é mais fino que uma escala de cinco degraus. Trocar daria
-   trabalho e nenhuma diferença visível.
-
-O que envelhecia a versão anterior era justamente o contrário — raio de 16px em
-tudo, sombra em cada card, fundo creme e cabeçalhos centralizados. Os tokens
-estão no `:root` do `style.css`.
-
-Mudanças de layout que vieram daí:
-
-- As promoções deixaram de ser sete cards e viraram **uma lista da semana**,
-  com fios finos separando os dias. Lê melhor e parece menos template.
-- Os cabeçalhos de seção foram para a **esquerda**, em vez de centralizados.
-- O cardápio virou uma grade de colunas com fios, sem caixas.
-
-## Animação
-
-O encaixe Lenis + GSAP + ScrollTrigger fica no topo do `main.js`, em um lugar
-só: o Lenis avisa o ScrollTrigger a cada quadro e o ticker do GSAP conduz o
-Lenis, então os dois andam no mesmo relógio.
-
-**Tempo e curva:** nada entra ou sai em menos de 0.6s, e o ease é sempre
-power3 ou expo. As exceções (parallax, letreiro, hover de cor) estão listadas
-no `CLAUDE.md`.
-
-**Topo:** foto parada da fachada à noite. A abertura é encadeada — cortina
-preta, foto assentando de 14% maior, rótulo desfocado que entra, e só então as
-letras do título subindo de dentro de uma janela.
-
-**"Uma noite especial conosco":** seção presa na tela. O scroll deixa de rolar a página e
-passa a mover a câmera, uma cena de cada vez, da calçada até a mesa. O `scrub`
-é o que dá essa sensação: cada pixel rolado move um pedaço da linha do tempo.
-Dentro de cada cena os elementos entram com `stagger: 0.2` e `ease: power3.out`.
-
-A cena 01 entra **antes** do pin, enquanto a seção ainda sobe — sem isso, quem
-chega na seção encontra ela vazia.
-
-A moldura da foto é deitada (4:3) por padrão. A cena 03 usa
-`.noite__quadro--quadrado`, que acompanha a proporção real da foto
-(768×750) e manda pela altura em vez da largura — assim a pizza aparece
-inteira, sem corte, e a coluna dela encolhe junto para não abrir vão até o
-texto.
-
-O pin vale **também no celular**: com o Lenis no scroll, prender a tela em
-aparelho pequeno funciona bem.
-
-Para mexer nas cenas, cada uma é um bloco `.noite__cena` no `index.html`.
-Acrescentar ou tirar uma funciona sozinho — o JavaScript conta quantas existem
-e ajusta a altura do pin e o contador.
-
-**Degradação:** sem JavaScript, com as libs fora do ar ou com "reduzir
-movimento" ligado, o `main.js` tira a classe `js` e sai antes de animar. A
-página aparece inteira e parada, com as três cenas uma embaixo da outra.
+Os originais em alta das pranchas não estão no repositório, por peso.
 
 ## O que ainda falta preencher
 
@@ -178,15 +101,15 @@ Marcado com `TODO` / comentário no código:
 
 ## As fotos
 
-Cada foto aparece **uma única vez**:
+Onde cada foto da casa aparece:
 
 | Foto | Onde |
 |---|---|
-| `fachada-noite.jpg` | fundo do topo |
+| `fachada-noite.jpg` | a abertura e "Onde estamos" |
 | `fachada.jpg` | cena 01 — "A casa na esquina" |
 | `salao.jpg` | cena 02 — "Um bom ambiente" |
 | `pizza-viagem.jpg` | cena 03 — "E também sai para viagem" |
-| `logo.jpg` | cabeçalho e rodapé |
+| `logo.jpg` | cabeçalho, de onde cai até pousar no rodapé |
 
 **Para conseguir mais fotos:** peça na própria pizzaria, que tem as originais.
 As que aparecem no Tripadvisor, no Restaurant Guru e no Google são de clientes
