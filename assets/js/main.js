@@ -255,7 +255,12 @@
   ScrollTrigger.scrollerProxy(document.documentElement, {
     scrollTop: function (valor) {
       if (arguments.length) { lenis.scrollTo(valor, { immediate: true }); }
-      return lenis.animatedScroll;
+      // Chegando por /#ancora ou F5 no meio da pagina, quem rolou foi o
+      // navegador e o Lenis ainda acha que esta no zero. Medir com o numero
+      // dele deslocava TODOS os gatilhos pela diferenca: o pin soltava cedo
+      // e sobravam telas vazias. Discordou, vale a posicao de verdade.
+      var real = window.scrollY;
+      return Math.abs(real - lenis.animatedScroll) > 2 ? real : lenis.animatedScroll;
     }
   });
 

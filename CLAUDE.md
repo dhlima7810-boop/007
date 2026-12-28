@@ -604,6 +604,14 @@ CARDÁPIO.
 `scrollY > 40` ou existe um `location.hash`. A conferência se repete no
 `load`, porque o navegador às vezes só restaura o scroll depois.
 
+### O `scrollerProxy` devolve a posição de verdade
+
+Num link `/#cardapio` quem rola é o navegador, e o Lenis ainda acha que está
+no zero. Medindo com o número dele, todo pin saía do lugar pela diferença
+(medido: até 4.265px) e sobravam telas vazias no meio da página. Por isso o
+`scrollTop` do proxy usa `window.scrollY` quando os dois discordam em mais de
+2px. Não simplifique de volta para `lenis.animatedScroll`.
+
 ### Subtítulo que aparece no hover
 
 Os subtítulos do cardápio (`.item__revela`) e das três cenas
