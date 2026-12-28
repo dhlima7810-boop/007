@@ -142,6 +142,34 @@ prédio amarelo e vermelho da esquina. Os tokens estão no `:root` do
   que uma varredura de larguras "redondas" não pega. Varra de 20 em 20px.
 - **Raio pequeno** (4–8px) e pílula. Não voltar para raio grande nem sombra.
 
+## A roda dos sabores
+
+Seção `#sabores`, entre a semana e o cardápio. **Uma pizza só** rola de um
+lado ao outro da tela e, por onde passa, desenrola a cor e o texto do próximo
+sabor, como quem estende uma toalha. São cinco: Calabresa I, Marguerita,
+Portuguesa, Frango c/ catupiry e Sensação.
+
+- **As pizzas são ilustração 3D, não foto**, e o texto da seção diz isso. Não
+  tire esse aviso enquanto forem. Só entra na pizza o que está nos
+  ingredientes daquele sabor no cardápio — a Calabresa I não leva mussarela,
+  então a ilustração também não leva.
+- **Para trocar por foto da casa**, substitua o arquivo em `assets/img/roda/`
+  com o mesmo nome: vista de cima, fundo transparente, a pizza encostando nas
+  quatro bordas do quadrado. Aí sim o aviso sai.
+- **Nome, preço e ingredientes são cópia do cardápio.** Mudou lá, mude aqui.
+- **O giro é distância ÷ raio**, que é o que uma roda faz. Um número escolhido
+  à mão faz a pizza patinar. A beirada da toalha anda o dobro da pizza, e é
+  isso que a mantém escondida embaixo dela no computador.
+- **Vermelho continua sendo só o botão de pedir.** Nenhum fundo de sabor é
+  vermelho, para esse botão ser a única coisa vermelha do painel.
+- **O bloco 10b vem antes do 11 no `main.js`, de propósito.** O ScrollTrigger
+  só soma o espaço de um pin aos gatilhos criados depois dele.
+- **"Ver no cardápio"** dispara o evento `pm:sabor`, e quem o ouve é o livro
+  (12b), que abre na página daquele sabor. O nome em `data-sabor` tem de ser
+  idêntico ao `.ticket__nome`.
+- Sem JS, sem libs ou com movimento reduzido, os cinco painéis ficam um
+  embaixo do outro, cada um com a sua pizza.
+
 ## O cardápio: a capa que abre e o livro
 
 São **111 itens** em seis seções. Uma lista corrida com 111 linhas não se lê,
@@ -600,6 +628,7 @@ index.html            página única
 assets/css/style.css  estilos
 assets/js/main.js     Lenis + GSAP + ScrollTrigger
 assets/img/           fotos (cada foto aparece uma vez só no site)
+assets/img/roda/      ilustrações da roda dos sabores
 assets/vendor/        libs
 ```
 

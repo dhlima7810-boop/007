@@ -1038,6 +1038,114 @@ ol,ul{margin:0;padding:0;list-style:none}
   .secao-card .ticket__item{grid-column:auto}
 }
 
+/* ---------------- A roda dos sabores ----------------
+   Cada sabor e um painel de ponta a ponta, com a sua cor. Parado (sem JS,
+   sem libs, movimento reduzido) eles ficam um embaixo do outro, cada um com
+   a sua pizza. Com `.roda--viva`, os cinco dividem a mesma tela e UMA pizza
+   so rola entre as vagas; a posicao dela e o recorte dos paineis sao escritos
+   pelo main.js. As cores vem do sabor, nunca o vermelho de pedir: o botao
+   vermelho tem de continuar sendo a unica coisa vermelha do painel.
+   ---------------------------------------------------- */
+.roda{background:var(--tinta-2);padding-top:var(--sec-y)}
+.roda__palco{position:relative}
+.roda__sabor{position:relative;overflow:hidden;background:var(--toalha);color:var(--letra);--anel:var(--letra)}
+.roda__sabor--calabresa{--toalha:var(--acento);--letra:var(--txt-escuro)}
+.roda__sabor--marguerita{--toalha:#1d5c38;--letra:var(--papel);--anel:var(--acento)}
+.roda__sabor--portuguesa{--toalha:var(--papel);--letra:var(--txt-escuro)}
+.roda__sabor--frango{--toalha:#1f3c66;--letra:var(--papel);--anel:var(--acento)}
+.roda__sabor--sensacao{--toalha:#f2a3b3;--letra:#3a130c}
+
+.roda__in{
+  position:relative;
+  width:min(100% - var(--gutter) * 2, 1360px);margin-inline:auto;
+  min-height:min(100vh,54rem);padding-block:3rem;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,4vw,5rem);align-items:center;
+}
+.roda__vaga{width:min(100%,calc(100vh - var(--topo-h) - 7rem));aspect-ratio:1;justify-self:center}
+.roda__vaga img{width:100%;height:100%}
+.roda__sabor:nth-child(even) .roda__vaga{order:2}
+.roda__texto{display:grid;gap:1rem;justify-items:start}
+.roda__nome{
+  font-family:var(--display);font-weight:var(--peso-titulo);
+  font-size:clamp(3.4rem,9vw,9rem);line-height:1;letter-spacing:-.005em;
+  text-transform:uppercase;text-wrap:balance;
+}
+/* a cedilha desce bem abaixo da linha e encostava nos ingredientes */
+.roda__sabor--sensacao .roda__nome{padding-bottom:.2em}
+.roda__ing{font-size:clamp(1.05rem,1.5vw,1.3rem);max-width:30ch;line-height:1.45}
+.roda__preco{
+  font-family:var(--display);font-weight:var(--peso-rotulo);
+  font-size:clamp(1.8rem,3vw,2.6rem);line-height:1;font-variant-numeric:tabular-nums;
+}
+.roda__acoes{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem}
+.roda .botao--chunky{border-color:var(--anel);color:var(--anel)}
+.roda .botao--chunky:hover{background:var(--anel);color:var(--toalha)}
+.roda__sabor :focus-visible{outline-color:var(--letra)}
+
+/* ingredientes soltos: tres planos, o da borda desfocado */
+.roda__soltos img{position:absolute;width:var(--l);height:auto;left:var(--x);top:var(--y);max-width:none}
+.roda__soltos img:nth-child(1){--l:clamp(84px,9vw,150px);--x:47%;--y:12%}
+.roda__soltos img:nth-child(2){--l:clamp(70px,7vw,118px);--x:88%;--y:15%}
+.roda__soltos img:nth-child(3){--l:clamp(56px,5vw,84px);--x:45%;--y:80%}
+.roda__soltos img:nth-child(4){--l:clamp(130px,17vw,280px);--x:91%;--y:70%;filter:blur(6px)}
+.roda__soltos img:nth-child(5){--l:clamp(56px,5.5vw,92px);--x:70%;--y:84%}
+.roda__sabor:nth-child(even) .roda__soltos img{left:auto;right:var(--x)}
+
+.roda__pizza,.roda__nav{display:none}
+
+/* viva: uma tela so, presa pelo ScrollTrigger */
+.roda--viva .roda__palco{height:100vh;height:100svh;overflow:hidden}
+.roda--viva .roda__sabor{position:absolute;inset:0;will-change:clip-path}
+.roda--viva .roda__in{height:100%;min-height:0;padding:var(--topo-h) 0 4.5rem}
+.roda--viva .roda__vaga img{visibility:hidden}
+.roda--viva .roda__pizza{
+  display:block;position:absolute;left:0;top:0;z-index:3;pointer-events:none;
+  border-radius:50%;will-change:transform;
+}
+/* a sombra mora fora do giro: presa no disco ela rodaria com a pizza */
+.roda__sombra{
+  position:absolute;inset:3%;border-radius:50%;
+  box-shadow:0 2.2rem 3rem rgba(20,10,4,.42),0 .5rem 1rem rgba(20,10,4,.3);
+}
+.roda__disco{position:absolute;inset:0;will-change:transform}
+.roda__disco img{position:absolute;inset:0;width:100%;height:100%}
+
+.roda--viva .roda__nav{
+  display:flex;gap:.4rem;position:absolute;z-index:4;left:50%;bottom:1rem;transform:translateX(-50%);
+  padding:.35rem;border-radius:var(--r-pill);background:rgba(18,16,16,.86);
+}
+.roda__ir{
+  width:44px;height:44px;padding:3px;border:2px solid transparent;border-radius:50%;
+  background:none;cursor:pointer;transition:border-color .25s var(--saida);
+}
+.roda__ir:hover{border-color:var(--fio-forte)}
+.roda__ir[aria-current="true"]{border-color:var(--acento)}
+.roda__ir img{width:100%;height:100%}
+
+@media (max-width:859px),(max-aspect-ratio:1/1){
+  .roda__in{grid-template-columns:minmax(0,1fr);gap:1rem;align-content:center}
+  .roda--viva .roda__in{padding-bottom:5.25rem}
+  /* a esquerda e nao no meio: a direita e do botao fixo de ligar */
+  .roda--viva .roda__nav{left:var(--gutter);transform:none;gap:.15rem}
+  .roda__ir{width:38px;height:38px}
+  .roda__sabor .roda__vaga,.roda__sabor:nth-child(even) .roda__vaga{order:0;width:min(80vw,38vh)}
+  .roda__sabor:nth-child(odd) .roda__vaga{justify-self:start;margin-left:-5vw}
+  .roda__sabor:nth-child(even) .roda__vaga{justify-self:end;margin-right:-5vw}
+  .roda__texto{gap:.45rem}
+  .roda__sombra{box-shadow:0 .7rem 1.1rem rgba(20,10,4,.4)}
+  .roda__nome{font-size:clamp(2.9rem,14.5vw,6.5rem)}
+  .roda__acoes{margin-top:.4rem;gap:.5rem}
+  .roda__acoes .botao{padding:.85rem 1.15rem}
+  .roda__soltos img:nth-child(1){--x:78%;--y:14%}
+  .roda__soltos img:nth-child(2){--x:84%;--y:36%}
+  .roda__soltos img:nth-child(3){--x:82%;--y:53%}
+  .roda__soltos img:nth-child(4){--x:80%;--y:80%}
+  /* o texto fica sempre a esquerda aqui: estes dois nao espelham */
+  .roda__sabor:nth-child(even) .roda__soltos img:nth-child(3){left:var(--x);right:auto}
+  .roda__sabor:nth-child(even) .roda__soltos img:nth-child(4){left:var(--x);right:auto}
+  .roda__soltos img:nth-child(5){display:none}
+}
+
 /* ---------------- Uma noite aqui (pin scroll) ---------------- */
 .noite{background:var(--tinta-2);padding:var(--sec-y) 0;overflow:hidden}
 .noite__cabecalho{display:grid;gap:1.1rem;margin-bottom:clamp(2.5rem,6vw,4rem)}

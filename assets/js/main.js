@@ -453,6 +453,168 @@
   }
 
   /* =======================================================
+     10b. A roda dos sabores
+
+     Uma pizza so rola de um lado ao outro e desenrola a cor do proximo
+     sabor, como quem estende uma toalha. Tudo sai da posicao do scroll:
+     descer avanca, subir refaz o mesmo caminho.
+
+     - O giro NAO e um numero escolhido: e distancia / raio, que e o que
+       uma roda faz. Mexer nele solto faz a pizza patinar.
+     - A beirada da toalha anda o dobro da pizza, de uma ponta a outra da
+       tela, e por isso passa o caminho todo escondida debaixo dela.
+     - As fatias novas acendem uma a uma, no quadro que gira junto.
+
+     Este bloco vem ANTES das entradas (11) de proposito: o ScrollTrigger
+     so soma o espaco de um pin aos gatilhos criados depois dele. Criado
+     no fim, tudo abaixo desta secao entraria cedo demais.
+     ======================================================= */
+  var roda = document.getElementById('sabores');
+  var rodaPalco = document.getElementById('rodaPalco');
+  if (roda && rodaPalco) {
+    roda.classList.add('roda--viva');
+    var paineis = gsap.utils.toArray('.roda__sabor', rodaPalco);
+    var FATIAS = 8, PARADA = .45, ROLA = 1;
+    var passo = PARADA + ROLA;
+    var totalRoda = (paineis.length - 1) * passo + PARADA;
+
+    var pizza = document.createElement('div');
+    pizza.className = 'roda__pizza';
+    pizza.setAttribute('aria-hidden', 'true');
+    pizza.innerHTML = '<span class="roda__sombra"></span><div class="roda__disco"></div>';
+    var disco = pizza.lastChild;
+    var navRoda = document.createElement('nav');
+    navRoda.className = 'roda__nav';
+    navRoda.setAttribute('aria-label', 'Escolher sabor');
+
+    var discos = paineis.map(function (p, i) {
+      var img = p.querySelector('.roda__vaga img').cloneNode();
+      img.alt = '';
+      disco.appendChild(img);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'roda__ir';
+      b.setAttribute('aria-label', p.dataset.sabor);
+      var mini = img.cloneNode();
+      b.appendChild(mini);
+      b.addEventListener('click', function () {
+        var alvo = (i * passo + PARADA / 2) / totalRoda;
+        lenis.scrollTo(presa.start + (presa.end - presa.start) * alvo, { duration: 1.2 });
+      });
+      navRoda.appendChild(b);
+      return img;
+    });
+    rodaPalco.appendChild(pizza);
+    rodaPalco.appendChild(navRoda);
+    var idas = gsap.utils.toArray('.roda__ir', navRoda);
+    var soltos = paineis.map(function (p) { return gsap.utils.toArray('.roda__soltos img', p); });
+
+    var vagas = [], lado = 1, larguraRoda = 1, giros = [];
+    // posicao de layout, imune aos transforms que esta mesma cena escreve
+    function vagaDe(p) {
+      var v = p.querySelector('.roda__vaga'), x = 0, y = 0, e = v;
+      while (e && e !== rodaPalco) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+      return { x: x + v.offsetWidth / 2, y: y + v.offsetHeight / 2, l: v.offsetWidth };
+    }
+    function medirRoda() {
+      larguraRoda = rodaPalco.offsetWidth;
+      vagas = paineis.map(vagaDe);
+      lado = vagas[0].l;
+      giros = [0];
+      for (var i = 1; i < vagas.length; i++) {
+        giros[i] = giros[i - 1] + (vagas[i].x - vagas[i - 1].x) / (lado / 2) * 180 / Math.PI;
+      }
+      gsap.set(pizza, { width: lado, height: lado });
+    }
+
+    var cena = { t: 0, chega: 0 };
+    var painelAtual = -1;
+    function desenharRoda() {
+      var n = paineis.length;
+      var i = Math.min(n - 1, Math.floor(cena.t / passo));
+      var f = i < n - 1 ? gsap.utils.clamp(0, 1, (cena.t - i * passo - PARADA) / ROLA) : 0;
+      var a = vagas[i], b = vagas[Math.min(n - 1, i + 1)];
+      var x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+      var giro = giros[i] + ((giros[i + 1] || giros[i]) - giros[i]) * f;
+
+      // na chegada ela vem rolando de fora da tela, no mesmo giro de roda
+      if (cena.chega < 1) {
+        var falta = (1 - cena.chega) * (a.x + lado * .6);
+        x -= falta; giro -= falta / (lado / 2) * 180 / Math.PI;
+      }
+      gsap.set(pizza, { x: x - lado / 2, y: y - lado / 2 });
+      gsap.set(disco, { rotation: giro });
+
+      var paraDireita = b.x >= a.x;
+      paineis.forEach(function (p, k) {
+        var some = k !== i && !(k === i + 1 && f > 0);
+        p.style.visibility = some ? 'hidden' : 'visible';
+        p.style.zIndex = k === i + 1 ? 2 : 1;
+        var resto = ((1 - f) * larguraRoda).toFixed(1) + 'px';
+        p.style.clipPath = k !== i + 1 ? 'none'
+          : paraDireita ? 'inset(0 ' + resto + ' 0 0)' : 'inset(0 0 0 ' + resto + ')';
+        if (some) { return; }
+        var perto = k === i ? f : f - 1;   // 0 = parado nele, +-1 = fora
+        soltos[k].forEach(function (s, q) {
+          var prof = [90, 150, 210, 300, 120][q];
+          gsap.set(s, { y: -perto * prof, rotation: perto * (q % 2 ? -70 : 85) + q * 40 });
+        });
+      });
+
+      discos.forEach(function (d, k) {
+        var novo = k === i + 1 && f > 0;
+        d.style.visibility = k === i || novo ? 'visible' : 'hidden';
+        d.style.zIndex = novo ? 2 : 1;
+        var mascara = 'none';
+        if (novo) {
+          var cortes = [];
+          for (var q = 0; q < FATIAS; q++) {
+            var acesa = gsap.utils.clamp(0, 1, (f - .12 - q * .085) / .1).toFixed(3);
+            cortes.push('rgba(0,0,0,' + acesa + ') ' + q * 45 + 'deg ' + (q + 1) * 45 + 'deg');
+          }
+          mascara = 'conic-gradient(' + cortes.join(',') + ')';
+        }
+        d.style.webkitMaskImage = d.style.maskImage = mascara;
+      });
+
+      var agora = f > .5 ? i + 1 : i;
+      if (agora !== painelAtual) {
+        painelAtual = agora;
+        // so o painel da vez recebe foco: os outros estao atras dele
+        paineis.forEach(function (p, k) { p.inert = k !== agora; });
+        idas.forEach(function (d, k) { d.setAttribute('aria-current', k === agora ? 'true' : 'false'); });
+      }
+    }
+
+    medirRoda();
+    gsap.to(cena, {
+      chega: 1, duration: 1, ease: 'none', onUpdate: desenharRoda,
+      scrollTrigger: { trigger: rodaPalco, start: 'top 85%', end: 'top top', scrub: .6 }
+    });
+    var presa = ScrollTrigger.create({
+      animation: gsap.to(cena, { t: totalRoda, duration: 1, ease: 'none', onUpdate: desenharRoda }),
+      trigger: rodaPalco,
+      start: 'top top',
+      end: function () { return '+=' + window.innerHeight * totalRoda * .8; },
+      pin: true,
+      scrub: .6,
+      anticipatePin: 1,
+      onRefresh: function () { medirRoda(); desenharRoda(); }
+    });
+    desenharRoda();
+
+    // "Ver no cardapio" leva ate o livro e pede a pagina daquele sabor.
+    // Quem sabe em que pagina ele esta e o livro (12b), que ouve o evento.
+    paineis.forEach(function (p) {
+      p.querySelector('.roda__ver').addEventListener('click', function () {
+        document.dispatchEvent(new CustomEvent('pm:sabor', {
+          detail: { nome: p.dataset.sabor, secao: p.dataset.secao }
+        }));
+      });
+    });
+  }
+
+  /* =======================================================
      11. Entradas das seções
      ======================================================= */
   document.querySelectorAll('.titulo [data-split]').forEach(function (linha) {
@@ -1084,11 +1246,26 @@
       // tocar na capa vira a primeira folha — e isso e abrir o cardapio
       capa.addEventListener('click', function () { virar(1); });
 
+      // a roda dos sabores (10b) pede um sabor: abre na pagina dele. Espera
+      // a rolagem ate o livro, senao a folha viraria fora da tela.
+      function abrirNoSabor(e) {
+        var p = paginas.findIndex(function (pag) {
+          return pag.dataset.secao === e.detail.secao &&
+            Array.prototype.some.call(pag.querySelectorAll('.ticket__nome'), function (nome) {
+              return nome.textContent.trim() === e.detail.nome;
+            });
+        });
+        if (p >= 0) { gsap.delayedCall(1.3, virar, [aberturaDa(p)]); }
+      }
+      document.addEventListener('pm:sabor', abrirNoSabor);
+
       ScrollTrigger.refresh();
 
       // desmontagem: a largura mudou de faixa, o livro e remontado
       return function () {
         gsap.killTweensOf(folhas.concat([capa, miolo]));
+        document.removeEventListener('pm:sabor', abrirNoSabor);
+        gsap.killTweensOf(virar);
         paginas.forEach(function (p) {
           var ol = p.querySelector('.ticket__lista');
           var dona = miolo.querySelector('.secao-card[data-secao="' + p.dataset.secao + '"] .ticket__lista');

@@ -27,6 +27,7 @@ assets/
   css/style.css         estilos
   js/main.js            Lenis + GSAP + ScrollTrigger
   img/                  fotos (cada foto aparece uma vez só no site)
+  img/roda/             ilustrações da roda dos sabores
   vendor/               gsap, ScrollTrigger, lenis
   favicon.png
 ```
@@ -54,6 +55,7 @@ A composição veio do site de referência que o dono mandou:
 | Wordmark gigante | o nome ocupa a tela toda, em caixa alta, sobre a fachada |
 | As quatro ações | Rodízio · Para viagem · Disk pizza · Onde fica, com faixa de cor no hover |
 | Letreiro | faixa amarela em movimento contínuo |
+| A roda dos sabores | uma pizza só rola entre cinco sabores e desenrola a cor de cada um |
 | Bandas alternadas | seções escuras alternando `tinta` e `tinta-2` |
 | Wordmark no rodapé | fecha o livro |
 

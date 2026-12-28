@@ -1282,6 +1282,7 @@
     <nav class="nav" id="navegacao" aria-label="Menu principal">
       <a href="#acoes">O que tem</a>
       <a href="#semana">Na semana</a>
+      <a href="#sabores">Sabores</a>
       <a href="#cardapio">Cardápio</a>
       <a href="#noite">Uma noite especial</a>
       <a href="#local">Onde estamos</a>
@@ -1446,6 +1447,99 @@
           <a class="carimbo__link" href="tel:+551124528022">Consultar preço</a>
         </li>
       </ol>
+    </div>
+  </section>
+
+  <!-- ============ A RODA DE SABORES ============
+       Uma pizza so rola de sabor em sabor e desenrola a cor do proximo.
+       Nome, preco e ingredientes sao copia do cardapio la embaixo: mexeu
+       la, mexa aqui. As pizzas sao ILUSTRACAO, e o texto diz isso. Quando
+       houver foto da casa, basta trocar o arquivo em assets/img/roda/. -->
+  <section class="roda" id="sabores">
+    <div class="faixa-util">
+      <header class="cabecalho">
+        <p class="rotulo"><span class="rotulo__ponto" aria-hidden="true"></span>Direto do cardápio</p>
+        <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>A roda dos sabores</span></span></h2>
+        <p class="cabecalho__texto">Role a página e a pizza roda junto. As imagens são ilustrações, montadas com os ingredientes de cada sabor.</p>
+      </header>
+    </div>
+
+    <div class="roda__palco" id="rodaPalco">
+      <article class="roda__sabor roda__sabor--calabresa" data-sabor="Calabresa I" data-secao="salgadas">
+        <div class="roda__soltos" aria-hidden="true"><img src="assets/img/roda/i-calabresa.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-cebola.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-calabresa.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-cebola.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-calabresa.webp" alt="" width="340" height="340" loading="lazy" decoding="async"></div>
+        <div class="roda__in">
+          <div class="roda__vaga"><img src="assets/img/roda/calabresa.webp" alt="Ilustração: pizza de calabresa em rodelas com anéis de cebola" width="960" height="960" loading="lazy" decoding="async"></div>
+          <div class="roda__texto">
+            <h3 class="roda__nome">Calabresa I</h3>
+            <p class="roda__ing">Calabresa e cebola</p>
+            <p class="roda__preco">R$ 49,99</p>
+            <div class="roda__acoes">
+              <a class="botao botao--acento" href="tel:+551124528022" aria-label="Pedir Calabresa I pelo telefone (11) 2452-8022">Pedir esta</a>
+              <a class="botao botao--chunky roda__ver" href="#cardapio" aria-label="Ver Calabresa I no cardápio">Ver no cardápio</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="roda__sabor roda__sabor--marguerita" data-sabor="Marguerita" data-secao="salgadas">
+        <div class="roda__soltos" aria-hidden="true"><img src="assets/img/roda/i-tomate.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-folha.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-folha.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-tomate.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-folha.webp" alt="" width="340" height="340" loading="lazy" decoding="async"></div>
+        <div class="roda__in">
+          <div class="roda__vaga"><img src="assets/img/roda/marguerita.webp" alt="Ilustração: pizza de mussarela com rodelas de tomate e folhas de manjericão" width="960" height="960" loading="lazy" decoding="async"></div>
+          <div class="roda__texto">
+            <h3 class="roda__nome">Marguerita</h3>
+            <p class="roda__ing">Mussarela, manjericão e rodelas de tomate</p>
+            <p class="roda__preco">R$ 59,99</p>
+            <div class="roda__acoes">
+              <a class="botao botao--acento" href="tel:+551124528022" aria-label="Pedir Marguerita pelo telefone (11) 2452-8022">Pedir esta</a>
+              <a class="botao botao--chunky roda__ver" href="#cardapio" aria-label="Ver Marguerita no cardápio">Ver no cardápio</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="roda__sabor roda__sabor--portuguesa" data-sabor="Portuguesa" data-secao="salgadas">
+        <div class="roda__soltos" aria-hidden="true"><img src="assets/img/roda/i-ovo.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-presunto.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-cebola.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-ovo.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-presunto.webp" alt="" width="340" height="340" loading="lazy" decoding="async"></div>
+        <div class="roda__in">
+          <div class="roda__vaga"><img src="assets/img/roda/portuguesa.webp" alt="Ilustração: pizza com presunto, ovos em rodelas, cebola e mussarela" width="960" height="960" loading="lazy" decoding="async"></div>
+          <div class="roda__texto">
+            <h3 class="roda__nome">Portuguesa</h3>
+            <p class="roda__ing">Presunto, ovos, cebola e mussarela</p>
+            <p class="roda__preco">R$ 64,99</p>
+            <div class="roda__acoes">
+              <a class="botao botao--acento" href="tel:+551124528022" aria-label="Pedir Portuguesa pelo telefone (11) 2452-8022">Pedir esta</a>
+              <a class="botao botao--chunky roda__ver" href="#cardapio" aria-label="Ver Portuguesa no cardápio">Ver no cardápio</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="roda__sabor roda__sabor--frango" data-sabor="Frango c/ catupiry" data-secao="salgadas">
+        <div class="roda__soltos" aria-hidden="true"><img src="assets/img/roda/i-catupiry.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-catupiry.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-catupiry.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-catupiry.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-catupiry.webp" alt="" width="340" height="340" loading="lazy" decoding="async"></div>
+        <div class="roda__in">
+          <div class="roda__vaga"><img src="assets/img/roda/frango.webp" alt="Ilustração: pizza de frango desfiado com colheradas de catupiry" width="960" height="960" loading="lazy" decoding="async"></div>
+          <div class="roda__texto">
+            <h3 class="roda__nome">Frango c/ catupiry</h3>
+            <p class="roda__ing">Frango com catupiry</p>
+            <p class="roda__preco">R$ 59,99</p>
+            <div class="roda__acoes">
+              <a class="botao botao--acento" href="tel:+551124528022" aria-label="Pedir Frango c/ catupiry pelo telefone (11) 2452-8022">Pedir esta</a>
+              <a class="botao botao--chunky roda__ver" href="#cardapio" aria-label="Ver Frango c/ catupiry no cardápio">Ver no cardápio</a>
+            </div>
+          </div>
+        </div>
+      </article>
+      <article class="roda__sabor roda__sabor--sensacao" data-sabor="Sensação" data-secao="doces">
+        <div class="roda__soltos" aria-hidden="true"><img src="assets/img/roda/i-morango.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-chocolate.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-morango.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-chocolate.webp" alt="" width="340" height="340" loading="lazy" decoding="async"><img src="assets/img/roda/i-morango.webp" alt="" width="340" height="340" loading="lazy" decoding="async"></div>
+        <div class="roda__in">
+          <div class="roda__vaga"><img src="assets/img/roda/sensacao.webp" alt="Ilustração: pizza doce de chocolate derretido com morangos" width="960" height="960" loading="lazy" decoding="async"></div>
+          <div class="roda__texto">
+            <h3 class="roda__nome">Sensação</h3>
+            <p class="roda__ing">Chocolate derretido com morango picado</p>
+            <p class="roda__preco">R$ 64,99</p>
+            <div class="roda__acoes">
+              <a class="botao botao--acento" href="tel:+551124528022" aria-label="Pedir Sensação pelo telefone (11) 2452-8022">Pedir esta</a>
+              <a class="botao botao--chunky roda__ver" href="#cardapio" aria-label="Ver Sensação no cardápio">Ver no cardápio</a>
+            </div>
+          </div>
+        </div>
+      </article>
     </div>
   </section>
 
