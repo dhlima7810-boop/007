@@ -139,26 +139,6 @@ ol,ul{margin:0;padding:0;list-style:none}
   background:var(--acento);transform:scaleX(0);transform-origin:left center;
 }
 
-/* ---------------- A lua que vira a logo ----------------
-   Dois circulos do mesmo tamanho no mesmo lugar, um apagando enquanto o
-   outro acende. Formada a logo, a cor do sabor nasce de tras dela e toma
-   a tela, e ela voa para a vaga do cabecalho. Enfeite puro.
-   ------------------------------------------------------- */
-.lua{
-  display:none;position:fixed;z-index:60;
-  top:18vh;left:50%;margin-left:calc(clamp(130px,17vw,240px) / -2);
-  width:clamp(130px,17vw,240px);aspect-ratio:1;
-  pointer-events:none;will-change:transform;
-}
-.js .lua{display:block}
-.lua__disco,.lua__logo{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block}
-.lua__disco{
-  opacity:0;
-  background:radial-gradient(circle at 38% 33%, #fffdf6 0%, #f4edda 44%, #d9ceb5 76%, #b7aa90 100%);
-  box-shadow:0 0 38px rgba(255,248,224,.5),0 0 115px rgba(255,240,200,.32),0 0 230px rgba(255,236,186,.18);
-}
-.lua__logo{opacity:0;object-fit:cover}
-
 /* ---------------- Topo ----------------
    Duas pilulas soltas por cima da pagina. O .topo nao recorta: a logo sai
    dele caindo.
@@ -182,9 +162,6 @@ ol,ul{margin:0;padding:0;list-style:none}
   clip-path:inset(0 calc(var(--fecha,0) * 1px) 0 0 round 99px);
 }
 .marca img{width:42px;height:42px;border-radius:50%;object-fit:cover;pointer-events:none}
-/* nasce apagada sob .js e so acende no fim do voo da lua. Sem .js — sem JS,
-   libs caidas, movimento reduzido, rede de seguranca — aparece normal. */
-.js .marca__logo{opacity:0}
 .marca__nome{font-family:var(--display);font-size:1.35rem;line-height:1;text-transform:uppercase}
 .marca__nome em{color:var(--acento);font-style:normal}
 
@@ -212,7 +189,7 @@ ol,ul{margin:0;padding:0;list-style:none}
    pizza, texto, acoes, empilhados. O palco preso so existe sob .js.
    ----------------------------------------- */
 .palco{position:relative;margin-top:calc(var(--topo-h) * -1);background:var(--mundo);color:var(--sobre)}
-.palco__noite{display:none}
+.abre,.produto__feitura{display:none}
 .palco__cena{
   position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1.5rem;
   padding:calc(var(--topo-h) + 1.5rem) var(--gutter) 4rem;text-align:center;
@@ -266,13 +243,18 @@ ol,ul{margin:0;padding:0;list-style:none}
 /* ---- com o motor ligado ---- */
 .js .palco{height:520vh;height:520svh}
 .js .palco__fixo{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
-.js .palco__noite{display:block;position:absolute;inset:0;background:var(--noite)}
-.palco__noite img{width:100%;height:100%;object-fit:cover;object-position:50% 42%}
-.palco__noite::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(to bottom, rgba(22,6,6,.72), rgba(22,6,6,.2) 45%, rgba(22,6,6,.6));
-}
-.js .palco__cena{position:absolute;inset:0;display:block;padding:0;text-align:left;clip-path:circle(0px at 50% 30%)}
+.js .palco__cena{position:absolute;inset:0;display:block;padding:0;text-align:left}
+/* a abertura: o balcao amarelo cobre o palco ate o main.js arrumar a cena
+   (classe "pronta"). Sem isso o palco pronto piscaria antes dela. */
+.js .abre{display:block;position:absolute;inset:0;overflow:hidden;background:var(--amarelo)}
+.js .palco__cena:not(.pronta) > :not(.abre),.js .palco__cena:not(.pronta) .palavrao--molho{visibility:hidden}
+.js .palavrao--molho{color:var(--mundo)}
+.abre__poca{position:absolute;inset:0;width:100%;height:100%}
+.abre__fundo{fill:var(--mundo-2)}
+.abre__molho{fill:var(--mundo)}
+/* a pizza sendo feita: mesmo centro e mesmo tamanho da pizza em 3D no
+   quadro 00 (499 de 800 na largura), para uma virar a outra sem pulo */
+.js .produto__feitura{display:block;position:absolute;left:50.06%;top:50.4%;width:63.9%;height:auto;margin:-31.95% 0 0 -31.95%}
 .js .palavrao{
   position:absolute;left:0;right:0;top:calc(var(--topo-h) + 2svh);text-align:center;font-size:min(33vw,64vh);
 }
@@ -1039,7 +1021,6 @@ ol,ul{margin:0;padding:0;list-style:none}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .lua{display:none !important}
   .marquee__trilho{transform:none !important}
   *,*::before,*::after{transition-duration:.01ms !important}
 }

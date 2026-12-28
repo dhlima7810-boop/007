@@ -49,7 +49,7 @@ de `node_modules/*/dist/`. `node_modules/` não vai para o repositório.
 
 | Seção | O que acontece |
 |---|---|
-| Abertura | a noite na esquina, a lua vira a logo e a cor toma a tela |
+| Abertura | a pizza é feita na sua frente e o molho transborda e pinta a tela |
 | Palco | a pizza em 3D gira com a rolagem; quatro sabores repintam a página; as quatro ações; a fatia puxando queijo |
 | Escolha e veja montar | as 75 pizzas do cardápio, montadas com os ingredientes que ele diz |
 | O que temos na semana | um cartão por dia, hoje em destaque |
@@ -75,6 +75,8 @@ ilustrativas. Para refazer, na pasta `ferramentas/`:
    pizza e puxa a fatia, quadro a quadro:
    `python pizza_blender.py calabresa.png 0 60 1 60 800 28 f_calabresa`
 4. `quadros_webp.py` converte os quadros para `assets/img/seq/`.
+
+5. `massa_crua.py` faz a massa sem nada e as duas peças da abertura.
 
 Os originais em alta das pranchas não estão no repositório, por peso.
 
@@ -105,7 +107,7 @@ Onde cada foto da casa aparece:
 
 | Foto | Onde |
 |---|---|
-| `fachada-noite.jpg` | a abertura e "Onde estamos" |
+| `fachada-noite.jpg` | "Onde estamos" |
 | `fachada.jpg` | cena 01 — "A casa na esquina" |
 | `salao.jpg` | cena 02 — "Um bom ambiente" |
 | `pizza-viagem.jpg` | cena 03 — "E também sai para viagem" |

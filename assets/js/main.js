@@ -701,6 +701,24 @@
     tctx.drawImage(melhor, 0, 0, tela.width, tela.height);
     if (parado) { parado.style.visibility = 'hidden'; }
   }
+
+  /* A pizza que a abertura monta (#feitura) e plana e nitida; a do 3D e a
+     mesma, com a mesma receita. Parado no alto fica a plana; nos primeiros
+     passos da rolagem a 3D toma o lugar, com as duas girando juntas. Sai do
+     progresso e de mais nada, como o resto do palco. */
+  var feitura = document.getElementById('feitura');
+  var plana = false, montada = false;
+  function cruzar() {
+    var p = plana ? estado.p : 1;
+    tela.style.opacity = parado.style.opacity = Math.min(1, p / .012);
+    feitura.style.opacity = 1 - Math.max(0, Math.min(1, (p - .012) / .028));
+    if (plana && p > 0 && p < .06) { gsap.set(feitura, { rotation: -giroEm(p) }); }
+  }
+  // o giro da pizza em 3D, igual ao de ferramentas/pizza_blender.py: mexeu
+  // la, mexa aqui, senao as duas se desencontram e a troca vira fantasma
+  function giroEm(p) { var x = Math.min(1, p / .58); return 464 * x * x * (3 - 2 * x); }
+  function quadro() { desenhar(); cruzar(); }
+
   pedir('calabresa', 0);
   window.addEventListener('load', function () { pedirTodos('calabresa'); });
 
@@ -720,16 +738,16 @@
         '--mundo': S['--mundo'], '--mundo-2': S['--mundo-2'], '--palavra': S['--palavra'], '--sobre': S['--sobre'],
         duration: 1, ease: 'power3.inOut'
       }, 0)
-      .to(tela, { rotation: 120, scale: .72, duration: .6, ease: 'power3.in' }, 0)
+      .to([tela, feitura], { rotation: 120, scale: .72, duration: .6, ease: 'power3.in' }, 0)
       .to(sai, { yPercent: -40, opacity: 0, duration: .6, ease: 'power3.in' }, 0)
       .add(function () {
         sai.hidden = true; entra.hidden = false;
         pedir(k, quadroDe(k)).then(function () {
           if (palco.dataset.sabor !== k) { return; }
-          saborVivo = k; ultimo = null; desenhar(); pedirTodos(k);
+          saborVivo = k; ultimo = null; plana = k === 'calabresa' && montada; quadro(); pedirTodos(k);
         });
       }, .6)
-      .fromTo(tela, { rotation: -120, scale: .72 }, { rotation: 0, scale: 1, duration: 1.1, ease: 'expo.out', immediateRender: false }, .62)
+      .fromTo([tela, feitura], { rotation: -120, scale: .72 }, { rotation: 0, scale: 1, duration: 1.1, ease: 'expo.out', immediateRender: false }, .62)
       .fromTo(entra, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out', immediateRender: false }, .62);
   }
   cena.querySelectorAll('[data-trocar]').forEach(function (b) {
@@ -761,8 +779,8 @@
   gsap.set('.palavrao--2', { y: alturas(1.15) });
   gsap.set(acoes, { x: 90, opacity: 0 });
   rolagem
-    .to(estado, { p: .56, duration: 6.4, onUpdate: desenhar }, 0)
-    .to(estado, { p: 1, duration: 2.8, onUpdate: desenhar }, 6.6)
+    .to(estado, { p: .56, duration: 6.4, onUpdate: quadro }, 0)
+    .to(estado, { p: 1, duration: 2.8, onUpdate: quadro }, 6.6)
     .to('.palavrao--1', { y: alturas(-1.05), duration: 3.4 }, 0)
     .to('.palco__texto', { y: alturas(-.35), opacity: 0, duration: 1.4 }, .15)
     .to('.troca', { y: alturas(-.25), opacity: 0, duration: 1.2 }, .15)
@@ -819,67 +837,149 @@
   }
 
   /* =======================================================
-     9. Abertura: a lua vira a logo, e a cor nasce de tras dela
+     9. Abertura: a pizza e feita na frente de quem chega
 
-     A noite na esquina, a camera subindo, a lua. Ela troca de pele com a
-     logo e, no mesmo instante, um circulo de cor abre de tras dela e toma
-     a tela: e o palco inteiro, recortado por clip-path. A logo voa para o
-     cabecalho e a pizza sobe de baixo, como a lua desceu de cima.
+     O balcao e amarelo e a palavra esta escrita em molho. A bola de massa
+     cai e abre, o molho entra, transborda da borda e toma a tela: a cor do
+     palco E esse molho, e a palavra vira amarela por onde ele passa. O
+     queijo derrete, a calabresa cai, e a pizza pronta fica: ela e a mesma
+     do 3D, que a substitui quando a rolagem comeca (cruzar, na §8).
 
-     Nunca ha duas logos em lugares diferentes: e sempre a mesma bola.
+     Nada aqui sai de cena para o site entrar: tudo que se ve fica.
      ======================================================= */
-  var lua = document.getElementById('lua');
   var logoTopo = document.querySelector('.marca__logo');
-  var temLua = !!(lua && logoTopo);
+  var abre = document.getElementById('abre');
+  var fctx = feitura.getContext('2d');
+  var amarela = cena.querySelector('.palavrao--1');
+  var poca = document.querySelectorAll('#abrePoca path');
+  // tudo de 0 a 1; quem move e a linha do tempo, quem desenha e pintarFeitura
+  var feito = { bola: 0, abre: 0, molho: 0, queijo: 0, pecas: 0, poca: 0 };
+  var ing = {};
 
-  function centroDe(el) {
-    var r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+  // contorno mole: raios em volta de um centro, ligados por curvas
+  function mole(raios, cx, cy) {
+    var n = raios.length, d = '', p = raios.map(function (r, i) {
+      var a = i / n * Math.PI * 2;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    });
+    function f(v) { return v.toFixed(1); }
+    for (var i = 0; i < n; i++) {
+      var a = p[(i + n - 1) % n], b = p[i], c = p[(i + 1) % n], e = p[(i + 2) % n];
+      if (!i) { d = 'M' + f(b[0]) + ' ' + f(b[1]); }
+      d += 'C' + f(b[0] + (c[0] - a[0]) / 6) + ' ' + f(b[1] + (c[1] - a[1]) / 6) + ' ' +
+        f(c[0] - (e[0] - b[0]) / 6) + ' ' + f(c[1] - (e[1] - b[1]) / 6) + ' ' + f(c[0]) + ' ' + f(c[1]);
+    }
+    return d + 'Z';
   }
-  function circulo(raio) {
-    return function () {
-      var x = lua.offsetLeft + lua.offsetWidth / 2, y = lua.offsetTop + lua.offsetHeight / 2;
-      return 'circle(' + Math.round(raio * Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) + 'px at ' + Math.round(x) + 'px ' + Math.round(y) + 'px)';
-    };
+  // o molho nao anda por igual: a beirada ondula, sem virar estrela
+  function onda(raio, quanto) {
+    var r = [];
+    for (var i = 0; i < 36; i++) {
+      var a = i / 36 * Math.PI * 2;
+      r.push(raio * (1 + quanto * (.09 * Math.sin(3 * a + 1) + .06 * Math.sin(5 * a + 2.4) + .045 * Math.sin(8 * a + .6))));
+    }
+    return r;
+  }
+  // os pingos que saltam na frente da poca: [angulo, distancia, tamanho]
+  var PINGOS = [[.35, 1.3, .05], [1.25, 1.24, .03], [2.5, 1.34, .045], [3.3, 1.22, .06], [3.75, 1.4, .025], [4.5, 1.26, .04], [5.5, 1.32, .055], [5.9, 1.2, .025]];
+  function pingos(raio, cx, cy, folga) {
+    return PINGOS.map(function (p) {
+      var r = raio * p[2] + folga, x = cx + Math.cos(p[0]) * raio * p[1], y = cy + Math.sin(p[0]) * raio * p[1];
+      return 'M' + (x - r).toFixed(1) + ' ' + y.toFixed(1) + 'a' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (2 * r).toFixed(1) + ' 0a' +
+        r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 1 0 ' + (-2 * r).toFixed(1) + ' 0Z';
+    }).join('');
   }
 
-  gsap.set(logoTopo, { autoAlpha: 0 });
-  gsap.set(lua, { y: -320, scale: .84 });
+  function pintarFeitura() {
+    var L = feitura.width, R = L / 2, g = fctx, s;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, L, L);
+    // 42 graus: a posicao em que a pizza esta no quadro 00 do 3D
+    g.translate(R, R); g.rotate(42 * Math.PI / 180); g.translate(-R, -R);
+    // a bola de massa, que achata enquanto o disco abre
+    if (ing.pecas && feito.bola > 0 && feito.abre < .5) {
+      s = L * (.3 + feito.abre * .7);
+      g.globalAlpha = Math.min(1, feito.bola * 3) * (1 - feito.abre * 2);
+      g.drawImage(ing.pecas, 224, 0, 224, 224, R - s / 2, R - s / 2, s, s);
+    }
+    if (!ing.crua || feito.abre <= 0) { return; }
+    s = L * (.3 + feito.abre * .7);
+    g.globalAlpha = Math.min(1, feito.abre * 4);
+    g.drawImage(ing.crua, R - s / 2, R - s / 2, s, s);
+    g.globalAlpha = 1;
+    // molho e queijo crescem do meio; no fim a borda ja assou junto
+    [['molho', feito.molho], ['mussa', feito.queijo]].forEach(function (c) {
+      if (!ing[c[0]] || c[1] <= 0) { return; }
+      g.save();
+      if (c[1] < 1) { g.clip(new Path2D(mole(onda(R * 1.25 * c[1], 1), R, R))); }
+      g.drawImage(ing[c[0]], 0, 0, L, L);
+      g.restore();
+    });
+    if (feito.pecas > 0 && ing.pizza) {
+      PizzaMia.pintar(ing.camada.getContext('2d'), ing.pizza, feito.pecas);
+      g.drawImage(ing.camada, 0, 0);
+    }
+  }
 
-  var letras = cena.querySelectorAll('.palavrao--1 span');
-  var abertura = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  var meio = null;
+  function pintarPoca() {
+    var k = feito.poca;
+    if (!meio) {
+      var c = cena.getBoundingClientRect(), t = feitura.getBoundingClientRect(), w = amarela.getBoundingClientRect();
+      var x = t.left + t.width / 2 - c.left, y = t.top + t.height / 2 - c.top;
+      meio = { x: x, y: y, dx: w.left - c.left, dy: w.top - c.top,
+        // sai debaixo da pizza, e o ponto mais raso da onda (.8) ainda tem de
+        // passar do canto mais longe
+        perto: t.width * .36, longe: Math.hypot(Math.max(x, c.width - x), Math.max(y, c.height - y)) / .8 };
+    }
+    var raio = meio.perto + (meio.longe - meio.perto) * k, raios = onda(raio, 1), sobra = raio * .035;
+    poca[1].setAttribute('d', mole(raios, meio.x, meio.y) + pingos(raio, meio.x, meio.y, 0));
+    poca[0].setAttribute('d', mole(raios.map(function (r) { return r + sobra; }), meio.x, meio.y) + pingos(raio, meio.x, meio.y, sobra * .3));
+    // a mesma beirada recorta a palavra amarela: ela aparece onde o molho chega
+    var px = meio.x - meio.dx, py = meio.y - meio.dy;
+    amarela.style.clipPath = "path('" + mole(raios, px, py) + pingos(raio, px, py, 0) + "')";
+  }
+
+  var pulou = false;
+  var abertura = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: assentar });
+  // o fim de verdade: sobra so o palco
+  function assentar() {
+    abre.style.display = 'none';
+    amarela.style.clipPath = '';
+    plana = montada = !!ing.pronto;
+    cruzar();
+    ing = {};
+  }
+
+  plana = true;
+  cruzar();
+  gsap.set(amarela, { clipPath: "path('M0 0Z')" });
   abertura
-    // a camera subindo: o enquadramento vai da calcada para o ceu
-    .fromTo('.palco__noite img', { yPercent: -15, scale: 1.36 },
-      { yPercent: 15, scale: 1.36, duration: 2.8, ease: 'expo.inOut' }, 0)
-    .to('.lua__disco', { opacity: 1, duration: 1.2 }, .7)
-    .to(lua, { y: 0, scale: 1, duration: 1.7 }, .7)
-    // a troca de pele: as duas bolas no mesmo lugar
-    .to('.lua__disco', { opacity: 0, duration: .9, ease: 'expo.inOut' }, 2)
-    .to('.lua__logo', { opacity: 1, duration: .9, ease: 'expo.inOut' }, 2)
-    // a cor
-    .fromTo(cena, { clipPath: circulo(0) }, { clipPath: circulo(1.02), duration: 1.5, ease: 'power3.inOut' }, 2.5)
-    .set(cena, { clipPath: 'none' }, 4)
-    .set('#palcoNoite', { display: 'none' }, 4)
-    // o voo ate a vaga. Os retangulos sao lidos no instante do tween.
-    .to(lua, {
-      x: function () { return gsap.getProperty(lua, 'x') + centroDe(logoTopo).x - centroDe(lua).x; },
-      y: function () { return gsap.getProperty(lua, 'y') + centroDe(logoTopo).y - centroDe(lua).y; },
-      scale: function () { return logoTopo.offsetWidth / (lua.offsetWidth || 1); },
-      rotation: 360, duration: 1.3, ease: 'expo.inOut'
-    }, 3)
-    .to(lua, { autoAlpha: 0, duration: .6, ease: 'power3.inOut' }, 4.2)
-    .to(logoTopo, { autoAlpha: 1, duration: .6, ease: 'power3.inOut' }, 4.2)
-    .from(letras, { yPercent: 130, rotation: 14, duration: 1.2, stagger: .07 }, 3)
-    .from('.produto__inclina', { yPercent: 120, scale: .7, duration: 1.7 }, 3.1)
-    .from(tela, { rotation: -200, duration: 2 }, 3.1)
-    .from('.soltos[data-so="calabresa"]', { scale: .3, opacity: 0, duration: 1.5 }, 3.5)
-    .from('.palco__texto > *', { y: 30, opacity: 0, duration: 1, stagger: .1 }, 3.7)
-    .from('.troca__sabor', { y: 40, opacity: 0, duration: 1, stagger: .08 }, 3.8);
+    .from('.palavrao--molho span', { yPercent: 130, rotation: 14, duration: 1, stagger: .06 }, 0)
+    // so segue com a massa na mao; numa rede ruim, desiste e mostra o site
+    .add(function () { if (!ing.pronto && !pulou) { abertura.pause(); } }, .3)
+    .to(feito, { bola: 1, duration: .8 }, .32)
+    .from(feitura, { y: function () { return -window.innerHeight * .8; }, duration: .8, ease: 'power3.in' }, .32)
+    .from('.produto__sombra', { scale: .1, opacity: 0, duration: 1.1 }, 1.05)
+    .to(feito, { abre: 1, duration: 1.1 }, 1.1)
+    .to(feito, { molho: 1, duration: 1, ease: 'power3.inOut' }, 1.35)
+    // o molho passa da borda e vira o palco
+    .to(feito, { poca: 1, duration: 2, ease: 'power3.inOut', onUpdate: pintarPoca }, 1.6)
+    .to(feito, { queijo: 1, duration: 1, ease: 'power3.inOut' }, 2.05)
+    .to(feito, { pecas: 1, duration: 1.3, ease: 'power3.out' }, 2.5)
+    .from('.soltos[data-so="calabresa"]', { scale: .1, opacity: 0, transformOrigin: '50% 62%', duration: 1.4 }, 2.6)
+    // uma volta so, do comeco ao fim
+    .fromTo(feitura, { rotation: -200 }, { rotation: 0, duration: 3.1, ease: 'power3.out' }, 1.1)
+    .from('.palco__texto > *', { y: 30, opacity: 0, duration: 1, stagger: .1 }, 3)
+    .from('.troca__sabor', { y: 40, opacity: 0, duration: 1, stagger: .08 }, 3.1);
+  abertura.eventCallback('onUpdate', pintarFeitura);
+  cena.classList.add('pronta');
 
   // Se a pessoa rolar, clicar ou teclar antes do fim, a abertura termina na
   // hora — senao a chegada vira armadilha.
   function pularAbertura() {
+    pulou = true;
     if (abertura.progress() < 1) { abertura.progress(1); }
   }
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (evt) {
@@ -892,8 +992,28 @@
   }
   conferirEntrada();
   window.addEventListener('load', conferirEntrada);
-  // e um resize no meio move a vaga que o voo ja mirou
+  // e um resize no meio move o centro de onde o molho sai
   window.addEventListener('resize', pularAbertura);
+
+  if (!pulou) {
+    var desiste = setTimeout(pularAbertura, 2500);
+    Promise.all(['base-crua', 'base-molho', 'base-mussa', 'pecas-abertura'].map(function (n) {
+      return PizzaMia.imagem(n + '.webp');
+    })).then(function (r) {
+      clearTimeout(desiste);
+      if (pulou) { return; }
+      ing = { crua: r[0], molho: r[1], mussa: r[2], pecas: r[3], pronto: true };
+      // a mesma receita que virou textura no Blender: por isso as rodelas
+      // caem exatamente onde estao na pizza em 3D
+      ing.pizza = PizzaMia.montar('Calabresa II', 'calabresa coberta com mussarela');
+      ing.camada = document.createElement('canvas');
+      ing.camada.width = ing.camada.height = feitura.width;
+      ing.pizza.folha = r[3];
+      ing.pizza.fundo = document.createElement('canvas');
+      ing.pizza.fundo.width = ing.pizza.fundo.height = 1;
+      abertura.play();
+    }).catch(pularAbertura);
+  }
 
   /* =======================================================
      10. Letreiro em movimento contínuo
@@ -1799,7 +1919,7 @@
   /* =======================================================
      13. A logo despencando — e pousando no rodape
 
-     E a logo do cabecalho em pessoa, a mesma que nasceu da lua: nao
+     E a logo do cabecalho em pessoa, nao
      existe copia. Cai girando, presa ao scroll, e subir a pagina faz
      tudo voltar ate a vaga.
 
@@ -1813,7 +1933,7 @@
 
      Tween preso ao scroll — por isso ease 'none' em todos (exceção 1).
      ======================================================= */
-  if (temLua) {
+  if (logoTopo) {
     gsap.set(logoTopo, { transformOrigin: 'center center' });
 
     function balanco() { return Math.min(window.innerWidth * .2, 190); }

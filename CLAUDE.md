@@ -69,7 +69,7 @@ de site conceito: mesma casa, mesmos fatos, mundo visual novo. O que vale hoje:
 
 **A matéria é queijo derretido.** O que separa uma seção da outra escorre, o
 nome no rodapé é de massa com molho e queijo, e a página abre com uma pizza
-inteira em 3D na frente de uma palavra do tamanho da tela.
+inteira sendo feita na frente de uma palavra do tamanho da tela.
 
 1. **O palco** (`#hero`, 520svh com um miolo `sticky`). A palavra PIZZA, a
    pizza girando, os ingredientes em profundidades diferentes. Rolando: a pizza
@@ -97,8 +97,8 @@ uma altura na página, é um ponto da linha do tempo**: `irNoPalco(.5)`. O foco
 do teclado faz o mesmo caminho (`focusin`).
 
 Quem anima o quê, para dois tweens não brigarem pelo mesmo elemento:
-`#produto` e `.palavrao` são da rolagem; `.produto__inclina` é da abertura e do
-ponteiro; o `canvas` é da abertura e da troca de sabor; cada `.solto` é da
+`#produto` e `.palavrao` são da rolagem; `.produto__inclina` é do
+ponteiro; os dois `canvas` são da abertura e da troca de sabor; cada `.solto` é da
 rolagem e o grupo `.soltos` é da abertura, da troca e do ponteiro.
 
 ### O sabor repinta o palco
@@ -135,7 +135,7 @@ pizza peça por peça; arrastar não, porque a vizinha já chega pronta.
 ### Imagens: o que é real e o que não é
 
 - **Fotos da casa** (fachada, salão, pizza na caixa): reais, da pizzaria. A
-  fachada à noite aparece na abertura, que some, e em "Onde estamos".
+  fachada à noite aparece só em "Onde estamos".
   Os cartazes das janelas, nas duas fotos da fachada, estão **desfocados de
   propósito** (pedido do dono): traziam preço antigo. Não volte à foto original.
 - **Pizzas, ingredientes, queijo, letreiro, esfihas, copos e caixa**: gerados
@@ -367,45 +367,49 @@ Capa e paginação são montadas em JS **de propósito**. Sem JS, sem GSAP ou so
 aparece de uma vez. São conforto, nunca suporte.
 
 
-## Abertura: a lua vira a logo, e a cor nasce de trás dela
+## Abertura: a pizza é feita na sua frente
 
-Na chegada, sem precisar rolar, ~5s:
+A abertura antiga (a esquina à noite, a lua virando logo) foi **trocada a
+pedido do dono**: "feia, e sem conexão com o site". Não volte com ela. A regra
+que ficou: **o que aparece na abertura fica no site**. Nada entra só para sair.
 
-1. A noite na esquina, com a câmera subindo (`yPercent` da foto ampliada a
-   1,36 — a sobra é o que impede fresta).
-2. A lua desce e acende.
-3. **O morph**: disco e logo são duas faces do mesmo `#lua`, uma apaga
-   enquanto a outra acende.
-4. **A cor**: um círculo abre de trás da logo e toma a tela. É o palco inteiro
-   recortado por `clip-path`. No fim ele vira `none`.
-5. **O voo** até a vaga do cabeçalho, enquanto a pizza sobe de baixo como a
-   lua desceu de cima.
+Na chegada, sem precisar rolar, ~4,4s:
 
-**A regra que não pode cair: existe uma logo só.** `#lua` e `.marca__logo`
-nunca podem estar visíveis ao mesmo tempo em **lugares diferentes**. No mesmo
-ponto, durante o cross-fade, é o projeto.
+1. **O balcão amarelo**, com PIZZA escrita em molho.
+2. **A bola de massa** cai e abre no disco, já no lugar da pizza do palco.
+3. **O molho** entra, passa da borda e **toma a tela**: o vermelho do palco é
+   esse molho. Por onde ele passa, a palavra vira amarela.
+4. **O queijo** derrete do meio para a borda, que assa junto, e **a calabresa**
+   cai, na mesma receita e na mesma posição da pizza em 3D.
+5. Os ingredientes saltam da pizza e entram a frase, o botão e os sabores.
 
-A lua é enfeite: não recebe ponteiro, não entra na árvore de acessibilidade e
-some inteira sem GSAP ou sob `prefers-reduced-motion`.
+O cabeçalho, com logo e telefone, está visível desde o primeiro instante.
+
+### Como é feita
+
+- `feito` guarda números de 0 a 1; a linha do tempo move, `pintarFeitura()` e
+  `pintarPoca()` desenham. As formas moles saem de `onda()` e `mole()`.
+- A poça e a palavra amarela usam **a mesma beirada**: um `path` no SVG e um
+  `clip-path: path()` na palavra. Mudou uma, muda a outra.
+- `#feitura` é um canvas plano. Parado no alto é ele que se vê, porque é mais
+  nítido que o quadro do 3D; nos primeiros 4% da sequência a 3D toma o lugar,
+  com as duas girando juntas (`cruzar()` e `giroEm()`, §8). `giroEm` repete o
+  giro de `ferramentas/pizza_blender.py`, e os 42 graus são a posição do
+  quadro 00: refez a sequência, acerte os dois.
+- `base-crua.webp` e `pecas-abertura.webp` saem de `ferramentas/massa_crua.py`,
+  sem IA. A segunda existe para não esperar a folha de ingredientes (760 KB).
+- Antes de o `main.js` arrumar a cena (classe `pronta`), só o balcão amarelo
+  aparece. Sem isso o palco pronto piscaria antes da abertura.
 
 ### A abertura tem de ser pulável
 
-São ~4,5s até o wordmark. `wheel`, `touchstart`, `keydown` e `pointerdown`
-levam a linha do tempo direto ao fim (`abertura.progress(1)`). Sem isso a
-chegada vira armadilha, e a sequência ficaria rodando por cima de uma página
-já em curso.
-
-### A logo do cabeçalho é escondida por GSAP, nunca por CSS
-
-A sequência começa com `gsap.set(logoTopo, { autoAlpha: 0 })`. Isso **tem**
-de ser em GSAP: posto no CSS, o cabeçalho carregaria sem logo em toda máquina
-sem JS. Qualquer caminho novo que esconda essa logo precisa de um caminho que
-a reacenda — e o teste das três degradações é o que pega isso.
+`wheel`, `touchstart`, `keydown`, `pointerdown` e `resize` levam a linha do
+tempo direto ao fim (`pularAbertura`). Se as imagens não chegarem em 2,5s, ela
+também desiste e mostra o site, com a pizza em 3D no lugar da plana.
 
 ## A logo despencando — e pousando no rodapé
 
-Quem despenca é a **própria `.marca__logo`**, a mesma que nasceu da lua. Não
-existe cópia. São **duas quedas e um pouso**: no fim da página ela para ao
+Quem despenca é a **própria `.marca__logo`**. Não existe cópia. São **duas quedas e um pouso**: no fim da página ela para ao
 lado do wordmark do rodapé, num tamanho tirado da altura dele (78%). Ali é o
 fim do site, então ela para ali. Subir a página devolve tudo à vaga.
 
@@ -458,16 +462,6 @@ verdade, cada um com seu `ease: 'none'`.
 A amplitude é **função**, com `invalidateOnRefresh`. Congelada na largura do
 carregamento, girar o aparelho de paisagem para retrato jogava a logo para
 fora da tela — medido: 6 de 60 amostras fora.
-
-### Resize no meio da abertura: vai direto para o fim
-
-O voo mira a vaga do cabeçalho lida **no instante do tween**. Redimensionar a
-janela depois disso move a vaga, mas o voo segue para a posição antiga, e no
-cross-fade as duas logos aparecem em **lugares diferentes** — medido, 41px de
-distância aos 4,8s. Isso quebra a regra de uma logo só.
-
-A abertura é enfeite: diante de um `resize` ela pula para o fim, onde as duas
-coincidem.
 
 ### A armadilha do `immediateRender`
 
@@ -538,19 +532,12 @@ para a animação de fechar terminar antes. Recortados só por `max-height`, os
 links continuavam **focáveis**: o Tab entrava nos seis e o foco sumia da tela,
 sem anel visível em lugar nenhum (WCAG 2.4.7).
 
-### A logo do cabeçalho nasce apagada sob `.js`
-
-`.js .marca__logo{opacity:0}` existe para ela não piscar entre o script do
-`<head>` e o `main.js` (medido antes: ainda visível aos 365ms, e só de volta
-5s depois). É o mesmo contrato do `[data-entra]` — sem `.js`, ela aparece
-normal — e é compatível com a rede de segurança abaixo, que tira a classe.
-
 ### A rede de segurança do `.js`
 
 As três situações acima só valem **depois que o `main.js` consegue rodar** — e
 ele vem atrás de três `<script>` bloqueantes das libs. Se essas libs penderem
-(rede ruim, não falha instantânea), o CSS já recortou o palco (`clip-path`) e escondeu
-`[data-entra]` sob `.js`, e não há quem reacenda: a tela fica na noite e **o botão
+(rede ruim, não falha instantânea), o CSS já escondeu o palco (atrás do balcão amarelo) e
+`[data-entra]` sob `.js`, e não há quem reacenda: a tela fica amarela e **o botão
 do telefone fica invisível** durante toda a espera. Medido: com as libs
 penduradas 7s, opacidade 0 no CTA até o fim.
 
@@ -568,9 +555,7 @@ o que é melhor que uma tela preta. Não suba esse número sem medir.
 ### Chegar fora do topo não roda a abertura
 
 F5 no meio da página, ou um link `/#cardapio`, carregam a página já rolada. A
-sequência da lua ali não tem sentido: ela acenderia por cima da seção que a
-pessoa pediu. Medido antes da correção: o disco branco tapando o título
-CARDÁPIO.
+abertura ali não tem sentido: a pessoa pediu outra seção.
 
 `conferirEntrada()` manda a linha do tempo direto para o fim quando
 `scrollY > 40` ou existe um `location.hash`. A conferência se repete no

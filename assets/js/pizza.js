@@ -179,5 +179,5 @@
     });
   }
 
-  window.PizzaMia = { montar: montar, carregar: carregar, pintar: pintar, soltar: soltar };
+  window.PizzaMia = { imagem: imagem, montar: montar, carregar: carregar, pintar: pintar, soltar: soltar };
 })();
