@@ -403,9 +403,22 @@ O cabeçalho, com logo e telefone, está visível desde o primeiro instante.
 
 ### A abertura tem de ser pulável
 
-`wheel`, `touchstart`, `keydown`, `pointerdown` e `resize` levam a linha do
-tempo direto ao fim (`pularAbertura`). Se as imagens não chegarem em 2,5s, ela
-também desiste e mostra o site, com a pizza em 3D no lugar da plana.
+`wheel`, `touchstart`, `keydown` e `pointerdown` levam a linha do tempo direto
+ao fim (`pularAbertura`), mas só depois que ela começou: toque de quem espera a
+página carregar não conta. Se as imagens não chegarem em 6s, ela também desiste
+e mostra o site, com a pizza em 3D no lugar da plana.
+
+### O celular pulava a abertura sozinho
+
+O dono só via o site já pronto. Eram três causas, e nenhuma dava erro:
+
+1. **`resize` pulava.** No Android a barra do navegador dispara `resize` logo na
+   chegada. Agora ele só mede de novo o centro do molho.
+2. **O relógio corria com a tela travada.** O aparelho engasga montando o
+   cardápio e o GSAP cobrava esse tempo da abertura. `andar()` é um relógio
+   próprio, com teto de 1/12 s por quadro. Não troque por `play()`.
+3. **A prévia era um arquivo só de 15 MB**, e a rede de segurança de 2,5s
+   desligava tudo antes de ele chegar. Hoje ela vai em arquivos separados.
 
 ## A logo despencando — e pousando no rodapé
 

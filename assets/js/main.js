@@ -941,15 +941,15 @@
     amarela.style.clipPath = "path('" + mole(raios, px, py) + pingos(raio, px, py, 0) + "')";
   }
 
-  var pulou = false;
-  var abertura = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: assentar });
+  var pulou = false, comecou = false;
+  // parada de proposito: quem a move e andar(), logo abaixo
+  var abertura = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' }, onComplete: assentar });
   // o fim de verdade: sobra so o palco
   function assentar() {
     abre.style.display = 'none';
     amarela.style.clipPath = '';
     plana = montada = !!ing.pronto;
     cruzar();
-    ing = {};
   }
 
   plana = true;
@@ -957,8 +957,6 @@
   gsap.set(amarela, { clipPath: "path('M0 0Z')" });
   abertura
     .from('.palavrao--molho span', { yPercent: 130, rotation: 14, duration: 1, stagger: .06 }, 0)
-    // so segue com a massa na mao; numa rede ruim, desiste e mostra o site
-    .add(function () { if (!ing.pronto && !pulou) { abertura.pause(); } }, .3)
     .to(feito, { bola: 1, duration: .8 }, .32)
     .from(feitura, { y: function () { return -window.innerHeight * .8; }, duration: .8, ease: 'power3.in' }, .32)
     .from('.produto__sombra', { scale: .1, opacity: 0, duration: 1.1 }, 1.05)
@@ -976,14 +974,33 @@
   abertura.eventCallback('onUpdate', pintarFeitura);
   cena.classList.add('pronta');
 
+  /* O relogio da abertura e proprio. No do GSAP (lagSmoothing 0), um celular
+     que engasga montando o cardapio "gastava" os 4 segundos parado e a
+     abertura terminava sem ter sido vista. Aqui cada quadro anda no maximo
+     1/12 s: engasgou, ela espera. Em .3 ela tambem espera a massa chegar. */
+  function andar(tempo, delta) {
+    if (!comecou || document.hidden) { return; }
+    var t = abertura.time() + Math.min(delta / 1000, 1 / 12);
+    if (!ing.pronto) { t = Math.min(t, .3); }
+    abertura.time(t);
+    if (t >= abertura.duration()) { gsap.ticker.remove(andar); }
+  }
+  gsap.ticker.add(andar);
+  // comeca com a pagina assentada; numa rede lenta, nao espera por tudo
+  function comecar() { comecou = true; }
+  if (document.readyState === 'complete') { comecar(); }
+  else { window.addEventListener('load', comecar); setTimeout(comecar, 1500); }
+
   // Se a pessoa rolar, clicar ou teclar antes do fim, a abertura termina na
   // hora — senao a chegada vira armadilha.
   function pularAbertura() {
     pulou = true;
+    gsap.ticker.remove(andar);
     if (abertura.progress() < 1) { abertura.progress(1); }
   }
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (evt) {
-    window.addEventListener(evt, pularAbertura, { once: true, passive: true });
+    // o toque de quem ainda espera a pagina abrir nao conta: nao ha o que pular
+    window.addEventListener(evt, function () { if (abertura.time() > .3) { pularAbertura(); } }, { passive: true });
   });
   // Chegando fora do topo (F5 no meio, /#cardapio) a abertura nao tem
   // sentido. Repete no load: o navegador as vezes so restaura o scroll ali.
@@ -992,11 +1009,13 @@
   }
   conferirEntrada();
   window.addEventListener('load', conferirEntrada);
-  // e um resize no meio move o centro de onde o molho sai
-  window.addEventListener('resize', pularAbertura);
+  // Um resize move o centro de onde o molho sai: mede de novo e segue. Nao
+  // pular aqui: no celular a barra do navegador dispara resize na chegada, e a
+  // abertura sumia inteira.
+  window.addEventListener('resize', function () { meio = null; });
 
   if (!pulou) {
-    var desiste = setTimeout(pularAbertura, 2500);
+    var desiste = setTimeout(pularAbertura, 6000);
     Promise.all(['base-crua', 'base-molho', 'base-mussa', 'pecas-abertura'].map(function (n) {
       return PizzaMia.imagem(n + '.webp');
     })).then(function (r) {
@@ -1011,7 +1030,6 @@
       ing.pizza.folha = r[3];
       ing.pizza.fundo = document.createElement('canvas');
       ing.pizza.fundo.width = ing.pizza.fundo.height = 1;
-      abertura.play();
     }).catch(pularAbertura);
   }
 
