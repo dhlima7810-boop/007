@@ -966,9 +966,121 @@ ol,ul{margin:0;padding:0;list-style:none}
   padding:.9rem 1.3rem;border-radius:var(--r-pill);font-weight:700;text-transform:uppercase;
   border:3px solid #fff;
 }
-.ligar-fixo.curto{padding:.95rem}
-.ligar-fixo.curto span{display:none}
+.ligar-fixo.curto,.ligar-fixo.com-carrinho{padding:.95rem}
+.ligar-fixo.curto span,.ligar-fixo.com-carrinho span{display:none}
 .ligar-fixo svg{width:18px;height:18px;fill:currentColor}
+
+/* ---------------- O pedido ----------------
+   O `+` do cardapio, a pilula que segue a pessoa e o balcao, que e o
+   painel. Vermelho continua sendo so para pedir. */
+.mais{
+  position:relative;grid-column:4;grid-row:1 / span 2;width:34px;height:34px;padding:0;border:0;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;background:var(--pd);color:var(--pg);
+  transition:background .25s var(--saida), color .25s var(--saida);
+}
+.mais:hover{background:var(--pl)}
+/* a area do toque cresce para cima, para baixo e para dentro, nunca para o
+   lado da faixa que vira a pagina */
+.mais::before{content:'';position:absolute;inset:-7px 0 -7px -12px}
+.mais svg{width:60%;pointer-events:none}
+.mais__conta{
+  position:absolute;right:-7px;top:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
+  background:var(--noite);color:#fff;font-size:.75rem;font-weight:700;line-height:20px;text-align:center;
+}
+.ticket__item.com-mais.com-foto{grid-template-columns:var(--foto) minmax(0,1fr) auto auto}
+.ticket__item.com-mais .ticket__preco{grid-column:3}
+
+.pedido-pilula{
+  position:fixed;right:1.5rem;bottom:1.5rem;z-index:56;display:inline-flex;align-items:center;gap:.7rem;cursor:pointer;
+  padding:.55rem 1.4rem .55rem .6rem;border-radius:var(--r-pill);border:3px solid #fff;background:var(--acao);color:#fff;
+  font-weight:700;text-transform:uppercase;transition:background .25s var(--saida);
+}
+.pedido-pilula:hover{background:#b90c25}
+.pedido-pilula strong{font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums;text-transform:none;margin-left:auto}
+.pedido-pilula__conta{display:grid;place-items:center;min-width:36px;height:36px;padding:0 .4rem;border-radius:18px;background:#fff;color:#b40a22;font-family:var(--display);font-weight:400;font-size:1.15rem;line-height:1}
+
+.retrato{position:relative;display:block;width:60px;height:60px;flex:none}
+.retrato canvas,.retrato img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.retrato--dupla img{width:74%;height:74%}
+.retrato--dupla img:last-child{inset:auto 0 0 auto}
+.retrato--grande{width:150px;height:150px;margin-inline:auto}
+.retrato--voa{position:fixed;left:0;top:0;z-index:95;pointer-events:none}
+
+.balcao{position:fixed;inset:0;z-index:90;background:rgba(18,3,3,.72);overflow:hidden}
+.balcao__folha{
+  position:absolute;right:0;top:0;bottom:0;width:min(500px,100%);display:flex;flex-direction:column;
+  background:var(--creme);color:var(--txt-escuro);
+}
+.balcao :focus-visible{outline-color:var(--vinho)}
+.balcao__titulo:focus{outline:none}
+.balcao__topo{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:.5rem;padding:1rem 1rem .6rem}
+.balcao__titulo{grid-column:2;grid-row:1;font-family:var(--display);font-size:clamp(1.55rem,6vw,2.1rem);line-height:1;text-transform:uppercase;text-align:center;text-wrap:balance;color:var(--vinho)}
+.balcao__icone{width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:rgba(59,6,12,.1);color:var(--vinho);transition:background .25s var(--saida)}
+.balcao__icone:hover{background:rgba(59,6,12,.2)}
+.balcao__icone svg{width:55%}
+#balcaoFechar{grid-column:3;grid-row:1}
+.balcao__corpo{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:.6rem 1.4rem 1.6rem;display:flex;flex-direction:column;gap:1rem}
+.balcao__corpo > *{flex:none}
+.balcao__pe{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;padding:1rem 1.4rem calc(1rem + env(safe-area-inset-bottom));border-top:2px solid rgba(59,6,12,.14)}
+.balcao__acao{flex:1 1 13rem;gap:.8rem;cursor:pointer}
+.balcao__acao strong{font-family:var(--display);font-weight:400;font-size:1.2rem;line-height:1;text-transform:none;font-variant-numeric:tabular-nums}
+.balcao__acao:disabled{background:rgba(59,6,12,.14);color:#6b3a28;cursor:default}
+.balcao__total{flex:1 0 100%;display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.balcao__total strong{font-family:var(--display);font-weight:400;font-size:1.8rem;line-height:1;font-variant-numeric:tabular-nums}
+.balcao__nota{flex:1 0 100%;line-height:1.4;font-size:.95rem}
+.balcao__vazio{font-size:1.15rem;padding-block:2rem;text-align:center}
+
+.montar__pizza{width:min(300px,68vw,38vh);aspect-ratio:1;align-self:center;filter:drop-shadow(0 16px 12px rgba(60,16,2,.35))}
+.montar__ing{text-align:center;line-height:1.35;text-wrap:balance}
+.escolhas{display:flex;flex-wrap:wrap;gap:.5rem}
+.montar__ing + .escolhas,.montar__pizza ~ .escolhas:nth-child(3){justify-content:center}
+.balcao .ficha{border-color:rgba(59,6,12,.3);color:var(--vinho);font-size:.86rem;white-space:normal;text-align:left}
+.balcao .ficha small{font-size:inherit;margin-left:.5em;font-weight:500;text-transform:none;white-space:nowrap}
+.balcao .ficha:hover{border-color:var(--vinho)}
+.balcao .ficha[aria-pressed="true"]{background:var(--vinho);border-color:var(--vinho);color:#fff}
+.outra__lista{margin-top:.6rem;max-height:250px;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:#fff}
+.outra__sabor{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;min-height:46px;padding:.5rem 1rem;border:0;border-bottom:1px solid rgba(59,6,12,.1);background:none;cursor:pointer;text-align:left;transition:background .25s var(--saida)}
+.outra__sabor b{text-transform:uppercase;font-size:.92rem}
+.outra__sabor span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.outra__sabor:hover{background:#fff6e3}
+.outra__sabor[aria-pressed="true"]{background:var(--amarelo)}
+.outra__nada{padding:1rem}
+
+.passos{display:inline-flex;align-items:center;border-radius:var(--r-pill);background:rgba(59,6,12,.1)}
+.passos__b{width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;font-size:1.5rem;font-weight:700;line-height:1;cursor:pointer;color:var(--vinho);transition:background .25s var(--saida)}
+.passos__b:hover{background:rgba(59,6,12,.14)}
+.passos__n{min-width:1.6em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+
+.pedido{display:grid}
+.pedido__linha{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:.2rem .9rem;align-items:center;padding:.8rem 0;border-bottom:2px solid rgba(59,6,12,.12)}
+.pedido__linha .retrato{grid-row:1 / span 2}
+.pedido__txt{grid-column:2 / -1;line-height:1.25}
+.pedido__txt b{display:block;text-transform:uppercase}
+.pedido__txt span{font-size:.92rem;color:var(--txt-escuro-2)}
+.pedido__preco{grid-column:2;font-family:var(--display);font-size:1.25rem;font-variant-numeric:tabular-nums;color:#a30817}
+.pedido__linha .passos{grid-column:3}
+.beber{display:flex;gap:.6rem;overflow-x:auto;overscroll-behavior-x:contain;margin-inline:-1.4rem;padding:.1rem 1.4rem .7rem;scrollbar-width:thin;scrollbar-color:var(--vinho) transparent}
+.beber__item{flex:none;width:7.6rem;display:grid;justify-items:center;align-content:start;gap:.25rem;padding:.8rem .5rem;border:0;border-radius:18px;background:#2d0a3a;color:#fff0ff;cursor:pointer;line-height:1.15;text-align:center;transition:background .25s var(--saida)}
+.beber__item:hover{background:#45125a}
+.beber__item b{font-size:.86rem;text-transform:uppercase}
+.beber__item span:last-child{font-size:.88rem;color:#ffb648}
+
+.campo__rotulo{display:block;font-weight:700;margin-bottom:.35rem}
+p.campo__rotulo{margin:.4rem 0 -.5rem}
+.campo__caixa{width:100%;padding:.8rem 1rem;border:2px solid rgba(59,6,12,.3);border-radius:14px;background:#fff;color:var(--txt-escuro);font:inherit;font-size:1rem}
+
+@media (max-width:719px){
+  .balcao__folha{top:auto;height:min(94svh,100%);width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0}
+  .ticket__item.com-mais.com-foto{grid-template-columns:var(--foto) minmax(0,1fr) auto}
+  .ticket__item.com-mais .ticket__preco{grid-column:3;grid-row:1;align-self:end}
+  .mais{grid-column:3;grid-row:2;justify-self:end;width:30px;height:30px;margin-top:.25rem}
+}
+@media (max-width:820px){
+  .pedido-pilula{left:1rem;right:calc(1rem + 66px);bottom:1rem}
+}
+@media (max-width:379px){ .pedido-pilula span:not(.pedido-pilula__conta){display:none} }
+/* a pilula nao pode tapar a ultima linha do rodape, que diz "ilustrativas" */
+.js .rodape{padding-bottom:7rem}
 
 /* ---------------- Lightbox ---------------- */
 .lightbox{

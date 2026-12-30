@@ -1432,7 +1432,8 @@
           <ul class="forno__soltos" id="fornoSoltos" aria-hidden="true"></ul>
           <div class="forno__pe">
             <p class="forno__preco" id="fornoPreco"></p>
-            <a class="botao botao--acento" href="tel:+551124528022">Pedir (11) 2452-8022</a>
+            <button type="button" class="botao botao--acento" id="fornoPedir">Quero esta</button>
+            <a class="botao botao--chunky" href="tel:+551124528022">Ligar (11) 2452-8022</a>
           </div>
         </div>
         <div class="forno__escolha">
@@ -2411,6 +2412,27 @@
 
 <!-- a pizza do sabor em que a pessoa encosta no cardapio. Enfeite. -->
 <div class="prova" id="prova" aria-hidden="true"><canvas id="provaTela" width="440" height="440"></canvas></div>
+
+<!-- ============ O CARRINHO ============
+     Montado inteiro pelo JS (§5d do main.js) a partir do cardapio. E uma
+     demonstracao: o carrinho nao envia nem cobra nada. -->
+<button class="pedido-pilula" id="pedidoPilula" type="button" hidden>
+  <span class="pedido-pilula__conta" id="pedidoConta">0</span>
+  <span>Carrinho</span>
+  <strong id="pedidoSoma"></strong>
+</button>
+<p class="so-leitor" id="pedidoAviso" role="status"></p>
+<div class="balcao" id="balcao" role="dialog" aria-modal="true" aria-labelledby="balcaoTitulo" hidden>
+  <div class="balcao__folha" id="balcaoFolha">
+    <header class="balcao__topo">
+      <button class="balcao__icone" id="balcaoVoltar" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2 class="balcao__titulo" id="balcaoTitulo" tabindex="-1"></h2>
+      <button class="balcao__icone" id="balcaoFechar" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </header>
+    <div class="balcao__corpo" id="balcaoCorpo" data-lenis-prevent></div>
+    <footer class="balcao__pe" id="balcaoPe"></footer>
+  </div>
+</div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
   <button class="lightbox__fechar" id="lightboxFechar" aria-label="Fechar">&times;</button>

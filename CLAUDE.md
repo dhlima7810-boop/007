@@ -367,6 +367,32 @@ Capa e paginação são montadas em JS **de propósito**. Sem JS, sem GSAP ou so
 aparece de uma vez. São conforto, nunca suporte.
 
 
+## O carrinho
+
+Pedido do Dheryck, para mostrar ao dono: escolher, dizer quantos e ver o total.
+É uma **demonstração**: não envia, não guarda e não cobra nada, e o próprio
+carrinho diz isso. **Não tire esse aviso** enquanto não houver envio de verdade.
+Pagamento e envio ficam para depois da conversa com o dono.
+
+- Mora na §5d do `main.js`, **antes** do portão do `anima`: funciona sem GSAP.
+- **Nome e preço saem dos `<li>`.** Não existe segunda tabela de preços. As
+  bordas e as escolhas ("Guaraná ou Sprite", "3 sabores", "camarão, carne seca
+  ou atum sólido") também são lidas do texto do cardápio.
+- O `+` de cada item abre o balcão (o painel), onde se diz a quantidade. Na
+  pizza entram também meia a meia e borda. A borda não tem `+` próprio.
+- O `+` chama `stopPropagation`: encostar nele não mostra a prova nem vira a
+  página. A área de toque não cresce para o lado da faixa de virar.
+- Página fechada do livro leva `inert`, senão o Tab entraria em botões que
+  ninguém vê.
+- Abrir o painel põe uma entrada no histórico, para o voltar do celular fechar
+  o painel em vez de sair do site. `scrollRestoration = 'manual'` ali é o que
+  impede a página de pular para o começo da seção na volta.
+- **Duas regras a confirmar com o dono:** a meia a meia custa metade de cada
+  sabor, e as esfihas de 2, 3 e 4 sabores escolhem entre as seis simples.
+- A cerveja é "a partir de", então o total com ela também é.
+- `privacidade.html` descreve o carrinho. Passou a enviar pedido ou pedir nome
+  e endereço, atualize lá antes.
+
 ## Abertura: a pizza é feita na sua frente
 
 A abertura antiga (a esquina à noite, a lua virando logo) foi **trocada a
