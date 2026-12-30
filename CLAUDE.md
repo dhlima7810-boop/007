@@ -424,6 +424,15 @@ recalculados no servidor**: hoje quem soma é o navegador do cliente.
 
 Passou a enviar pedido de verdade, atualize `privacidade.html` antes.
 
+## Palavra do tamanho da tela: no celular o tamanho é medido
+
+PIZZA, MIA, CARDÁPIO e o nome do sabor no forno saíam cortados no celular do
+Dheryck. Dentro de aplicativo, o Android aumenta **também fonte em `vw`** quando
+a pessoa usa letra grande, então `35vw` não garante nada. Abaixo de 820px o
+tamanho é `92vw / var(--larga)`, e `--larga` é a largura da palavra em `em`,
+medida pela `.regua` (§0 do `main.js`) já com o aumento do aparelho. Não volte a
+um `vw` fixo ali. No computador nada disso vale.
+
 ## Peso: o celular tem a própria pasta
 
 `assets/img/m/` tem as mesmas imagens com menos pixels, feitas por

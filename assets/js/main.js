@@ -27,6 +27,41 @@
   }
 
   /* =======================================================
+     0. As palavras do tamanho da tela cabem na tela
+
+     So no celular (o CSS usa --larga abaixo de 820px). Quem aumenta a
+     letra do Android faz o aplicativo aumentar tambem fonte em `vw`,
+     e a palavra passava das duas bordas. Por isso o tamanho sai da
+     largura medida, com o mesmo aumento, e nao so da largura da tela.
+     Vem antes do portao do `anima`: funciona sem GSAP.
+     ======================================================= */
+  var regua = document.createElement('span');
+  regua.className = 'regua';
+  regua.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(regua);
+  // quantos `em` a palavra ocupa, ja com o aumento de letra do aparelho
+  function largura(palavra) {
+    regua.textContent = palavra;
+    return regua.getBoundingClientRect().width / 20;
+  }
+  function caber() {
+    [].forEach.call(document.querySelectorAll('.palavrao, .cabecalho--cardapio .titulo'), function (el) {
+      var w = largura(el.textContent.trim());
+      if (w) { el.style.setProperty('--larga', w.toFixed(3)); }
+    });
+    caberNome();
+  }
+  // no forno, quem manda e a palavra mais comprida do nome do sabor
+  function caberNome() {
+    var n = document.querySelector('.forno__nome');
+    var w = n && Math.max.apply(null, n.textContent.trim().split(/\s+/).map(largura));
+    if (w) { n.style.setProperty('--larga', w.toFixed(3)); }
+  }
+  caber();
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(caber); }
+  window.addEventListener('load', caber);
+
+  /* =======================================================
      1. Menu do celular
      ======================================================= */
   var menuBtn = document.getElementById('menuBtn');
@@ -386,6 +421,7 @@
       centralizar(s.botao);
       nome.textContent = s.nome;
       nome.style.setProperty('--letras', Math.max.apply(null, s.nome.split(' ').map(function (w) { return w.length; })));
+      caberNome();
       ing.textContent = s.ing || s.nome;
       fornoPreco();
       var fichas = PizzaMia.montar(s.nome, s.ing).ingredientes.slice();
@@ -2410,7 +2446,19 @@
       // As abas, a navegacao e o pe guardam o lugar mesmo com o livro
       // fechado, so que apagados: assim a capa nao pula quando abre e nada
       // reflui no giro. O couro em volta das paginas usa estas medidas.
-      livro.style.setProperty('--livro-topo', caderno.offsetTop + 'px');
+      // no estreito a fala fica em cima das abas; se ela for mais alta que
+      // elas (letra grande no aparelho), a capa desce e nao corta a frase
+      function abrirLugar() {
+        var frase = document.getElementById('livroFala');
+        abas.style.marginTop = '';
+        if (window.innerWidth < 1000 && getComputedStyle(frase).position === 'absolute') {
+          var falta = frase.getBoundingClientRect().bottom + 14 - caderno.getBoundingClientRect().top;
+          if (falta > 0) { abas.style.marginTop = Math.ceil(falta) + 'px'; }
+        }
+        livro.style.setProperty('--livro-topo', caderno.offsetTop + 'px');
+      }
+      abrirLugar();
+      if (document.fonts && document.fonts.ready) { document.fonts.ready.then(abrirLugar); }
       livro.style.setProperty('--livro-alto', alta + 'px');
       var emVolta = [abas, nav, pe, lombo];
       var fala = document.getElementById('livroFala');

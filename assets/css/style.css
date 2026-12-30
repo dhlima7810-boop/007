@@ -205,6 +205,7 @@ ol,ul{margin:0;padding:0;list-style:none}
   font-family:var(--display);text-transform:uppercase;white-space:nowrap;
   font-size:30vw;line-height:.8;color:var(--palavra);user-select:none;
 }
+.regua{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;contain:layout;font:400 20px/1 var(--display);text-transform:uppercase;white-space:nowrap}
 .palavrao span{display:inline-block}
 .palavrao--2{display:none}
 .soltos,.troca{display:none}
@@ -307,9 +308,10 @@ ol,ul{margin:0;padding:0;list-style:none}
 .js .palco.saiu .palco__texto,.js .palco.saiu .troca{pointer-events:none}
 
 @media (max-width:820px){
-  .js .palavrao{font-size:35vw;top:calc(var(--topo-h) + 3.5svh)}
-  .js .palavrao--2{font-size:52vw;top:calc(var(--topo-h) + 1svh)}
-  .js .produto{width:min(148vw,82svh);margin-left:calc(min(148vw,82svh) / -2);margin-top:calc(min(148vw,82svh) * -.4);top:43%}
+  .palavrao{font-size:calc(92vw / var(--larga,3.1))}
+  .js .palavrao{font-size:calc(92vw / var(--larga,3.1));top:calc(var(--topo-h) + 1.2svh)}
+  .js .palavrao--2{font-size:calc(92vw / var(--larga,2));top:calc(var(--topo-h) + 1svh)}
+  .js .produto{width:min(134vw,66svh);margin-left:calc(min(134vw,66svh) / -2);margin-top:calc(min(134vw,66svh) * -.4);top:42.5%}
   .js .palco__texto{left:1.25rem;right:1.25rem;max-width:none;bottom:calc(8.8rem + 1.5svh);justify-items:center;text-align:center;gap:.6rem}
   .palco__lugar{display:none}
   .palco__frase{max-width:20ch;font-size:clamp(1.25rem,5.6vw,1.7rem)}
@@ -411,7 +413,8 @@ ol,ul{margin:0;padding:0;list-style:none}
   .forno__mesa{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
   .forno__escolha{grid-column:1 / -1}
 }
-@media (max-width:520px){ .forno__filtros{flex-wrap:nowrap} .ficha{padding:.7rem .8rem;font-size:.78rem;white-space:nowrap} }
+@media (max-width:820px){ .forno__nome{font-size:min(clamp(2.5rem,6vw,5.6rem), calc(98cqi / var(--larga,7)))} }
+@media (max-width:520px){ .ficha{padding:.7rem .8rem;font-size:.78rem;white-space:nowrap} }
 
 /* ---------------- Seções ---------------- */
 .secao{padding:var(--sec-y) 0;position:relative}
@@ -513,6 +516,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 #cardapio{overflow:clip}
 .cabecalho--cardapio{margin-bottom:0;text-align:center}
 .cabecalho--cardapio .titulo{font-size:19.4vw;line-height:.8;white-space:nowrap;margin-inline:calc(50% - 50vw)}
+@media (max-width:820px){ .cabecalho--cardapio .titulo{font-size:calc(92vw / var(--larga,5.4))} }
 .livro__mesa{position:relative}
 .js .livro__mesa{margin-top:-9vw}
 .livro__fala{max-width:34ch;margin:1.6rem auto 0;text-align:center;font-size:clamp(1.05rem,1.4vw,1.3rem)}
@@ -848,7 +852,7 @@ ol,ul{margin:0;padding:0;list-style:none}
 }
 @media (max-width:719px){
   .livro__abas{flex-wrap:wrap;gap:.4rem;padding-bottom:1rem}
-  .livro__aba{flex:1 1 30%;padding:.85rem .3rem;margin:0;border-radius:14px;font-size:1.02rem;transform:none !important;opacity:.62}
+  .livro__aba{flex:1 1 30%;padding:.85rem .3rem;margin:0;border-radius:14px;font-size:.96rem;transform:none !important;opacity:.62}
   .livro__aba[aria-current="true"]{opacity:1;box-shadow:0 0 0 3px var(--creme),0 0 0 6px var(--pg)}
   .ticket__item{--foto:48px;gap:0 .6rem;padding-inline:0}
   .ticket__nome{font-size:.98rem}
@@ -1081,11 +1085,19 @@ ol,ul{margin:0;padding:0;list-style:none}
 p.campo__rotulo{margin:.4rem 0 -.5rem}
 .campo__caixa{width:100%;padding:.8rem 1rem;border:2px solid rgba(59,6,12,.3);border-radius:14px;background:#fff;color:var(--txt-escuro);font:inherit;font-size:1rem}
 
-@media (max-width:719px){
-  .balcao__folha{top:auto;height:min(94svh,100%);width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0}
+/* pagina estreita, na tela pequena ou no livro aberto do tablet: o + desce
+   para baixo do preco, senao o nome do sabor quebra no meio da palavra */
+@media (max-width:999px){
   .ticket__item.com-mais.com-foto{grid-template-columns:var(--foto) minmax(0,1fr) auto}
   .ticket__item.com-mais .ticket__preco{grid-column:3;grid-row:1;align-self:end}
   .mais{grid-column:3;grid-row:2;justify-self:end;width:30px;height:30px;margin-top:.25rem}
+}
+@media (min-width:720px) and (max-width:999px){
+  .ticket__item{--foto:44px;gap:0 .5rem;padding-inline:0}
+  .ticket__nome{font-size:.92rem}
+}
+@media (max-width:719px){
+  .balcao__folha{top:auto;height:min(94svh,100%);width:100%;border-radius:var(--r-lg) var(--r-lg) 0 0}
 }
 @media (max-width:820px){
   .pedido-pilula{left:1rem;right:calc(1rem + 66px);bottom:1rem}
