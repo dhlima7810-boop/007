@@ -154,3 +154,22 @@
 .entrega__fim{min-height:60px;font-size:1.1rem}
 .entrega__fim[data-certeza]{background:#0f7a3c}
 .p-aviso--som{margin:.7rem clamp(1rem,3vw,2rem) 0}
+
+/* a porta e a equipe: so no site publicado */
+.porta{display:grid;align-content:center;justify-items:center;gap:1.4rem;min-height:100%;padding:2rem 1.2rem}
+.porta img{border-radius:50%}
+.porta h1{font-family:var(--display);font-weight:400;font-size:clamp(2rem,7vw,3rem);line-height:1;text-transform:uppercase;text-align:center}
+.porta form{display:grid;gap:1rem;width:min(100%,22rem)}
+.porta input{min-height:52px;font-size:1.05rem}
+.porta .p-botao{min-height:56px;font-size:1.05rem}
+.porta .p-botao:disabled,.p-convida .p-botao:disabled{opacity:.6;cursor:default}
+.porta__erro{min-height:1.4em;color:#a30817;font-weight:700;text-align:center}
+.p-pessoa{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.8rem 0;border-bottom:2px solid rgba(59,6,12,.12)}
+.p-pessoa div{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+.p-pessoa div span{display:block;color:var(--txt-escuro-2)}
+.p-pessoa--fora b{text-decoration:line-through}
+.p-novo--senha{flex:1 1 100%}
+.p-novo[hidden]{display:none}
+.p-novo--senha .p-botao{grid-column:auto}
+.p-gente__diz{font-weight:700;overflow-wrap:anywhere}
+.p-convida .p-botao{justify-self:start}

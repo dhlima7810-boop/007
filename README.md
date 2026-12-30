@@ -121,21 +121,35 @@ e pertencem a quem tirou. A página oficial no Facebook
 (`facebook.com/PizzariaMia`) tem fotos da própria casa — essas a pizzaria pode
 autorizar.
 
-## O que falta para o pedido valer de verdade
+## Três endereços, um banco
 
-Hoje o pedido, o pagamento e o painel são demonstração. Para valer:
+| Endereço | Quem usa | Pasta que vai para o ar |
+|---|---|---|
+| `pizzamia.com.br` | o cliente, sem login | `site/` |
+| `painel.pizzamia.com.br` | atendente e dono | `painel/` |
+| `entrega.pizzamia.com.br` | motoboy | `entrega/` |
 
-1. **Um servidor** que guarde os pedidos, recalcule preço e total e avise a
-   cozinha. Entra pelo encaixe `window.__pizzaMiaBanco` (ver `loja.js`).
-2. **Conta de pagamento no CNPJ da pizzaria** (Mercado Pago ou outra), para Pix
-   e cartão. O número do cartão nunca passa pelo site.
-3. **Login no painel e na tela do entregador**, em páginas separadas. Hoje elas
-   moram em `casa/` e só entram na demonstração (`ferramentas/previa.py`).
-   **Não publique essa pasta com o site.** O servidor também tem de entregar a
-   cada cliente só o pedido dele, e ao entregador só o que está na rua.
-4. **Da casa:** bairros atendidos, taxas, pedido mínimo, tempo de entrega, regra
-   da meia a meia e sabores das esfihas de 2, 3 e 4.
-5. **`privacidade.html`** atualizada antes de receber dados de clientes.
+`python ferramentas/publicar.py <saida>` monta as três; cada uma é um site
+separado na hospedagem. **Não publique a raiz do repositório**: ela levaria a
+pasta `casa/` junto. O banco é o Supabase (`supabase/`): as migrações, na ordem
+do nome, e a função `equipe`.
+
+**Primeiro dono:** crie o usuário no Supabase (Authentication, Users, Add user,
+com "Auto Confirm") e ponha o e-mail dele em `privado.convites` com papel
+`dono`. No primeiro login ele vira dono, e dali cria os outros na aba Equipe.
+
+**Mudou o cardápio no `index.html`?** Rode `ferramentas/cardapio_sql.js` e
+aplique o resultado no banco, senão o servidor recusa o pedido por preço
+diferente.
+
+### O que falta para valer
+
+1. **Conta de pagamento no CNPJ da pizzaria** para Pix e cartão. Até lá os dois
+   são simulados. Para aceitar pedido de verdade só com pagamento na entrega:
+   `update loja set teste = false;`. Isso também liga a trava do horário.
+2. **Da casa:** bairros, taxas, pedido mínimo, tempo de entrega, regra da meia a
+   meia e sabores das esfihas de 2, 3 e 4.
+3. **Apagar os pedidos de teste** antes de abrir.
 
 ## Dados estruturados (JSON-LD)
 
@@ -173,7 +187,7 @@ Se um dia mudar, mude nos quatro.
 ## Páginas legais
 
 `privacidade.html` e `termos.html` usam o mesmo CSS do site. A política de
-privacidade declara o que realmente acontece: o que se escreve no pedido fica no aparelho, e
+privacidade declara o que realmente acontece: o pedido vai para o banco da pizzaria, e
 o mapa do Google conecta o navegador do visitante ao Google.
 
 **São minutas.** Valem como ponto de partida honesto, não como peça jurídica

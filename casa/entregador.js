@@ -65,8 +65,8 @@
     var rua = todos.filter(function (p) { return p.estado === 'saiu'; }).sort(function (a, b) { return a.horas.saiu - b.horas.saiu; });
     var hoje = dia(Date.now()), feitas = todos.filter(function (p) { return p.estado === 'fim' && dia(p.horas.fim) === hoje; }).sort(function (a, b) { return b.horas.fim - a.horas.fim; });
 
-    P.estado.textContent = Loja.falhou() ? 'A última confirmação não foi salva. Confira a internet e tente de novo.' : 'Demonstração, ainda sem senha.';
-    P.estado.classList.toggle('p-estado--ruim', Loja.falhou());
+    P.estado.textContent = Loja.falhou() ? 'A última confirmação não foi salva. Confira a internet e tente de novo.' : Loja.semSinal() ? 'Sem conexão: a lista pode estar atrasada. Confira a internet.' : ctx.servidor ? 'Oi, ' + ctx.nome + '.' : 'Demonstração, ainda sem senha.';
+    P.estado.classList.toggle('p-estado--ruim', Loja.falhou() || Loja.semSinal());
 
     // so redesenha quando a lista muda, senao o segundo toque se perderia
     var novo = JSON.stringify([rua, feitas.length]);
@@ -93,11 +93,11 @@
 
   function montar() {
     raiz.textContent = '';
-    raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Entregas');
+    if (!ctx.servidor) { raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Entregas'); }
     var h = el('header', 'p-topo p-topo--so'), f = el('div', 'p-topo__linha'), img = new Image();
     img.src = 'assets/img/logo.jpg'; img.alt = ''; img.width = img.height = 44; f.appendChild(img);
     f.appendChild(el('h1', '', 'Entregas'));
-    var v = el('button', 'p-leve p-leve--claro', 'Voltar ao site'); v.addEventListener('click', function () { ctx.fechar(); }); f.appendChild(v);
+    var v = el('button', 'p-leve p-leve--claro', ctx.servidor ? 'Sair' : 'Voltar ao site'); v.addEventListener('click', function () { ctx.fechar(); }); f.appendChild(v);
     h.appendChild(f); raiz.appendChild(h);
     P.estado = el('p', 'p-estado'); P.estado.setAttribute('role', 'status'); raiz.appendChild(P.estado);
     var c = el('div', 'p-corpo p-corpo--entrega');

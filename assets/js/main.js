@@ -646,8 +646,9 @@
 
      Preco, promocao e esgotado vem de `Loja` (loja.js), que o painel da casa
      mexe. O pagamento e SIMULADO: nao ha campo de cartao em lugar nenhum, o
-     codigo do Pix nao cobra e nenhum pedido chega a pizzaria. As telas dizem
-     isso, e o aviso so sai quando for de verdade.
+     codigo do Pix nao cobra. Na demonstracao nenhum pedido chega a pizzaria;
+     no site publicado chega, pelo banco (banco.js), e e o banco que refaz a
+     conta. As telas dizem qual dos dois e.
 
      Vem antes do portao do `anima`: funciona sem GSAP, so que parado.
 
@@ -1089,7 +1090,7 @@
     try { Object.assign(ficha, JSON.parse(sessionStorage.getItem('pizzamia.ficha')) || {}); } catch (erro) {}
     function anotar() { try { sessionStorage.setItem('pizzamia.ficha', JSON.stringify(ficha)); } catch (erro) {} }
 
-    function avisoDemo() { return el('p', 'balcao__nota balcao__demo', 'Demonstração: nada é cobrado e nenhum pedido chega à pizzaria.'); }
+    function avisoDemo() { return el('p', 'balcao__nota balcao__demo', Loja.servidor ? (Loja.teste() ? 'Site em teste: o pedido chega ao painel da pizzaria, mas nada é cobrado.' : '') : 'Demonstração: nada é cobrado e nenhum pedido chega à pizzaria.'); }
     function entregaDaCasa() { return Loja.dados().entrega; }
     function minimoFalta() { return entregaDaCasa().minimo - soma(); }
     function bairroEscolhido() { return entregaDaCasa().bairros.find(function (b) { return b.nome === ficha.bairro; }); }
@@ -1169,7 +1170,7 @@
         onde.hidden = !ent; loja.hidden = ent;
         tempo.textContent = (ent ? 'Chega em cerca de ' : 'Fica pronta em cerca de ') + minutosDe(ficha.tipo) + ' minutos' + (entregaDaCasa().exemplo ? ' (tempo e taxas de exemplo).' : '.');
         var a = agoraNaPizzaria();
-        if (a && !(a.minutos >= ABRE && a.minutos < FECHA)) { tempo.appendChild(el('span', '', 'A casa abre às 18h. Fora do horário o site só vai aceitar pedido para depois; aqui a demonstração segue.')); }
+        if (a && !(a.minutos >= ABRE && a.minutos < FECHA)) { tempo.appendChild(el('span', '', 'A casa abre às 18h. ' + (!Loja.teste() ? 'Volte a partir dessa hora para pedir.' : Loja.servidor ? 'Fora do horário o site não aceita pedido; no teste, aceita.' : 'Fora do horário o site só vai aceitar pedido para depois; aqui a demonstração segue.'))); }
         rodape();
       }
       function conferir() {
@@ -1199,7 +1200,10 @@
     function telaPagar() {
       tela('pagar', 'Pagamento', function () { telaEntrega(); });
       var ret = ficha.tipo === 'retirada', g = el('div', 'modos'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Forma de pagamento');
-      MODOS.forEach(function (m) {
+      // sem cobranca pelo site, so se paga na entrega ou na retirada
+      var modos = MODOS.filter(function (m) { return Loja.teste() || (m.id !== 'pix' && m.id !== 'cartao'); });
+      if (!modos.some(function (m) { return m.id === ficha.modo; })) { ficha.modo = modos[0].id; }
+      modos.forEach(function (m) {
         var b = el('button', 'modo'); b.appendChild(el('b', '', ret && m.loja || m.nome)); b.appendChild(el('span', '', ret && m.lojaDiz || m.diz));
         b.setAttribute('aria-pressed', String(ficha.modo === m.id));
         b.addEventListener('click', function () {
@@ -1214,11 +1218,12 @@
       function arrumar() {
         troco.hidden = ficha.modo !== 'dinheiro';
         pe.textContent = ''; pe.appendChild(resumo());
-        pe.appendChild(acao(ficha.modo === 'pix' ? 'Gerar o Pix' : ficha.modo === 'cartao' ? 'Pagar com cartão' : 'Fazer o pedido', function () {
+        pe.appendChild(acao(ficha.modo === 'pix' ? 'Gerar o Pix' : ficha.modo === 'cartao' ? 'Pagar com cartão' : 'Fazer o pedido', function (e) {
           if (ficha.modo === 'pix' || ficha.modo === 'cartao') { telaSimular(); return; }
+          var este = e.currentTarget;
           var t = parseInt(ficha.troco.replace(/,\d*$/, '').replace(/\D/g, ''), 10) * 100;
           if (ficha.modo === 'dinheiro' && t && t < soma() + frete()) { var i = troco.querySelector('input'); acusar(i, 'O valor é menor que o total.'); i.focus(); return; }
-          enviar(false);
+          enviar(false, este);
         }));
         pe.appendChild(avisoDemo());
       }
@@ -1241,26 +1246,40 @@
         corpo.appendChild(el('p', 'montar__ing', 'No site definitivo, aqui abre a tela segura da empresa de pagamento, que recebe o cartão. A pizzaria nunca vê o número. Nesta demonstração não se digita cartão.'));
       }
       pe.appendChild(resumo());
-      pe.appendChild(acao('Simular pagamento aprovado', function () { enviar(true); }));
+      pe.appendChild(acao('Simular pagamento aprovado', function (e) { enviar(true, e.currentTarget); }));
       pe.appendChild(avisoDemo());
       entrar();
     }
 
-    function enviar(pago) {
+    var enviando = false;
+    function enviar(pago, b) {
+      if (enviando) { return; }
       // a casa pode ter tirado algo de venda enquanto a pessoa preenchia
       if (!linhas.length || linhas.some(problema) || !Loja.dados().aceitando) { telaPedido(); return; }
       var ent = ficha.tipo === 'entrega';
       if (ent && !bairroEscolhido()) { telaEntrega(); return; }
-      var p = Loja.receber({
+      var dizia = b.textContent;
+      enviando = true; b.disabled = true; b.textContent = 'Enviando o pedido…';
+      Loja.pedir({
         tipo: ficha.tipo, nome: ficha.nome.trim(), fone: ficha.fone.trim(), obs: ficha.obs.trim(),
         end: ent ? { rua: ficha.rua.trim(), num: ficha.num.trim(), compl: ficha.compl.trim(), bairro: ficha.bairro } : null,
-        linhas: linhas.map(function (l) { return { k: l.item.k, n: l.n, nome: nomeDa(l), det: detalhe(l), secao: l.item.secao, preco: unidade(l), meia: l.meia ? l.meia.k : null }; }),
+        linhas: linhas.map(function (l) { return { k: l.item.k, n: l.n, nome: nomeDa(l), det: detalhe(l), secao: l.item.secao, preco: unidade(l), meia: l.meia ? l.meia.k : null, borda: l.borda ? l.borda.nome : null, sabores: l.sabores || null }; }),
         sub: soma(), frete: frete(), total: soma() + frete(),
         pag: { modo: ficha.modo, pago: pago, troco: ficha.modo === 'dinheiro' ? ficha.troco.trim() : '' }
+      }).then(function (p) {
+        enviando = false;
+        meu = p.id; linhas = []; ficha.obs = ''; anotar(); atualizar();
+        aviso.textContent = 'Pedido ' + p.num + ' feito.';
+        if (aberto) { telaAcompanhar(); }
+      }, function (erro) {
+        enviando = false;
+        if (!document.contains(b)) { aviso.textContent = erro.diz; return; }
+        b.disabled = false; b.textContent = dizia;
+        var velha = pe.querySelector('.soma'), nota = pe.querySelector('.balcao__recusa');
+        if (velha) { velha.replaceWith(resumo()); }
+        if (!nota) { nota = el('p', 'balcao__nota balcao__nota--forte balcao__recusa'); nota.setAttribute('role', 'alert'); pe.insertBefore(nota, b); }
+        nota.textContent = erro.diz;
       });
-      meu = p.id; linhas = []; ficha.obs = ''; anotar(); atualizar();
-      aviso.textContent = 'Pedido ' + p.num + ' feito.';
-      telaAcompanhar();
     }
 
     // tela 6: onde o pedido esta. Muda sozinha quando a casa mexe no painel.

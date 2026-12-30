@@ -8,8 +8,9 @@
    Quem atende faz tres coisas: manda ao forno, marca pronto, diz que saiu.
    Quem diz que entregou e o entregador (entregador.js).
 
-   E demonstracao: ainda NAO tem senha. No site definitivo vira uma pagina com
-   login, porque quem abre muda preco.
+   Na demonstracao (#painel) nao tem senha. No site publicado e uma pagina
+   propria, casa/painel.html, e quem abre a porta e casa/porta.js: so entra
+   atendente e dono, e a aba Equipe e so do dono.
    ========================================================= */
 (function () {
   'use strict';
@@ -154,7 +155,7 @@
   function abaPedidos() {
     var barra = el('div', 'p-barra'), numeros = el('dl', 'p-numeros'), quadro = el('div', 'p-quadro'), fim = el('details', 'p-fim');
     barra.appendChild(numeros);
-    barra.appendChild(botao('p-leve', 'Criar pedido de teste', deTeste));
+    if (!ctx.servidor) { barra.appendChild(botao('p-leve', 'Criar pedido de teste', deTeste)); }
     corpo.appendChild(barra); corpo.appendChild(quadro); corpo.appendChild(fim);
     acertar = function () {
       var hoje = diaDe(Date.now()), doDia = Loja.pedidos().filter(function (p) { return diaDe(p.em) === hoje && p.estado !== 'cancelado'; });
@@ -299,12 +300,14 @@
 
     var sem = bloco('Promoções da semana', 'O preço aparece no cartão do dia, no site. Sem preço, o cartão pede para consultar.');
     [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
-      var t = document.querySelector('.carimbo[data-dia="' + d + '"] .carimbo__titulo'), l = el('div', 'p-dia'), n = el('div');
+      var t = ctx.servidor ? { textContent: ctx.semana[d] || '' } : document.querySelector('.carimbo[data-dia="' + d + '"] .carimbo__titulo'), l = el('div', 'p-dia'), n = el('div');
       n.appendChild(el('b', '', DIAS[d])); n.appendChild(el('span', '', t ? t.textContent : '')); l.appendChild(n);
       var c = campo('Preço (R$)', function () { return emReais(Loja.dados().semana[d]); }, function (v) { var x = centavos(v); Loja.mexer(function (s) { if (x) { s.semana[d] = x; } else { delete s.semana[d]; } }); }, { dica: 'consultar', classe: 'p-campo--deitado' });
       pecas.push(c); l.appendChild(c); sem.appendChild(l);
     });
 
+    corpo.appendChild(grade); acertar = todosAcertam(pecas);
+    if (ctx.servidor) { return; }
     var zera = bloco('Recomeçar a demonstração', 'Apaga os pedidos de teste e volta preços, estoque e entrega ao começo.');
     var z = botao('p-leve', 'Apagar tudo', function () {
       if (z.dataset.certeza) { delete z.dataset.certeza; z.textContent = 'Apagado'; Loja.zerar(); setTimeout(function () { z.textContent = 'Apagar tudo'; }, 2500); return; }
@@ -312,7 +315,68 @@
       setTimeout(function () { if (z.dataset.certeza) { delete z.dataset.certeza; z.textContent = 'Apagar tudo'; } }, 4000);
     });
     zera.appendChild(z);
-    corpo.appendChild(grade); acertar = todosAcertam(pecas);
+  }
+
+  /* ---- equipe: so o dono, so no site publicado ---- */
+  var PAPEL = { dono: 'Dono', atendente: 'Atendente', entregador: 'Motoboy' };
+  function abaEquipe() {
+    acertar = function () {};
+    var grade = el('div', 'p-loja'), s = el('section', 'p-bloco'), lista = el('div', 'p-gente'), diz = el('p', 'p-gente__diz');
+    diz.setAttribute('role', 'status');
+    s.appendChild(el('h2', '', 'Quem tem acesso')); s.appendChild(lista); grade.appendChild(s);
+    function erro(e) { diz.textContent = e.message; diz.classList.add('p-estado--ruim'); }
+    function certo(t) { diz.textContent = t; diz.classList.remove('p-estado--ruim'); }
+    function listar() {
+      return ctx.equipe.lista().then(function (gente) {
+        lista.textContent = '';
+        gente.forEach(function (g) {
+          var l = el('div', 'p-pessoa' + (g.ativo ? '' : ' p-pessoa--fora')), n = el('div');
+          n.appendChild(el('b', '', g.nome)); n.appendChild(el('span', '', PAPEL[g.papel] + ' · ' + g.usuario + (g.ativo ? '' : ' · sem acesso'))); l.appendChild(n);
+          if (g.id !== ctx.eu) {
+            var a = botao('p-leve', g.ativo ? 'Tirar acesso' : 'Devolver acesso', function () {
+              a.disabled = true;
+              ctx.equipe.mandar({ acao: 'ativar', id: g.id, ativo: !g.ativo }).then(function () { certo(g.nome + (g.ativo ? ' não entra mais.' : ' voltou a ter acesso.')); return listar(); }).catch(function (e) { a.disabled = false; erro(e); });
+            });
+            var t = botao('p-leve', 'Trocar senha', function () { nova.hidden = !nova.hidden; if (!nova.hidden) { ns.focus(); } });
+            var nova = el('form', 'p-novo p-novo--senha'), ns = el('input'), nb = el('button', 'p-botao', 'Salvar'); nb.type = 'submit';
+            ns.type = 'text'; ns.autocomplete = 'off'; ns.minLength = 8; ns.required = true; ns.placeholder = 'Senha nova, 8 ou mais'; ns.setAttribute('aria-label', 'Senha nova de ' + g.nome);
+            nova.hidden = true; nova.appendChild(ns); nova.appendChild(nb);
+            nova.addEventListener('submit', function (e) {
+              e.preventDefault(); nb.disabled = true;
+              ctx.equipe.mandar({ acao: 'senha', id: g.id, senha: ns.value }).then(function () { ns.value = ''; nova.hidden = true; certo('Senha de ' + g.nome + ' trocada.'); }).catch(erro).then(function () { nb.disabled = false; });
+            });
+            l.appendChild(t); l.appendChild(a); l.appendChild(nova);
+          } else { l.appendChild(el('span', '', 'você')); }
+          lista.appendChild(l);
+        });
+      }).catch(erro);
+    }
+    var f = el('form', 'p-bloco p-convida'), papel = 'entregador', fs = el('div', 'p-fichas'), cs = {};
+    f.appendChild(el('h2', '', 'Dar acesso a alguém'));
+    fs.setAttribute('role', 'group'); fs.setAttribute('aria-label', 'O que a pessoa faz');
+    ['entregador', 'atendente', 'dono'].forEach(function (p) {
+      var b = botao('p-ficha', PAPEL[p], function () { papel = p; marca(); }); b.dataset.p = p; fs.appendChild(b);
+    });
+    var explica = el('p');
+    function marca() {
+      Array.prototype.forEach.call(fs.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.p === papel)); });
+      explica.textContent = { entregador: 'Entra só na página de entregas: vê o que está na rua e dá baixa.', atendente: 'Entra no painel: pedidos, cozinha, cardápio e loja.', dono: 'Entra no painel e também mexe nesta aba.' }[papel];
+    }
+    f.appendChild(fs); f.appendChild(explica);
+    [['nome', 'Nome', ''], ['usuario', 'Usuário para entrar', 'ex.: joao.moto'], ['senha', 'Senha, 8 letras ou números no mínimo', '']].forEach(function (c) {
+      var l = el('label', 'p-campo'), i = el('input'); l.appendChild(el('span', '', c[1])); i.type = 'text'; i.autocomplete = 'off'; i.required = true; i.placeholder = c[2];
+      if (c[0] === 'usuario') { i.autocapitalize = 'none'; i.spellcheck = false; } if (c[0] === 'senha') { i.minLength = 8; }
+      cs[c[0]] = i; l.appendChild(i); f.appendChild(l);
+    });
+    var vai = el('button', 'p-botao', 'Criar acesso'); vai.type = 'submit'; f.appendChild(vai); f.appendChild(diz);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); vai.disabled = true; certo('Criando…');
+      ctx.equipe.mandar({ acao: 'criar', papel: papel, nome: cs.nome.value, usuario: cs.usuario.value, senha: cs.senha.value }).then(function (r) {
+        certo('Pronto. ' + cs.nome.value.trim() + ' entra com o usuário ' + r.usuario + ' e a senha que você escolheu.');
+        cs.nome.value = cs.usuario.value = cs.senha.value = ''; return listar();
+      }).catch(erro).then(function () { vai.disabled = false; });
+    });
+    marca(); grade.appendChild(f); corpo.appendChild(grade); listar();
   }
 
   /* ---- pedido de teste: itens de verdade, gente inventada ---- */
@@ -359,7 +423,7 @@
   function trocarAba(id) {
     aba = id; corpo.textContent = ''; raiz.scrollTop = 0;
     raiz.querySelectorAll('.p-abas button').forEach(function (b) { if (b.dataset.aba === id) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); } });
-    ({ pedidos: abaPedidos, cozinha: abaCozinha, cardapio: abaCardapio, loja: abaLoja })[id]();
+    ({ pedidos: abaPedidos, cozinha: abaCozinha, cardapio: abaCardapio, loja: abaLoja, equipe: abaEquipe })[id]();
     acertar();
     if (ctx.anima) { gsap.from(corpo.children, { y: 26, opacity: 0, duration: .7, ease: 'expo.out', stagger: .05, clearProps: 'transform,opacity' }); }
   }
@@ -367,7 +431,7 @@
   var topo = {};
   function montar() {
     raiz.textContent = '';
-    raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Painel da casa');
+    if (!ctx.servidor) { raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-label', 'Painel da casa'); }
     var h = el('header', 'p-topo'), f = el('div', 'p-topo__linha');
     var img = new Image(); img.src = 'assets/img/logo.jpg'; img.alt = ''; img.width = img.height = 44; f.appendChild(img);
     topo.titulo = el('h1', '', 'Painel da casa'); topo.titulo.tabIndex = -1; f.appendChild(topo.titulo);
@@ -378,10 +442,10 @@
       if (on && som) { som.resume().then(tocar, function () {}); }
     });
     f.appendChild(topo.som);
-    f.appendChild(botao('p-leve p-leve--claro', 'Voltar ao site', function () { ctx.fechar(); }));
+    f.appendChild(botao('p-leve p-leve--claro', ctx.servidor ? 'Sair' : 'Voltar ao site', function () { ctx.fechar(); }));
     h.appendChild(f);
     var n = el('nav', 'p-abas'); n.setAttribute('aria-label', 'Partes do painel');
-    ABAS.forEach(function (a) { var b = botao('', a[1], function () { trocarAba(a[0]); }); b.dataset.aba = a[0]; n.appendChild(b); if (a[0] === 'pedidos') { topo.novos = el('span', 'p-abas__conta'); b.appendChild(topo.novos); } });
+    ABAS.concat(ctx.equipe ? [['equipe', 'Equipe']] : []).forEach(function (a) { var b = botao('', a[1], function () { trocarAba(a[0]); }); b.dataset.aba = a[0]; n.appendChild(b); if (a[0] === 'pedidos') { topo.novos = el('span', 'p-abas__conta'); b.appendChild(topo.novos); } });
     raiz.appendChild(h); raiz.appendChild(n);
     topo.estado = el('p', 'p-estado'); topo.estado.setAttribute('role', 'status'); raiz.appendChild(topo.estado);
     topo.toque = el('p', 'p-aviso p-aviso--som', 'Toque em qualquer lugar da tela para a campainha poder tocar.'); topo.toque.hidden = true; raiz.appendChild(topo.toque);
@@ -396,8 +460,9 @@
     topo.aceita.acertar();
     var n = em('novo').length; topo.novos.textContent = n; topo.novos.hidden = !n;
     topo.estado.textContent = Loja.falhou() ? 'A última mudança não foi salva. Confira a internet e tente de novo.'
-      : 'Demonstração, ainda sem senha. ' + (Loja.sincroniza() ? 'O que muda aqui aparece no site em qualquer aparelho com esta prévia aberta.' : 'O que muda aqui vale só para este aparelho.');
-    topo.estado.classList.toggle('p-estado--ruim', Loja.falhou());
+      : Loja.semSinal() ? 'Sem conexão: pedido novo não aparece aqui agora. Confira a internet.'
+      : ctx.servidor ? (Loja.teste() ? 'Em teste: Pix e cartão pelo site são simulados e não entram na conta da casa.' : '') : 'Demonstração, ainda sem senha. ' + (Loja.sincroniza() ? 'O que muda aqui aparece no site em qualquer aparelho com esta prévia aberta.' : 'O que muda aqui vale só para este aparelho.');
+    topo.estado.classList.toggle('p-estado--ruim', Loja.falhou() || Loja.semSinal());
     acertar();
     if (chegou) {
       tocar();

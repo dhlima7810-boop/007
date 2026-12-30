@@ -13,6 +13,11 @@
    gravarPedido, apagarPedido } — e o que a previa faz
    (ferramentas/previa_banco.js), e e por ai que entra o servidor do site
    definitivo. O resto do codigo nao muda.
+
+   Com window.__pizzaMiaServidor (o site publicado) quem manda e o banco: nada
+   de loja nem de pedido fica no aparelho, e o pedido so existe depois que o
+   banco responde. Ali quem escreve e assets/js/banco.js, no site, e
+   casa/porta.js, no painel e na tela do entregador.
    ========================================================= */
 (function () {
   'use strict';
@@ -48,14 +53,16 @@
     fim: 'Entregue', cancelado: 'Cancelado'
   };
 
+  var servidor = !!window.__pizzaMiaServidor;
   function copia(o) { return JSON.parse(JSON.stringify(o)); }
   function ler(g, vazio) {
+    if (servidor) { return vazio; }
     try { return JSON.parse(localStorage.getItem(g)) || vazio; } catch (erro) { return vazio; }
   }
-  function guardar(g, v) { try { localStorage.setItem(g, JSON.stringify(v)); } catch (erro) {} }
+  function guardar(g, v) { if (servidor) { return; } try { localStorage.setItem(g, JSON.stringify(v)); } catch (erro) {} }
 
   var dita = ler(GAVETA_LOJA, {}), pedidos = ler(GAVETA_PEDIDOS, {});
-  var ouvintes = [], banco = null, nascidos = {}, falhou = false;
+  var ouvintes = [], banco = null, nascidos = {}, falhou = false, semSinal = false;
 
   function completa(c) {
     var r = copia(PADRAO);
@@ -71,6 +78,7 @@
   function mandar(promessa) { promessa.then(gravou, erroDeBanco); }
 
   function mexer(faz) {
+    if (servidor && !banco) { erroDeBanco(); return; }
     var c = copia(loja); faz(c); loja = c;
     if (banco) { mandar(banco.gravarLoja(copia(c))); } else { guardar(GAVETA_LOJA, c); }
     avisar();
@@ -101,8 +109,8 @@
             if (antes[id] && !pedidos[id]) { pedidos[id] = antes[id]; mandar(b.gravarPedido(copia(antes[id]))); }
           });
         }
-        avisar();
-      }, erroDeBanco);
+        semSinal = false; avisar();
+      }, servidor ? function () { semSinal = true; avisar(); } : erroDeBanco);
     }).catch(function () {});
   }
 
@@ -110,6 +118,7 @@
     return Object.keys(pedidos).map(function (k) { return pedidos[k]; }).sort(function (a, b) { return a.em - b.em; });
   }
   function mexerEstoque(p, sinal) {
+    if (servidor) { return; }      // o banco ja descontou
     var toca = p.linhas.some(function (l) { return typeof loja.estoque[l.k] === 'number'; });
     if (!toca) { return; }
     mexer(function (c) {
@@ -126,6 +135,10 @@
     aoMudar: function (f) { ouvintes.push(f); },
     sincroniza: function () { return !!banco; },
     falhou: function () { return falhou; },
+    semSinal: function () { return semSinal; },
+    servidor: servidor,
+    // Pix e cartao de mentira: sempre na demonstracao, e no site ate a casa ligar a cobranca
+    teste: function () { return !servidor || window.__pizzaMiaServidor.teste !== false; },
 
     // item: { k, base, ings }
     preco: function (it) {
@@ -149,11 +162,19 @@
       porPedido(p); mexerEstoque(p, -1);
       return p;
     },
+    // devolve uma promessa: no site publicado, so vale depois do sim do banco
+    pedir: function (p) {
+      if (!servidor) { return Promise.resolve(window.Loja.receber(p)); }
+      return window.__pizzaMiaBanco.then(function (b) { return b.pedir(p); }).then(function (feito) {
+        pedidos[feito.id] = feito; avisar(); return feito;
+      });
+    },
     passos: function (p) { return PASSOS[p.tipo]; },
     proximo: function (p) { var s = PASSOS[p.tipo]; return s[s.indexOf(p.estado) + 1] || null; },
     andar: function (id, para) {
       var p = pedidos[id]; if (!p || p.estado === para) { return; }
       p = copia(p); p.estado = para; p.horas[para] = Date.now();
+      if (servidor) { if (banco) { pedidos[id] = p; mandar(banco.andar(id, para)); avisar(); } else { erroDeBanco(); } return; }
       porPedido(p);
       if (para === 'cancelado') { mexerEstoque(p, 1); }
     },

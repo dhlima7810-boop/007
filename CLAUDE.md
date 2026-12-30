@@ -371,9 +371,15 @@ aparece de uma vez. São conforto, nunca suporte.
 
 Pedido do Dheryck, para mostrar ao dono: escolher, dizer quantos, dizer onde
 recebe, pagar e acompanhar; e do outro lado um painel onde a casa vê o pedido e
-mexe em preço. É **demonstração de ponta a ponta**: nada é cobrado e nenhum
-pedido chega à pizzaria. As telas dizem isso. **Não tire esse aviso** enquanto
-não houver envio e cobrança de verdade.
+mexe em preço. Existem **duas versões do mesmo código**:
+
+- **A demonstração** (`ferramentas/previa.py`), que se mostra ao dono: nada é
+  cobrado e nenhum pedido chega à pizzaria.
+- **A que vai para o ar** (`ferramentas/publicar.py`), ligada ao Supabase: o
+  pedido chega ao painel de verdade, e o pagamento pelo site ainda é simulado.
+
+As telas dizem qual das duas é. **Não tire esse aviso** enquanto não houver
+cobrança de verdade.
 
 - Mora na §5d do `main.js`, **antes** do portão do `anima`: funciona sem GSAP.
   Seis telas no mesmo painel: montar, carrinho, entrega, pagar, simular,
@@ -421,13 +427,32 @@ ao dono: ele põe o `casa/casa.js` no `index.html` e grava o site puro em
 `cliente.html`. O `main.js` só oferece o encaixe `window.__pizzaMiaSite` e o
 evento `pizzamia:pedido`.
 
+### No ar: três endereços e o banco
+
+`pizzamia.com.br` (cliente), `painel.pizzamia.com.br` (atendente e dono) e
+`entrega.pizzamia.com.br` (motoboy). São `casa/painel.html` e
+`casa/entrega.html`, com login em `casa/porta.js`. O dono tem a mais a aba
+Equipe, onde cria e tira acessos (`supabase/functions/equipe`).
+
+- **Quem protege é o banco, não a tela** (`supabase/migrations`). Ninguém
+  escreve em tabela: só pelas funções, e cada uma confere quem chamou. O motoboy
+  só lê o que está na rua e só consegue dizer "entregue".
+- **O servidor refaz a conta** a partir da tabela `cardapio`, gerada do HTML por
+  `ferramentas/cardapio_sql.js`. Total diferente do que a pessoa viu: o pedido
+  volta com "um preço mudou". Mexeu em nome ou preço no HTML, regere e aplique.
+- `Loja.servidor` separa as duas versões no código. Ali pedido só existe depois
+  do sim do banco; nunca grave um de reserva no aparelho, porque a pessoa
+  acharia que pediu.
+- `loja.teste` no banco liga o pagamento simulado e desliga a trava do horário.
+- O painel é avisado na hora pelo Realtime e ainda olha a cada 15s, caso caia.
+- A chave em `assets/js/servidor.js` é a pública. A secreta nunca entra aqui.
+
 A campainha vem ligada, mas navegador nenhum toca som antes de um toque na
 página; por isso o aviso no alto do painel até alguém tocar na tela.
 
 ### O painel da pizzaria
 
-Pedidos, Cozinha, Cardápio e Loja. **Não tem senha**: é demonstração. No site
-definitivo as duas telas viram páginas com login, porque quem abre muda preço.
+Pedidos, Cozinha, Cardápio e Loja. Na demonstração não tem senha; no ar, tem.
 
 "Acabou o palmito" tira de venda tudo que leva palmito: o ingrediente vem do
 mesmo leitor que monta a pizza. Mussarela não está na lista, porque ela é base e
@@ -440,11 +465,8 @@ dentro; por isso as abas Cardápio e Loja se **acertam**, não se refazem.
 
 No aparelho (`localStorage`), e entre abas pelo evento `storage`. Na prévia
 privada, `previa_banco.js` liga a `Loja` ao banco da prévia, e o pedido feito no
-celular aparece no painel do computador. O servidor do site definitivo entra
-pelo mesmo encaixe, `window.__pizzaMiaBanco`. **Mas preço e total terão de ser
-recalculados no servidor**: hoje quem soma é o navegador do cliente.
-
-Passou a enviar pedido de verdade, atualize `privacidade.html` antes.
+celular aparece no painel do computador. O site no ar usa o Supabase, pelo mesmo
+encaixe, `window.__pizzaMiaBanco`.
 
 ## Palavra do tamanho da tela: no celular o tamanho é medido
 
@@ -696,7 +718,9 @@ assets/css/style.css  estilos
 assets/js/pizza.js    o montador de pizzas (sem dependências)
 assets/js/loja.js     o que está à venda e os pedidos
 assets/js/main.js     Lenis + GSAP + ScrollTrigger, e o pedido
-casa/                 painel e entregador (não vai para a internet)
+assets/js/banco.js    o site do cliente ligado ao banco (só no ar)
+casa/                 painel e entregador (nunca junto com o site)
+supabase/             o banco: tabelas, regras e a função da equipe
 assets/img/           fotos da casa
 assets/img/pizza/     bases, ingredientes, queijo, letreiro
 assets/img/seq/       a pizza do palco, quadro a quadro, por sabor
