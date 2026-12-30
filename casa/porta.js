@@ -116,11 +116,11 @@
     var b = el('button', 'p-botao', 'Entrar'); b.type = 'submit'; f.appendChild(b); erro.setAttribute('role', 'alert'); f.appendChild(erro);
     f.addEventListener('submit', function (e) {
       e.preventDefault(); b.disabled = true; erro.textContent = '';
-      var u = cs[0].value.trim().toLowerCase();
-      sb.auth.signInWithPassword({ email: u.indexOf('@') < 0 ? arruma(u) + DOMINIO : u, password: cs[1].value }).then(function (r) {
+      var u = cs[0].value.trim().toLowerCase(); if (u.indexOf('@') < 0) { u = arruma(u); }
+      sb.auth.signInWithPassword({ email: u.indexOf('@') < 0 ? u + DOMINIO : u, password: cs[1].value }).then(function (r) {
         if (r.error) {
           b.disabled = false;
-          erro.textContent = r.error.status === 400 ? 'Usuário ou senha não conferem.' : r.error.status === 429 ? 'Muitas tentativas. Espere um minuto.' : 'Sem resposta. Confira a internet e tente de novo.';
+          erro.textContent = r.error.status === 400 ? 'Usuário ou senha não conferem. Você tentou entrar como ' + u + '.' : r.error.status === 429 ? 'Muitas tentativas. Espere um minuto.' : 'Sem resposta. Confira a internet e tente de novo.';
           return;
         }
         entrar();
