@@ -146,6 +146,47 @@
   }
 
   /* =======================================================
+     3c. O mapa
+
+     A placa com o endereco ja esta na pagina e nao depende de ninguem. O mapa
+     do Google entra por cima dela so quando chega; se a rede cair ou se quem
+     mostra a pagina proibir quadros de fora (e o caso da previa), a placa
+     fica e ninguem ve erro.
+     ======================================================= */
+  (function mapa() {
+    var caixa = document.getElementById('mapa');
+    if (!caixa || !('IntersectionObserver' in window)) { return; }
+    var r = navigator.connection || {}, quadro = null;
+    if (r.saveData || /2g/.test(r.effectiveType || '')) { return; }
+    function tirar() { if (quadro) { quadro.remove(); quadro = null; } }
+    document.addEventListener('securitypolicyviolation', function (e) {
+      if (/^(frame|child|default)-src/.test(e.effectiveDirective || e.violatedDirective)) { tirar(); }
+    });
+    var o = new IntersectionObserver(function (v) {
+      if (!v[0].isIntersecting) { return; }
+      o.disconnect();
+      if (navigator.onLine === false) { return; }
+      quadro = document.createElement('iframe');
+      quadro.title = 'Mapa com a localização da Pizza Mia';
+      quadro.referrerPolicy = 'no-referrer-when-downgrade';
+      quadro.src = caixa.dataset.mapa;
+      var q = quadro;
+      // o aviso de bloqueio pode chegar junto com o load: espera um instante
+      quadro.addEventListener('load', function () { setTimeout(function () { if (quadro === q) { caixa.classList.add('com-mapa'); } }, 300); });
+      caixa.insertBefore(quadro, caixa.firstChild);
+    }, { rootMargin: '300px' });
+    o.observe(caixa);
+  })();
+  var copiar = document.getElementById('copiarEndereco');
+  if (copiar) {
+    copiar.addEventListener('click', function () {
+      var diz = document.getElementById('copiouEndereco'), texto = 'Av. Emilio Ribas, 3175, Vila Galvão, Guarulhos, SP';
+      function foi(ok) { diz.textContent = ok ? 'Endereço copiado.' : texto; }
+      try { navigator.clipboard.writeText(texto).then(function () { foi(true); }, function () { foi(false); }); } catch (erro) { foi(false); }
+    });
+  }
+
+  /* =======================================================
      4. Lightbox das fotos
      ======================================================= */
   var lightbox = document.getElementById('lightbox');
@@ -222,7 +263,7 @@
      unico lugar onde eles existem. Funciona sem GSAP: a pizza so
      aparece pronta em vez de montada peca por peca.
      ======================================================= */
-  var sabores = [];
+  var sabores = [], fornoPreco = function () {};
   document.querySelectorAll('.secao-card[data-secao="salgadas"] .ticket__item, .secao-card[data-secao="doces"] .ticket__item')
     .forEach(function (li) {
       var ing = li.querySelector('.ticket__ing');
@@ -346,7 +387,7 @@
       nome.textContent = s.nome;
       nome.style.setProperty('--letras', Math.max.apply(null, s.nome.split(' ').map(function (w) { return w.length; })));
       ing.textContent = s.ing || s.nome;
-      preco.textContent = s.preco;
+      fornoPreco();
       var fichas = PizzaMia.montar(s.nome, s.ing).ingredientes.slice();
       COBERTURA.forEach(function (c) { if (c[0].test(s.ing) && fichas.indexOf(c[1]) < 0) { fichas.push(c[1]); } });
       soltos.textContent = '';
@@ -362,6 +403,14 @@
         gsap.from(soltos.children, { y: -40, rotation: -50, opacity: 0, duration: .9, ease: 'expo.out', stagger: .07 });
       }
     }
+    // o painel da casa muda preco e tira sabor de venda com a pagina aberta
+    fornoPreco = function () {
+      sabores.forEach(function (s) { s.botao.classList.toggle('esteira__sabor--fora', !!s.fora); });
+      if (atual < 0) { return; }
+      var s = sabores[atual], b = document.getElementById('fornoPedir');
+      preco.textContent = s.fora ? 'Esgotado hoje' : s.preco;
+      b.disabled = !!s.fora;
+    };
     function rotular() {
       var s = sabores[atual];
       telas[1].setAttribute('aria-label', 'Pizza ' + s.nome + (s.ing ? ': ' + s.ing : ''));
@@ -475,7 +524,7 @@
      Entra antes do livro ser paginado, e vale tambem sem GSAP.
      ======================================================= */
   var AVULSOS = 'assets/img/pizza/f-';
-  function recorte(n) { return (window.__embutidos || {})[AVULSOS + n + '.webp'] || AVULSOS + n + '.webp'; }
+  function recorte(n) { return AVULSOS + n + '.webp'; }
   // esfihas cujo nome nao basta para saber o que vai em cima
   var ESFIHA = {
     'Mussarela': 'mussarela', 'Atum': 'atum', 'Catupiry': 'catupiry', 'Calabresa': 'calabresa moída',
@@ -540,13 +589,29 @@
     } else { pintarFila(); }
   })();
 
+  // o couro da capa so desce quando a secao se aproxima
+  (function vestir() {
+    var livro = document.getElementById('livro');
+    if (!livro) { return; }
+    if (!('IntersectionObserver' in window)) { livro.classList.add('vestido'); return; }
+    var o = new IntersectionObserver(function (v) {
+      if (v[0].isIntersecting) { o.disconnect(); livro.classList.add('vestido'); }
+    }, { rootMargin: '2000px 0px' });
+    o.observe(livro);
+  })();
+
   /* =======================================================
-     5d. O carrinho
+     5d. O carrinho e o pedido
 
      Nome e preco saem dos <li> do cardapio, como no forno. O `+` de cada
      item abre o balcao, que e o painel: ali se diz quantos, e na pizza
-     tambem a outra metade e a borda. Tudo mora na memoria desta aba: nada
-     e enviado, nada e guardado, nada e cobrado, e o carrinho diz isso.
+     tambem a outra metade e a borda. Dali em diante: entrega ou retirada,
+     pagamento e o acompanhamento.
+
+     Preco, promocao e esgotado vem de `Loja` (loja.js), que o painel da casa
+     mexe. O pagamento e SIMULADO: nao ha campo de cartao em lugar nenhum, o
+     codigo do Pix nao cobra e nenhum pedido chega a pizzaria. As telas dizem
+     isso, e o aviso so sai quando for de verdade.
 
      Vem antes do portao do `anima`: funciona sem GSAP, so que parado.
 
@@ -556,17 +621,18 @@
      ======================================================= */
   (function pedido() {
     var balcao = document.getElementById('balcao'), cardapio = document.getElementById('cardapio');
-    if (!balcao || !cardapio) { return; }
+    if (!balcao || !cardapio || !window.Loja) { return; }
+    var Loja = window.Loja;
     var folha = document.getElementById('balcaoFolha'), titulo = document.getElementById('balcaoTitulo');
     var corpo = document.getElementById('balcaoCorpo'), pe = document.getElementById('balcaoPe');
     var voltar = document.getElementById('balcaoVoltar'), fechar = document.getElementById('balcaoFechar');
     var pilula = document.getElementById('pedidoPilula'), aviso = document.getElementById('pedidoAviso');
     var ligar = document.querySelector('.ligar-fixo');
-    var linhas = [], deOnde = null, aberto = false, naHistoria = false, volta = null;
+    var linhas = [], meu = null, deOnde = null, aberto = false, naHistoria = false, volta = null, calado = false;
 
     /* ---- o cardapio em dados ---- */
     function centavos(t) { return parseInt(t.replace(/\D/g, ''), 10); }
-    function reais(c) { return 'R$\u00a0' + Math.floor(c / 100).toLocaleString('pt-BR') + ',' + ('0' + c % 100).slice(-2); }
+    var reais = Loja.reais;
     function lista(t) { return t.split(/, | ou /).map(function (x) { return x.trim(); }); }
     function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -576,23 +642,28 @@
         li: li, secao: li.closest('.secao-card').dataset.secao,
         nome: li.querySelector('.ticket__nome').textContent.trim(),
         ing: ing ? ing.textContent.trim() : '',
-        preco: centavos(li.querySelector('.ticket__preco').textContent)
+        etiqueta: li.querySelector('.ticket__preco')
       };
+      it.k = it.secao + ':' + it.nome;
+      it.base = it.preco = centavos(it.etiqueta.textContent);
       it.aberto = it.ing === 'a partir de';
       it.pizza = it.secao === 'salgadas' || it.secao === 'doces';
+      // o que leva, para sair de venda quando o ingrediente acaba
+      var r = receita(it.secao, it.nome, it.ing);
+      it.ings = r.nome && window.PizzaMia ? PizzaMia.montar(r.nome, r.ing, r.esfiha).ingredientes : [];
       return it;
     });
     function da(secao) { return itens.filter(function (i) { return i.secao === secao; }); }
     var bordas = [];
     da('bordas').forEach(function (b) {
-      lista(b.nome.replace(/^Borda de /, '')).forEach(function (n) { bordas.push({ nome: n, preco: b.preco }); });
+      lista(b.nome.replace(/^Borda de /, '')).forEach(function (n) { bordas.push({ nome: n, preco: b.preco, it: b }); });
     });
     var esfihas = da('esfihas');
     var simples = esfihas.slice(0, esfihas.findIndex(function (e) { return /sabores/.test(e.nome); }));
     // o que se escolhe antes de pedir: { quantos, entre }
     itens.forEach(function (it) {
       var n = /^(\d) sabores/.exec(it.nome), duas = /^(.+) ou (\S+)( .+)$/.exec(it.nome);
-      if (n) { it.escolha = { quantos: +n[1], entre: simples.map(function (e) { return e.nome; }) }; }
+      if (n) { it.escolha = { quantos: +n[1], entre: simples.map(function (e) { return e.nome; }), itens: simples }; }
       else if (it.secao === 'bebidas' && duas) { it.escolha = { quantos: 1, entre: [duas[1], duas[2]] }; it.tamanho = duas[3]; }
       else if (it.secao === 'esfihas' && / ou /.test(it.ing)) { it.escolha = { quantos: 1, entre: lista(it.ing).map(maiuscula) }; }
     });
@@ -696,6 +767,14 @@
     }
     function chave(l) { return [nomeDa(l), detalhe(l), l.item.secao].join('|'); }
 
+    // quantos deste item ja estao no carrinho, para nao passar do estoque
+    function noCarrinho(it) { return linhas.reduce(function (t, l) { return t + (l.item === it ? l.n : 0); }, 0); }
+    function problema(l) {
+      if (Loja.fora(l.item) || (l.meia && Loja.fora(l.meia)) || (l.borda && Loja.fora(l.borda.it))) { return 'Acabou agora há pouco. Tire do carrinho para continuar.'; }
+      var r = Loja.restam(l.item);
+      return noCarrinho(l.item) > r ? (r === 1 ? 'Só resta 1.' : 'Só restam ' + r + '.') : '';
+    }
+
     function somar(l) {
       var igual = linhas.find(function (x) { return chave(x) === chave(l); });
       if (igual) { igual.n += l.n; } else { linhas.push(l); }
@@ -706,9 +785,16 @@
       var n = quantos(), nova = pilula.hidden && n > 0;
       document.getElementById('pedidoConta').textContent = n;
       document.getElementById('pedidoSoma').textContent = reais(soma());
-      pilula.setAttribute('aria-label', 'Ver carrinho: ' + n + (n === 1 ? ' item, ' : ' itens, ') + totalTexto());
-      pilula.hidden = !n;
-      if (ligar) { ligar.classList.toggle('com-carrinho', n > 0); }
+      // carrinho vazio e pedido andando: a pilula acompanha o pedido
+      var p = !n && meu && Loja.pedido(meu);
+      pilula.classList.toggle('pedido-pilula--anda', !!p);
+      pilula.querySelector('span:not(.pedido-pilula__conta)').textContent = p ? 'Pedido ' + p.num : 'Carrinho';
+      if (p) { document.getElementById('pedidoSoma').textContent = Loja.dito(p.estado, p.tipo); }
+      pilula.setAttribute('aria-label', p ? 'Ver pedido ' + p.num + ': ' + Loja.dito(p.estado, p.tipo)
+        : 'Ver carrinho: ' + n + (n === 1 ? ' item, ' : ' itens, ') + totalTexto());
+      pilula.hidden = !n && !p;
+      if (ligar) { ligar.classList.toggle('com-carrinho', !pilula.hidden); }
+      lembrar();
       if (nova && anima) { gsap.fromTo(pilula, { y: 110 }, { y: 0, duration: .9, ease: 'expo.out', clearProps: 'transform' }); }
       itens.forEach(function (it) {
         if (!it.conta) { return; }
@@ -744,6 +830,7 @@
       corpo.textContent = ''; pe.textContent = ''; corpo.scrollTop = 0;
     }
     function entrar() {
+      if (calado) { return; }
       if (!aberto) { abrir(); } else { titulo.focus({ preventScroll: true }); }
       if (anima) {
         gsap.from(corpo.children, { y: 34, opacity: 0, duration: .8, ease: 'expo.out', stagger: .06, clearProps: 'transform,opacity' });
@@ -789,7 +876,7 @@
     balcao.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { sair(); return; }
       if (e.key !== 'Tab') { return; }
-      var f = Array.prototype.filter.call(balcao.querySelectorAll('button,a[href],input,textarea'), function (x) { return x.offsetParent; });
+      var f = Array.prototype.filter.call(balcao.querySelectorAll('button:not(:disabled),a[href],input,select,textarea'), function (x) { return x.offsetParent; });
       var i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
       else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
@@ -804,13 +891,16 @@
         pe.textContent = '';
         var falta = l.sabores ? it.escolha.quantos - l.sabores.length : 0;
         if (l.querMeia && !l.meia) { falta = 1; }
-        pe.appendChild(passos(l.n, function (k) { l.n = Math.max(1, l.n + k); botao(); pe.querySelectorAll('.passos__b')[k < 0 ? 0 : 1].focus(); }, it.nome));
+        var cabe = Loja.restam(it) - noCarrinho(it);
+        pe.appendChild(passos(l.n, function (k) { l.n = Math.max(1, Math.min(Math.max(1, cabe), l.n + k)); botao(); pe.querySelectorAll('.passos__b')[k < 0 ? 0 : 1].focus(); }, it.nome));
         var b = acao(falta ? (l.querMeia ? 'Escolha a outra metade' : 'Escolha mais ' + falta) : 'Adicionar', function () {
           var novo = { item: it, n: l.n, meia: l.meia, borda: l.borda, sabores: l.sabores && l.sabores.slice() };
           somar(novo); sair(); voar(quadro || corpo.querySelector('.retrato'), it, l.meia);
         }, falta ? '' : reais(unidade(l) * l.n));
-        b.disabled = !!falta;
+        b.disabled = !!falta || cabe < 1;
         pe.appendChild(b);
+        if (cabe < 1) { pe.appendChild(el('p', 'balcao__nota', 'O que resta deste item já está no seu carrinho.')); }
+        else if (cabe < 10) { pe.appendChild(el('p', 'balcao__nota', cabe === 1 ? 'Só resta 1.' : 'Só restam ' + cabe + '.')); }
       }
 
       if (it.pizza && window.PizzaMia) {
@@ -850,7 +940,7 @@
         var limpo = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
         var listar = function (q) {
           achados.textContent = '';
-          da(it.secao).filter(function (s) { return s !== it && limpo(s.nome + ' ' + s.ing).indexOf(limpo(q)) >= 0; }).forEach(function (s) {
+          da(it.secao).filter(function (s) { return s !== it && !Loja.fora(s) && limpo(s.nome + ' ' + s.ing).indexOf(limpo(q)) >= 0; }).forEach(function (s) {
             var b = el('button', 'outra__sabor');
             b.appendChild(el('b', '', s.nome)); b.appendChild(el('span', '', reais(s.preco)));
             b.setAttribute('aria-pressed', String(l.meia === s));
@@ -868,7 +958,7 @@
 
         corpo.appendChild(el('p', 'campo__rotulo', 'Borda'));
         var SEM = { nome: 'Sem borda' };
-        corpo.appendChild(fichas('Borda', [SEM].concat(bordas), SEM, function (o) { l.borda = o === SEM ? null : o; botao(); }));
+        corpo.appendChild(fichas('Borda', [SEM].concat(bordas.filter(function (b) { return !Loja.fora(b.it); })), SEM, function (o) { l.borda = o === SEM ? null : o; botao(); }));
       } else {
         var foto = retrato(it, null, 420); foto.classList.add('retrato--grande'); corpo.appendChild(foto);
         if (it.ing && !it.aberto && !it.escolha) { corpo.appendChild(el('p', 'montar__ing', maiuscula(it.ing))); }
@@ -878,7 +968,8 @@
         var Q = it.escolha.quantos;
         corpo.appendChild(el('p', 'montar__ing', Q === 1 ? 'Escolha um.' : 'Escolha ' + Q + ' sabores.'));
         var g = el('div', 'escolhas'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Opções');
-        it.escolha.entre.forEach(function (n) {
+        it.escolha.entre.forEach(function (n, i) {
+          if (it.escolha.itens && Loja.fora(it.escolha.itens[i])) { return; }
           var b = el('button', 'ficha', n); b.setAttribute('aria-pressed', 'false');
           b.addEventListener('click', function () {
             var i = l.sabores.indexOf(n);
@@ -896,6 +987,7 @@
     // tela 2: o que ja tem
     function telaPedido() {
       tela('carrinho', 'Seu carrinho');
+      if (!linhas.length && meu && Loja.pedido(meu)) { telaAcompanhar(); return; }
       if (!linhas.length) {
         corpo.appendChild(el('p', 'balcao__vazio', 'Ainda não tem nada aqui. Abra o cardápio e toque no + do que quiser.'));
         pe.appendChild(acao('Voltar ao cardápio', function () { sair(); }));
@@ -905,10 +997,11 @@
       function conta() {
         pe.textContent = '';
         var t = el('p', 'balcao__total', 'Total'); t.appendChild(el('strong', '', totalTexto())); pe.appendChild(t);
-        // enviar e pagar ficam para depois da conversa com a casa: por enquanto
-        // o carrinho termina aqui, e diz isso
-        pe.appendChild(el('p', 'balcao__nota', 'Demonstração: o carrinho ainda não envia o pedido. Para pedir agora, ligue.'));
-        var tel = el('a', 'botao botao--acento balcao__acao', 'Ligar (11) 2452-8022'); tel.href = 'tel:+551124528022'; pe.appendChild(tel);
+        var parado = !Loja.dados().aceitando, ruim = linhas.some(problema), falta = minimoFalta();
+        if (parado) { pe.appendChild(el('p', 'balcao__nota balcao__nota--forte', 'A casa pausou os pedidos pelo site por alguns minutos. Se tiver pressa, ligue (11) 2452-8022.')); }
+        var b = acao('Continuar', function () { telaEntrega(); }); b.disabled = parado || ruim; pe.appendChild(b);
+        if (falta > 0) { pe.appendChild(el('p', 'balcao__nota', 'Para entregar, faltam ' + reais(falta) + '. Para retirar, não tem mínimo.')); }
+        pe.appendChild(avisoDemo());
       }
       function por(l) {
         var li = el('li', 'pedido__linha'), txt = el('div', 'pedido__txt'), preco = el('span', 'pedido__preco');
@@ -916,11 +1009,13 @@
         li.appendChild(retrato(l.item, l.meia));
         txt.appendChild(el('b', '', nomeDa(l)));
         if (detalhe(l)) { txt.appendChild(el('span', '', detalhe(l))); }
+        var mal = problema(l); if (mal) { txt.appendChild(el('em', 'pedido__ruim', mal)); }
         li.appendChild(txt); valor(); li.appendChild(preco);
         li.appendChild(passos(l.n, function (k, v) {
+          if (k > 0 && noCarrinho(l.item) >= Loja.restam(l.item)) { aviso.textContent = 'Não tem mais ' + nomeDa(l) + '.'; return; }
           l.n += k; v.textContent = l.n;
           if (l.n < 1) { linhas.splice(linhas.indexOf(l), 1); atualizar(); if (linhas.length) { li.remove(); conta(); titulo.focus({ preventScroll: true }); } else { telaPedido(); } return; }
-          valor(); atualizar(); conta();
+          valor(); atualizar(); if (mal && !problema(l)) { telaPedido(); return; } conta();
         }, nomeDa(l)));
         ol.appendChild(li);
       }
@@ -931,10 +1026,12 @@
       corpo.appendChild(el('p', 'campo__rotulo', 'Para beber'));
       var beber = el('div', 'beber'); beber.setAttribute('role', 'group'); beber.setAttribute('aria-label', 'Bebidas');
       da('bebidas').forEach(function (it) {
+        if (Loja.fora(it)) { return; }
         var b = el('button', 'beber__item');
         b.appendChild(retrato(it)); b.appendChild(el('b', '', it.nome)); b.appendChild(el('span', '', (it.aberto ? 'a partir de ' : '') + reais(it.preco)));
         b.addEventListener('click', function () {
           if (it.escolha) { telaMontar(it, telaPedido); return; }
+          if (noCarrinho(it) >= Loja.restam(it)) { return; }
           var lado = beber.scrollLeft, alto = corpo.scrollTop;
           somar({ item: it, n: 1 });
           ol.textContent = ''; linhas.forEach(por); conta();
@@ -950,6 +1047,290 @@
       conta(); entrar();
     }
 
+    /* ---- daqui para baixo, fechar o pedido ----
+       `ficha` e o que a pessoa escreveu. Fica so nesta aba. */
+    var ficha = { tipo: 'entrega', nome: '', fone: '', rua: '', num: '', compl: '', bairro: '', obs: '', modo: 'pix', troco: '' };
+    try { Object.assign(ficha, JSON.parse(sessionStorage.getItem('pizzamia.ficha')) || {}); } catch (erro) {}
+    function anotar() { try { sessionStorage.setItem('pizzamia.ficha', JSON.stringify(ficha)); } catch (erro) {} }
+
+    function avisoDemo() { return el('p', 'balcao__nota balcao__demo', 'Demonstração: nada é cobrado e nenhum pedido chega à pizzaria.'); }
+    function entregaDaCasa() { return Loja.dados().entrega; }
+    function minimoFalta() { return entregaDaCasa().minimo - soma(); }
+    function bairroEscolhido() { return entregaDaCasa().bairros.find(function (b) { return b.nome === ficha.bairro; }); }
+    function frete() { var b = ficha.tipo === 'entrega' && bairroEscolhido(); return b ? b.taxa : 0; }
+    function minutosDe(tipo) { return tipo === 'entrega' ? entregaDaCasa().tempoEntrega : entregaDaCasa().tempoRetirada; }
+
+    function campo(id, rotulo, dica, tipo) {
+      var d = el('div', 'campo'), r = el('label', 'campo__rotulo', rotulo), i = el(tipo === 'area' ? 'textarea' : 'input', 'campo__caixa');
+      i.id = 'ficha-' + id; r.htmlFor = i.id;
+      if (tipo === 'area') { i.rows = 2; } else { i.type = tipo || 'text'; }
+      i.value = ficha[id]; i.autocomplete = 'off';
+      if (dica) { i.placeholder = dica; }
+      i.addEventListener('input', function () { ficha[id] = i.value; anotar(); acusar(i, ''); });
+      d.appendChild(r); d.appendChild(i);
+      return d;
+    }
+    function acusar(i, texto) {
+      var e = i.parentNode.querySelector('.campo__erro');
+      if (!texto) { if (e) { e.remove(); } i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); return; }
+      if (!e) { e = el('p', 'campo__erro'); e.id = i.id + '-erro'; i.parentNode.appendChild(e); }
+      e.textContent = texto; i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', e.id);
+    }
+    function resumo(cobra) {
+      var d = el('dl', 'soma');
+      function linha(a, b, forte) { var l = el('div', forte ? 'soma__total' : ''); l.appendChild(el('dt', '', a)); l.appendChild(el('dd', '', b)); d.appendChild(l); }
+      linha('Itens', reais(soma()));
+      if (ficha.tipo === 'entrega') { linha('Entrega', bairroEscolhido() ? reais(frete()) : 'escolha o bairro'); }
+      else { linha('Retirada', 'sem taxa'); }
+      linha('Total', (linhas.some(function (l) { return l.item.aberto; }) ? 'a partir de ' : '') + reais(soma() + frete()), true);
+      return d;
+    }
+
+    // tela 3: entrega ou retirada
+    function telaEntrega(focar) {
+      tela('entrega', 'Como você recebe?', telaPedido);
+      var E = { nome: 'Entrega' }, R = { nome: 'Retirar na loja' };
+      corpo.appendChild(fichas('Entrega ou retirada', [E, R], ficha.tipo === 'entrega' ? E : R, function (o) {
+        ficha.tipo = o === E ? 'entrega' : 'retirada'; anotar(); arrumar();
+      }));
+      var tempo = el('p', 'balcao__tempo'); corpo.appendChild(tempo);
+
+      var onde = el('div', 'onde');
+      var db = el('div', 'campo'), rb = el('label', 'campo__rotulo', 'Bairro'), sb = el('select', 'campo__caixa');
+      sb.id = 'ficha-bairro'; rb.htmlFor = sb.id;
+      function op(v, texto) { var o = el('option', '', texto); o.value = v; sb.appendChild(o); }
+      op('', 'Escolha o bairro');
+      entregaDaCasa().bairros.forEach(function (b) { op(b.nome, b.nome + ' · ' + (b.taxa ? reais(b.taxa) : 'grátis')); });
+      op('outro', 'Meu bairro não está aqui');
+      sb.value = bairroEscolhido() || ficha.bairro === 'outro' ? ficha.bairro : '';
+      sb.addEventListener('change', function () { ficha.bairro = sb.value; anotar(); acusar(sb, sb.value === 'outro' ? 'Ligue (11) 2452-8022 para saber se a entrega chega aí, ou escolha retirar na loja.' : ''); rodape(); });
+      db.appendChild(rb); db.appendChild(sb); onde.appendChild(db);
+      var duo = el('div', 'campos');
+      onde.appendChild(campo('rua', 'Rua'));
+      duo.appendChild(campo('num', 'Número')); duo.appendChild(campo('compl', 'Complemento', 'se tiver')); onde.appendChild(duo);
+      corpo.appendChild(onde);
+      var loja = el('p', 'onde__loja', 'Av. Emilio Ribas, 3175, Vila Galvão, Guarulhos.'); corpo.appendChild(loja);
+
+      corpo.appendChild(campo('nome', 'Seu nome'));
+      corpo.appendChild(campo('fone', 'Telefone', '(11) 90000-0000', 'tel'));
+      corpo.appendChild(campo('obs', 'Observação', 'ponto da pizza, campainha, troco', 'area'));
+      var ex = el('button', 'elo elo--botao', 'Preencher com dados de exemplo');
+      ex.addEventListener('click', function () {
+        Object.assign(ficha, { nome: 'Cliente de exemplo', fone: '(11) 90000-0000', rua: 'Rua de Exemplo', num: '100', bairro: (entregaDaCasa().bairros[0] || {}).nome || '' });
+        anotar(); telaEntrega(true);
+      });
+      corpo.appendChild(ex);
+
+      function rodape() {
+        pe.textContent = ''; pe.appendChild(resumo());
+        if (ficha.tipo === 'entrega' && minimoFalta() > 0) {
+          pe.appendChild(el('p', 'balcao__nota balcao__nota--forte', 'O mínimo para entrega é ' + reais(entregaDaCasa().minimo) + '. Faltam ' + reais(minimoFalta()) + '.'));
+        }
+        pe.appendChild(acao('Ir para o pagamento', conferir)); pe.appendChild(avisoDemo());
+      }
+      function arrumar() {
+        var ent = ficha.tipo === 'entrega';
+        onde.hidden = !ent; loja.hidden = ent;
+        tempo.textContent = (ent ? 'Chega em cerca de ' : 'Fica pronta em cerca de ') + minutosDe(ficha.tipo) + ' minutos' + (entregaDaCasa().exemplo ? ' (tempo e taxas de exemplo).' : '.');
+        var a = agoraNaPizzaria();
+        if (a && !(a.minutos >= ABRE && a.minutos < FECHA)) { tempo.appendChild(el('span', '', 'A casa abre às 18h. Fora do horário o site só vai aceitar pedido para depois; aqui a demonstração segue.')); }
+        rodape();
+      }
+      function conferir() {
+        var ent = ficha.tipo === 'entrega', erros = [];
+        function exige(id, vale, texto) { var i = document.getElementById('ficha-' + id); acusar(i, vale ? '' : texto); if (!vale) { erros.push(i); } }
+        if (ent) {
+          exige('bairro', !!bairroEscolhido(), ficha.bairro === 'outro' ? 'Ligue (11) 2452-8022 para saber se a entrega chega aí, ou escolha retirar na loja.' : 'Escolha o bairro para calcular a entrega.');
+          exige('rua', ficha.rua.trim().length > 2, 'Escreva o nome da rua.');
+          exige('num', !!ficha.num.trim(), 'Falta o número.');
+        }
+        exige('nome', ficha.nome.trim().length > 1, 'Escreva um nome para chamar na entrega.');
+        exige('fone', ficha.fone.replace(/\D/g, '').length >= 10, 'Escreva o telefone com DDD.');
+        if (erros.length) { erros[0].focus(); return; }
+        if (ent && minimoFalta() > 0) { pe.querySelector('.balcao__nota--forte').scrollIntoView({ block: 'nearest' }); return; }
+        telaPagar();
+      }
+      arrumar(); if (focar) { titulo.focus({ preventScroll: true }); } else { entrar(); }
+    }
+
+    // tela 4: como paga
+    var MODOS = [
+      { id: 'pix', nome: 'Pix', diz: 'Paga agora pelo site' },
+      { id: 'cartao', nome: 'Cartão', diz: 'Crédito ou débito, agora pelo site' },
+      { id: 'maquininha', nome: 'Cartão na entrega', diz: 'A maquininha vai junto', loja: 'Cartão na retirada', lojaDiz: 'Na maquininha do balcão' },
+      { id: 'dinheiro', nome: 'Dinheiro', diz: 'Com troco, se precisar' }
+    ];
+    function telaPagar() {
+      tela('pagar', 'Pagamento', function () { telaEntrega(); });
+      var ret = ficha.tipo === 'retirada', g = el('div', 'modos'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Forma de pagamento');
+      MODOS.forEach(function (m) {
+        var b = el('button', 'modo'); b.appendChild(el('b', '', ret && m.loja || m.nome)); b.appendChild(el('span', '', ret && m.lojaDiz || m.diz));
+        b.setAttribute('aria-pressed', String(ficha.modo === m.id));
+        b.addEventListener('click', function () {
+          ficha.modo = m.id; anotar();
+          Array.prototype.forEach.call(g.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          arrumar();
+        });
+        g.appendChild(b);
+      });
+      corpo.appendChild(g);
+      var troco = campo('troco', 'Troco para quanto?', 'deixe vazio se não precisar'); troco.querySelector('input').inputMode = 'decimal'; corpo.appendChild(troco);
+      function arrumar() {
+        troco.hidden = ficha.modo !== 'dinheiro';
+        pe.textContent = ''; pe.appendChild(resumo());
+        pe.appendChild(acao(ficha.modo === 'pix' ? 'Gerar o Pix' : ficha.modo === 'cartao' ? 'Pagar com cartão' : 'Fazer o pedido', function () {
+          if (ficha.modo === 'pix' || ficha.modo === 'cartao') { telaSimular(); return; }
+          var t = parseInt(ficha.troco.replace(/,\d*$/, '').replace(/\D/g, ''), 10) * 100;
+          if (ficha.modo === 'dinheiro' && t && t < soma() + frete()) { var i = troco.querySelector('input'); acusar(i, 'O valor é menor que o total.'); i.focus(); return; }
+          enviar(false);
+        }));
+        pe.appendChild(avisoDemo());
+      }
+      arrumar(); entrar();
+    }
+
+    // tela 5: o pagamento de mentira. Sem campo de cartao: ninguem pode
+    // digitar um numero de verdade aqui.
+    function telaSimular() {
+      var pix = ficha.modo === 'pix';
+      tela('simular', pix ? 'Pague com Pix' : 'Pague com cartão', telaPagar);
+      if (pix) {
+        var q = new Image(); q.className = 'pix__codigo'; q.width = q.height = 260; q.alt = 'Código de demonstração, que não cobra nada'; q.src = 'assets/img/pix-demonstracao.svg';
+        corpo.appendChild(q);
+        corpo.appendChild(el('p', 'montar__ing', 'No site definitivo, aqui aparece o código da conta da pizzaria, e o pedido segue sozinho quando o Pix cai. Este código não cobra nada.'));
+      } else {
+        var c = el('div', 'cartao'); c.setAttribute('aria-hidden', 'true');
+        c.appendChild(el('span', 'cartao__marca', 'Exemplo')); c.appendChild(el('span', 'cartao__num', '0000 0000 0000 0000'));
+        corpo.appendChild(c);
+        corpo.appendChild(el('p', 'montar__ing', 'No site definitivo, aqui abre a tela segura da empresa de pagamento, que recebe o cartão. A pizzaria nunca vê o número. Nesta demonstração não se digita cartão.'));
+      }
+      pe.appendChild(resumo());
+      pe.appendChild(acao('Simular pagamento aprovado', function () { enviar(true); }));
+      pe.appendChild(avisoDemo());
+      entrar();
+    }
+
+    function enviar(pago) {
+      // a casa pode ter tirado algo de venda enquanto a pessoa preenchia
+      if (!linhas.length || linhas.some(problema) || !Loja.dados().aceitando) { telaPedido(); return; }
+      var ent = ficha.tipo === 'entrega';
+      if (ent && !bairroEscolhido()) { telaEntrega(); return; }
+      var p = Loja.receber({
+        tipo: ficha.tipo, nome: ficha.nome.trim(), fone: ficha.fone.trim(), obs: ficha.obs.trim(),
+        end: ent ? { rua: ficha.rua.trim(), num: ficha.num.trim(), compl: ficha.compl.trim(), bairro: ficha.bairro } : null,
+        linhas: linhas.map(function (l) { return { k: l.item.k, n: l.n, nome: nomeDa(l), det: detalhe(l), secao: l.item.secao, preco: unidade(l), meia: l.meia ? l.meia.k : null }; }),
+        sub: soma(), frete: frete(), total: soma() + frete(),
+        pag: { modo: ficha.modo, pago: pago, troco: ficha.modo === 'dinheiro' ? ficha.troco.trim() : '' }
+      });
+      meu = p.id; linhas = []; ficha.obs = ''; anotar(); atualizar();
+      aviso.textContent = 'Pedido ' + p.num + ' feito.';
+      telaAcompanhar();
+    }
+
+    // tela 6: onde o pedido esta. Muda sozinha quando a casa mexe no painel.
+    function telaAcompanhar() {
+      var p = Loja.pedido(meu);
+      if (!p) { meu = null; atualizar(); telaPedido(); return; }
+      tela('acompanhar', 'Pedido ' + p.num);
+      var de = itens.find(function (i) { return i.k === p.linhas[0].k; }), me = p.linhas[0].meia && itens.find(function (i) { return i.k === p.linhas[0].meia; });
+      if (de) { var f = retrato(de, me, 420); f.classList.add('retrato--grande'); corpo.appendChild(f); }
+      corpo.appendChild(el('p', 'anda__agora')).setAttribute('role', 'status');
+      corpo.appendChild(el('ol', 'anda'));
+      var ul = el('ul', 'recibo');
+      p.linhas.forEach(function (l) {
+        var li = el('li'); li.appendChild(el('span', '', l.n + '× ' + l.nome + (l.det ? ' (' + l.det.toLowerCase() + ')' : ''))); li.appendChild(el('span', '', reais(l.preco * l.n))); ul.appendChild(li);
+      });
+      if (p.frete) { var lf = el('li'); lf.appendChild(el('span', '', 'Entrega em ' + p.end.bairro)); lf.appendChild(el('span', '', reais(p.frete))); ul.appendChild(lf); }
+      var lt = el('li', 'recibo__total'); lt.appendChild(el('span', '', p.pag.pago ? 'Total, pago na simulação' : 'Total, para pagar ' + (p.tipo === 'entrega' ? 'na entrega' : 'na retirada'))); lt.appendChild(el('span', '', reais(p.total))); ul.appendChild(lt);
+      corpo.appendChild(ul);
+      situar(p); entrar();
+    }
+    function hora(ts) { return new Date(ts).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }); }
+    function situar(p) {
+      var frase = corpo.querySelector('.anda__agora'), ol = corpo.querySelector('.anda'), antes = ol.dataset.estado;
+      if (antes === p.estado) { return; }
+      ol.dataset.estado = p.estado;
+      frase.textContent = {
+        novo: 'A cozinha recebeu o seu pedido.', preparo: 'Já está no forno.',
+        pronto: p.tipo === 'retirada' ? 'Pronto. Pode vir buscar.' : 'Pronto. Saindo daqui a pouco.',
+        saiu: 'Está a caminho.', fim: p.tipo === 'retirada' ? 'Retirado. Bom apetite!' : 'Entregue. Bom apetite!',
+        cancelado: 'A casa cancelou este pedido. Ligue (11) 2452-8022 para saber o motivo.'
+      }[p.estado];
+      ol.textContent = ''; ol.hidden = p.estado === 'cancelado';
+      var s = Loja.passos(p), ja = s.indexOf(p.estado);
+      s.forEach(function (e, i) {
+        var li = el('li', 'anda__passo' + (i < ja ? ' feito' : i === ja ? ' agora' : ''));
+        if (i === ja) { li.setAttribute('aria-current', 'step'); }
+        li.appendChild(el('b', '', Loja.dito(e, p.tipo)));
+        if (i <= ja && p.horas[e]) { li.appendChild(el('time', '', hora(p.horas[e]))); }
+        ol.appendChild(li);
+      });
+      pe.textContent = '';
+      var acabou = p.estado === 'fim' || p.estado === 'cancelado';
+      if (acabou) { pe.appendChild(acao('Fazer outro pedido', function () { meu = null; atualizar(); sair(); })); }
+      var b = el('button', 'botao botao--contorno balcao__acao', 'Ver como a casa recebe');
+      b.addEventListener('click', function () { naHistoria = false; sair(true); location.hash = 'painel'; });
+      pe.appendChild(b); pe.appendChild(avisoDemo());
+      if (antes && anima) {
+        gsap.from(frase, { y: 24, opacity: 0, duration: .8, ease: 'expo.out' });
+        var foto = corpo.querySelector('.retrato--grande');
+        if (foto) { gsap.fromTo(foto, { rotation: -90 }, { rotation: 0, duration: 1.4, ease: 'expo.out', clearProps: 'transform' }); }
+      }
+    }
+
+    /* ---- o que a casa mudou aparece aqui na hora ---- */
+    function vender() {
+      itens.forEach(function (it) {
+        var p = Loja.preco(it), fora = Loja.fora(it), marca = [p.cheio, p.vale, fora].join();
+        it.preco = p.vale; it.fora = fora;
+        if (it.marca === marca || (!it.marca && !fora && p.vale === it.base)) { it.marca = marca; return; }
+        it.marca = marca;
+        it.etiqueta.textContent = '';
+        if (fora) { it.etiqueta.textContent = 'Esgotado'; }
+        else {
+          if (p.vale < p.cheio) { var s = el('s', '', reais(p.cheio)); s.setAttribute('aria-label', 'de ' + reais(p.cheio) + ' por'); it.etiqueta.appendChild(s); }
+          it.etiqueta.appendChild(document.createTextNode(reais(p.vale)));
+        }
+        it.li.classList.toggle('esgotado', fora);
+        if (it.mais) { it.mais.disabled = fora; }
+        var sab = sabores.find(function (x) { return x.li === it.li; });
+        if (sab) { sab.preco = reais(p.vale); sab.fora = fora; }
+      });
+      bordas.forEach(function (b) { b.preco = b.it.preco; });
+      fornoPreco();
+      var sem = Loja.dados().semana;
+      document.querySelectorAll('.carimbo[data-dia]').forEach(function (c) {
+        var v = sem[c.dataset.dia], e = c.querySelector('.carimbo__preco'), elo = c.querySelector('.carimbo__link');
+        if (typeof v === 'number') {
+          if (!e) { e = el('p', 'carimbo__preco'); c.querySelector('.carimbo__titulo').after(e); }
+          e.textContent = reais(v); elo.textContent = 'Ligar para pedir';
+        } else if (e) { e.remove(); elo.textContent = 'Consultar preço'; }
+      });
+      atualizar();
+      if (!aberto) { return; }
+      if (balcao.dataset.tela === 'acompanhar') { var p = Loja.pedido(meu); if (p) { situar(p); } }
+      else if (balcao.dataset.tela === 'carrinho' && linhas.length) { var alto = corpo.scrollTop; calado = true; telaPedido(); calado = false; corpo.scrollTop = alto; }
+    }
+
+    /* ---- recarregar a pagina nao perde o carrinho ---- */
+    function lembrar() {
+      try {
+        localStorage.setItem('pizzamia.carrinho', JSON.stringify({ meu: meu, linhas: linhas.map(function (l) {
+          return { k: l.item.k, n: l.n, meia: l.meia ? l.meia.k : null, borda: l.borda ? l.borda.nome : null, sabores: l.sabores || null };
+        }) }));
+      } catch (erro) {}
+    }
+    function recordar() {
+      try {
+        var g = JSON.parse(localStorage.getItem('pizzamia.carrinho')) || {}, acha = function (k) { return itens.find(function (i) { return i.k === k; }); };
+        meu = g.meu || null;
+        (g.linhas || []).forEach(function (l) {
+          var it = acha(l.k); if (!it || !(l.n > 0)) { return; }
+          linhas.push({ item: it, n: l.n, meia: l.meia ? acha(l.meia) : null, borda: bordas.find(function (b) { return b.nome === l.borda; }) || null, sabores: l.sabores || undefined });
+        });
+      } catch (erro) {}
+    }
+
     /* ---- o `+` de cada item ---- */
     itens.forEach(function (it) {
       if (it.secao === 'bordas') { return; }
@@ -957,14 +1338,14 @@
       b.setAttribute('aria-label', 'Pôr no carrinho: ' + it.nome);
       it.conta = el('span', 'mais__conta'); it.conta.hidden = true; it.conta.setAttribute('aria-hidden', 'true'); b.appendChild(it.conta);
       b.addEventListener('click', function (e) { e.stopPropagation(); telaMontar(it); });
-      it.li.classList.add('com-mais'); it.li.appendChild(b);
+      it.li.classList.add('com-mais'); it.li.appendChild(b); it.mais = b;
     });
     var cardBordas = cardapio.querySelector('.secao-card[data-secao="bordas"]');
     if (cardBordas && !cardBordas.querySelector('.secao-card__nota')) {
       cardBordas.insertBefore(el('p', 'secao-card__nota', 'A borda se escolhe na hora de pedir a pizza.'), cardBordas.querySelector('.ticket__lista'));
     }
     var fala = document.getElementById('livroFala');
-    if (fala) { fala.appendChild(document.createTextNode(' Toque no + para montar o seu carrinho.')); }
+    if (fala) { fala.appendChild(document.createTextNode(' Toque no + para montar o seu pedido.')); }
 
     var fornoPedir = document.getElementById('fornoPedir');
     if (fornoPedir) {
@@ -975,6 +1356,40 @@
       });
     }
     pilula.addEventListener('click', telaPedido);
+    recordar(); vender(); atualizar();
+    Loja.aoMudar(vender);
+
+    /* ---- o painel da casa, em #painel ----
+       So desce quando alguem abre: quem veio pedir pizza nao paga por ele. */
+    var painel = null;
+    function chamar(volte) {
+      if (window.PainelDaCasa) { window.PainelDaCasa.abrir(painel, { itens: itens, anima: anima, fechar: function () {
+        try { history.replaceState(null, '', location.href.split('#')[0]); } catch (erro) { location.hash = ''; }
+        rota();
+      } }); return; }
+      if (!volte) { return; }
+      var css = el('link'); css.rel = 'stylesheet'; css.href = 'assets/css/painel.css'; document.head.appendChild(css);
+      var js = el('script'); js.src = 'assets/js/painel.js';
+      css.onload = js.onload = function () { if (css.sheet && window.PainelDaCasa && location.hash === '#painel') { chamar(); } };
+      js.onerror = css.onerror = function () { painel.textContent = 'O painel não carregou. Confira a internet e recarregue a página.'; };
+      document.body.appendChild(js);
+    }
+    // o site atras do painel sai do Tab e do leitor de tela
+    function atras(sai) { Array.prototype.forEach.call(document.body.children, function (x) { if (x !== painel) { x.inert = sai; } }); }
+    function rota() {
+      var quer = location.hash === '#painel';
+      if (quer === raiz.classList.contains('no-painel')) { return; }
+      if (quer) {
+        if (aberto) { naHistoria = false; sair(true); }
+        if (!painel) { painel = el('div', 'casa'); painel.id = 'painelCasa'; painel.setAttribute('data-lenis-prevent', ''); document.body.appendChild(painel); }
+        painel.hidden = false; atras(true); raiz.classList.add('no-painel'); travarFundo(true); chamar(true);
+      } else {
+        raiz.classList.remove('no-painel'); atras(false); painel.hidden = true; travarFundo(false);
+        if (window.PainelDaCasa) { window.PainelDaCasa.fechar(); }
+      }
+    }
+    window.addEventListener('hashchange', rota);
+    setTimeout(rota, 0);   // depois que o Lenis existir
   })();
 
   /* -------------------------------------------------------
@@ -1090,12 +1505,15 @@
     portuguesa: { quadros: 44, '--mundo': '#ffb400', '--mundo-2': '#c98100', '--palavra': '#b40a1a', '--sobre': '#3b060c' },
     sensacao:   { quadros: 44, '--mundo': '#4d1b10', '--mundo-2': '#2c0d07', '--palavra': '#ff8296', '--sobre': '#fff0e6' }
   };
-  // no telefone vai metade dos quadros: a tela e pequena e a rede e do 4G
-  var passo = window.innerWidth < 700 ? 2 : 1;
+  // no telefone vai metade dos quadros, e da pasta leve; em rede fraca, um a
+  // cada quatro
+  var rede = navigator.connection || {};
+  var passo = window.innerWidth < 700 ? (rede.saveData || /2g|3g/.test(rede.effectiveType || '') ? 4 : 2) : 1;
+  var SEQ = 'assets/img/' + (passo > 1 ? 'm/' : '') + 'seq/';
 
   function endereco(k, i) {
-    var u = 'assets/img/seq/' + k + '/' + String(i).padStart(2, '0') + '.webp';
-    return window.__embutidos ? window.__embutidos[u] : u;
+    var u = SEQ + k + '/' + String(i).padStart(2, '0') + '.webp';
+    return u;
   }
   function pedir(k, i) {
     var S = SABORES[k];

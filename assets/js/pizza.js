@@ -13,6 +13,9 @@
   'use strict';
 
   var PASTA = 'assets/img/pizza/';
+  // no telefone, bases e ingredientes vem da pasta leve (ferramentas/leves.py)
+  var LEVE = window.innerWidth < 700;
+  function endereco(arq) { return (LEVE && /^(base-|ingredientes)/.test(arq) ? 'assets/img/m/pizza/' : PASTA) + arq; }
   var CELULA = 224, COLUNAS = 8;
   // a ordem e a das celulas de ingredientes.webp
   var NOMES = ('calabresa pepperoni salame presunto bacon cebola tomate manjericao ' +
@@ -115,9 +118,12 @@
     if (!guardadas[arq]) {
       guardadas[arq] = new Promise(function (ok, ruim) {
         var i = new Image();
-        i.onload = function () { ok(i); };
+        i.onload = function () {
+          i.celula = arq === 'ingredientes.webp' ? i.naturalWidth / COLUNAS : CELULA;
+          ok(i);
+        };
         i.onerror = function () { delete guardadas[arq]; ruim(new Error(arq)); };
-        i.src = (window.__embutidos || {})[PASTA + arq] || PASTA + arq;
+        i.src = endereco(arq);
       });
     }
     return guardadas[arq];
@@ -137,7 +143,8 @@
     ctx.shadowOffsetY = L * (.006 + alto * .08);
     ctx.setTransform(1, 0, 0, 1, R + p.x * R, R + p.y * R - alto * L * .12);
     ctx.rotate(p.giro + alto * 2.4);
-    ctx.drawImage(pizza.folha, i % COLUNAS * CELULA, Math.floor(i / COLUNAS) * CELULA, CELULA, CELULA, -s / 2, -s / 2, s, s);
+    var C = pizza.folha.celula;
+    ctx.drawImage(pizza.folha, i % COLUNAS * C, Math.floor(i / COLUNAS) * C, C, C, -s / 2, -s / 2, s, s);
   }
   function limpar(ctx) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -175,7 +182,8 @@
     return imagem('ingredientes.webp').then(function (f) {
       var i = NOMES.indexOf(id), L = ctx.canvas.width;
       ctx.clearRect(0, 0, L, L);
-      ctx.drawImage(f, i % COLUNAS * CELULA, Math.floor(i / COLUNAS) * CELULA, CELULA, CELULA, 0, 0, L, L);
+      var C = f.celula;
+      ctx.drawImage(f, i % COLUNAS * C, Math.floor(i / COLUNAS) * C, C, C, 0, 0, L, L);
     });
   }
 

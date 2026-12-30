@@ -77,6 +77,8 @@ ilustrativas. Para refazer, na pasta `ferramentas/`:
 4. `quadros_webp.py` converte os quadros para `assets/img/seq/`.
 
 5. `massa_crua.py` faz a massa sem nada e as duas peças da abertura.
+6. `leves.py` faz as versões de celular em `assets/img/m/`. Rode depois de
+   mexer em qualquer imagem.
 
 Os originais em alta das pranchas não estão no repositório, por peso.
 
@@ -119,6 +121,19 @@ e pertencem a quem tirou. A página oficial no Facebook
 (`facebook.com/PizzariaMia`) tem fotos da própria casa — essas a pizzaria pode
 autorizar.
 
+## O que falta para o pedido valer de verdade
+
+Hoje o pedido, o pagamento e o painel são demonstração. Para valer:
+
+1. **Um servidor** que guarde os pedidos, recalcule preço e total e avise a
+   cozinha. Entra pelo encaixe `window.__pizzaMiaBanco` (ver `loja.js`).
+2. **Conta de pagamento no CNPJ da pizzaria** (Mercado Pago ou outra), para Pix
+   e cartão. O número do cartão nunca passa pelo site.
+3. **Login no painel**, em página separada.
+4. **Da casa:** bairros atendidos, taxas, pedido mínimo, tempo de entrega, regra
+   da meia a meia e sabores das esfihas de 2, 3 e 4.
+5. **`privacidade.html`** atualizada antes de receber dados de clientes.
+
 ## Dados estruturados (JSON-LD)
 
 O `<head>` do `index.html` carrega um bloco `Restaurant` + `Menu` que diz em
@@ -155,9 +170,8 @@ Se um dia mudar, mude nos quatro.
 ## Páginas legais
 
 `privacidade.html` e `termos.html` usam o mesmo CSS do site. A política de
-privacidade declara o que realmente acontece: o site não coleta nada, mas
-carrega Google Fonts e um mapa do Google, e isso conecta o navegador do
-visitante a esses serviços.
+privacidade declara o que realmente acontece: o que se escreve no pedido fica no aparelho, e
+o mapa do Google conecta o navegador do visitante ao Google.
 
 **São minutas.** Valem como ponto de partida honesto, não como peça jurídica
 revisada. Vale uma lida de alguém da área antes de publicar.

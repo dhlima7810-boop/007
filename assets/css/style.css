@@ -8,6 +8,11 @@
    --sobre moram no <html> e quem os move e o GSAP.
    ========================================================= */
 
+/* as fontes moram aqui: sem uma ida ao Google no caminho, chegam antes e nao
+   mandam o IP de ninguem para fora */
+@font-face{font-family:'Bagel Fat One';src:url(../fontes/bagel-fat-one.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Figtree';src:url(../fontes/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+
 :root{
   /* o mundo do sabor escolhido (nasce calabresa: o vermelho da fachada) */
   --mundo:#d0121f;
@@ -68,6 +73,7 @@
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
+picture{display:contents}
 
 html{
   /* o scroll é do Lenis — nada de scroll-behavior aqui */
@@ -543,7 +549,13 @@ ol,ul{margin:0;padding:0;list-style:none}
 .livro__couro{
   position:absolute;inset:0;pointer-events:none;
   border-style:solid;border-width:0;
-  border-image:url(../img/pizza/capa.webp) 165 165 165 235 fill / 15cqw 15cqw 15cqw 21.4cqw stretch;
+}
+/* `vestido` entra quando a secao se aproxima: a imagem nao disputa a rede com
+   a abertura */
+.livro.vestido .livro__couro{border-image:url(../img/pizza/capa.webp) 165 165 165 235 fill / 15cqw 15cqw 15cqw 21.4cqw stretch}
+@media (max-width:699px){
+  /* a mesma capa em 760px: as fatias encolhem na mesma medida */
+  .livro.vestido .livro__couro{border-image-source:url(../img/m/pizza/capa.webp);border-image-slice:114 114 114 162 fill}
 }
 /* o queijo passa por cima da borda de cima da capa */
 .livro__queijo{
@@ -923,8 +935,8 @@ ol,ul{margin:0;padding:0;list-style:none}
 }
 .elo:hover{color:var(--acento)}
 #local .elo:hover{color:var(--palavra)}
-.local__mapa{border-radius:var(--r-lg);overflow:hidden;background:rgba(22,6,6,.25)}
-.local__mapa iframe{width:100%;height:clamp(320px,52vh,520px);border:0;display:block}
+.local__mapa{border-radius:var(--r-lg);overflow:hidden}
+.local__mapa iframe{width:100%;border:0;display:block}
 @media (min-width:860px){ .local{grid-template-columns:.8fr 1.2fr} }
 
 /* ---------------- Rodapé ---------------- */
@@ -1079,6 +1091,84 @@ p.campo__rotulo{margin:.4rem 0 -.5rem}
   .pedido-pilula{left:1rem;right:calc(1rem + 66px);bottom:1rem}
 }
 @media (max-width:379px){ .pedido-pilula span:not(.pedido-pilula__conta){display:none} }
+/* ---- a loja mexeu: esgotado e promocao ---- */
+.ticket__preco s{display:block;font-family:var(--corpo);font-weight:500;font-size:.62em;line-height:1.1;opacity:.85;text-align:right}
+.ticket__item.esgotado .ticket__nome,.ticket__item.esgotado .ticket__foto,.ticket__item.esgotado .ticket__ing{opacity:.5}
+.ticket__item.esgotado .ticket__preco{font-size:1rem}
+.ticket__item.esgotado .mais{visibility:hidden}
+.esteira__sabor--fora{opacity:.45}
+.botao:disabled{opacity:.45;cursor:default}
+.pedido-pilula--anda .pedido-pilula__conta{display:none}
+.pedido-pilula--anda{padding-left:1.4rem}
+.pedido-pilula--anda strong{font-family:inherit;font-weight:700;font-size:1rem}
+
+/* ---- do carrinho ao pedido ---- */
+.balcao__nota--forte{font-weight:700;color:#a30817}
+.balcao__demo{font-size:.9rem;color:var(--txt-escuro-2)}
+.balcao__tempo{font-size:1.1rem;font-weight:700}
+.balcao__tempo span{display:block;margin-top:.3rem;font-size:.95rem;font-weight:500}
+.balcao__tempo + *{margin-top:0}
+.pedido__txt .pedido__ruim{display:block;font-style:normal;font-weight:700;color:#a30817}
+.onde{display:grid;gap:1rem}
+.onde__loja{font-size:1.1rem}
+.campos{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.8rem}
+select.campo__caixa{appearance:none;padding-right:2.6rem;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233b060c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 1rem center/12px}
+textarea.campo__caixa{resize:vertical;display:block}
+.campo__caixa[aria-invalid]{border-color:#a30817}
+.campo__erro{margin-top:.35rem;color:#a30817;font-weight:700}
+.elo--botao{justify-self:start;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--vinho);cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
+.elo--botao:hover{color:#a30817}
+.soma{flex:1 0 100%;margin:0;display:grid;gap:.15rem}
+.soma div{display:flex;justify-content:space-between;align-items:baseline}
+.soma dd{margin:0;font-variant-numeric:tabular-nums}
+.soma__total{font-weight:700}
+.soma__total dd{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1}
+@media (max-width:719px){ .balcao[data-tela="entrega"] .soma div:first-child{display:none} }
+.modos{display:grid;gap:.6rem}
+.modo{display:grid;gap:.1rem;min-height:64px;padding:.8rem 1.2rem;border:3px solid rgba(59,6,12,.2);border-radius:18px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .25s var(--saida),background .25s var(--saida)}
+.modo b{text-transform:uppercase}
+.modo:hover{border-color:var(--vinho)}
+.modo[aria-pressed="true"]{border-color:var(--vinho);background:var(--amarelo)}
+.pix__codigo{align-self:center;width:min(260px,62vw,34vh);height:auto;border-radius:18px;padding:.6rem;background:#fff}
+.cartao{align-self:center;width:min(320px,100%);aspect-ratio:1.586;border-radius:18px;padding:1.3rem;display:grid;align-content:space-between;background:var(--vinho);color:#fff}
+.cartao__marca{justify-self:end;padding:.2rem .8rem;border-radius:var(--r-pill);background:var(--amarelo);color:var(--vinho);font-weight:700}
+.cartao__num{font-size:1.25rem;font-weight:700;letter-spacing:.06em;opacity:.8;white-space:nowrap}
+.botao--contorno{border-color:var(--vinho);background:none;color:var(--vinho)}
+.botao--contorno:hover{background:var(--vinho);color:#fff}
+.anda__agora{font-family:var(--display);font-size:1.7rem;line-height:1.05;text-align:center;text-wrap:balance}
+.anda{display:grid}
+.anda__passo{position:relative;display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0 .55rem 2.6rem;color:var(--txt-escuro-2)}
+.anda__passo::before{content:'';position:absolute;left:.35rem;top:.75rem;width:1.1rem;height:1.1rem;border-radius:50%;border:3px solid rgba(59,6,12,.35);background:var(--creme);z-index:1}
+.anda__passo:not(:last-child)::after{content:'';position:absolute;left:.82rem;top:1.4rem;bottom:-1rem;width:3px;background:rgba(59,6,12,.2)}
+.anda__passo.feito,.anda__passo.agora{color:var(--txt-escuro)}
+.anda__passo.feito::before{background:var(--vinho);border-color:var(--vinho)}
+.anda__passo.feito::after{background:var(--vinho)}
+.anda__passo.agora::before{background:var(--amarelo);border-color:var(--vinho);transform:scale(1.35)}
+.anda__passo time{font-variant-numeric:tabular-nums}
+.recibo{padding-top:.8rem;border-top:2px solid rgba(59,6,12,.14);display:grid;gap:.4rem}
+.recibo li{display:flex;justify-content:space-between;gap:1rem}
+.recibo li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.recibo__total{font-weight:700}
+/* com o teclado aberto ou tela baixa, o rodape do balcao rola junto */
+@media (max-height:560px){ .balcao__folha{overflow-y:auto} .balcao__corpo{overflow:visible;flex:none} }
+
+/* o painel aberto cobre o site: o que esta atras nem e pintado */
+.no-painel body > :not(.casa){visibility:hidden}
+
+/* ---- a placa: o endereco que nao depende do Google ---- */
+.placa{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.4rem;padding:1.6rem;background:var(--vinho);color:#fff;text-align:center}
+.placa__rua{display:grid;gap:.35rem;padding:1.3rem clamp(1.4rem,4vw,2.6rem);border-radius:14px;background:#123f8c;box-shadow:inset 0 0 0 4px #123f8c,inset 0 0 0 7px #fff}
+.placa__rua b{font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,4.2vw,3rem);line-height:1}
+.placa__acoes{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+.placa .botao{background:#fff;color:var(--vinho)}
+.placa .botao:hover{background:var(--amarelo)}
+.local__mapa{position:relative;min-height:clamp(320px,52vh,520px)}
+.local__mapa iframe{position:absolute;inset:0;height:100%;z-index:1;opacity:0;pointer-events:none}
+.local__mapa.com-mapa iframe{opacity:1;pointer-events:auto}
+.dado__elos{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center}
+.dado__elos .elo--botao{align-self:auto}
+.dado__elos .elo--botao{color:inherit;font:inherit;font-weight:700}
+
 /* a pilula nao pode tapar a ultima linha do rodape, que diz "ilustrativas" */
 .js .rodape{padding-bottom:7rem}
 

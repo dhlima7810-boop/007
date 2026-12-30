@@ -20,11 +20,18 @@
 <meta property="og:image" content="assets/img/fachada-noite.jpg">
 <meta property="og:locale" content="pt_BR">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/img/seq/calabresa/00.webp" type="image/webp">
-<link rel="preload" as="image" href="assets/img/pizza/base-crua.webp" type="image/webp">
+<link rel="preload" as="font" href="assets/fontes/bagel-fat-one.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="font" href="assets/fontes/figtree.woff2" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/img/m/seq/calabresa/00.webp" type="image/webp" media="(max-width:699px)">
+<link rel="preload" as="image" href="assets/img/seq/calabresa/00.webp" type="image/webp" media="(min-width:700px)">
+<link rel="preload" as="image" href="assets/img/m/pizza/base-crua.webp" type="image/webp" media="(max-width:699px)">
+<link rel="preload" as="image" href="assets/img/pizza/base-crua.webp" type="image/webp" media="(min-width:700px)">
+<!-- os scripts estao no fim do body; pedidos aqui, nao perdem a vez para as
+     imagens numa rede lenta -->
+<link rel="preload" as="script" href="assets/vendor/gsap.min.js">
+<link rel="preload" as="script" href="assets/vendor/ScrollTrigger.min.js">
+<link rel="preload" as="script" href="assets/vendor/lenis.min.js">
+<link rel="preload" as="script" href="assets/js/main.js">
 <link rel="stylesheet" href="assets/vendor/lenis.css">
 <link rel="stylesheet" href="assets/css/style.css">
 
@@ -1344,7 +1351,7 @@
         <div class="produto" id="produto">
           <div class="produto__inclina">
             <span class="produto__sombra" aria-hidden="true"></span>
-            <img class="produto__parado" id="produtoParado" src="assets/img/seq/calabresa/00.webp" alt="Pizza inteira de calabresa com mussarela, de borda alta e tostada" width="800" height="640" fetchpriority="high">
+            <picture><source media="(max-width:699px)" srcset="assets/img/m/seq/calabresa/00.webp" type="image/webp"><img class="produto__parado" id="produtoParado" src="assets/img/seq/calabresa/00.webp" alt="Pizza inteira de calabresa com mussarela, de borda alta e tostada" width="800" height="640" fetchpriority="high"></picture>
             <canvas class="produto__tela" id="produtoTela" width="800" height="640" aria-hidden="true"></canvas>
             <canvas class="produto__feitura" id="feitura" width="720" height="720" aria-hidden="true"></canvas>
           </div>
@@ -1404,7 +1411,7 @@
        escrito aqui e o que aparece sem JS.
        ============================================================= -->
   <section class="forno" id="sabores">
-    <img class="forno__queijo" id="queijo" src="assets/img/pizza/queijo.webp" alt="" width="2000" height="772" decoding="async">
+    <picture><source media="(max-width:699px)" srcset="assets/img/m/pizza/queijo.webp" type="image/webp"><img class="forno__queijo" id="queijo" src="assets/img/pizza/queijo.webp" alt="" width="2000" height="772" loading="lazy" decoding="async"></picture>
     <div class="faixa-util forno__inner">
       <header class="forno__topo">
         <h2 class="titulo"><span class="linha"><span class="linha__in" data-split>Escolha e veja montar</span></span></h2>
@@ -1566,7 +1573,7 @@
       <button class="livro__capa" id="livroCapa" type="button"
               aria-expanded="false" aria-controls="livroMiolo">
         <span class="livro__couro" aria-hidden="true"></span>
-        <img class="livro__queijo" src="assets/img/pizza/queijo-capa.webp" alt="" width="1200" height="657" loading="lazy" decoding="async">
+        <picture><source media="(max-width:699px)" srcset="assets/img/m/pizza/queijo-capa.webp" type="image/webp"><img class="livro__queijo" src="assets/img/pizza/queijo-capa.webp" alt="" width="1200" height="657" loading="lazy" decoding="async"></picture>
         <img class="livro__logo" src="assets/img/logo.jpg" alt="Cardápio da Pizza Mia" width="420" height="420" decoding="async">
         <span class="livro__dica">Toque para abrir</span>
         <span class="livro__casa">Av. Emilio Ribas, 3175 · Vila Galvão</span>
@@ -2270,7 +2277,7 @@
       <div class="noite__cena" data-cena>
         <div class="faixa-util noite__cena-in">
           <span class="noite__quadro"><button class="noite__foto" data-img="assets/img/fachada.jpg" data-leg="A casa na esquina da Av. Emilio Ribas, 3175" data-entra>
-            <img src="assets/img/fachada.jpg" alt="Fachada da pizzaria de dia, prédio amarelo e vermelho na esquina" loading="lazy">
+            <picture><source media="(max-width:699px)" srcset="assets/img/m/fachada.webp" type="image/webp"><img src="assets/img/fachada.jpg" alt="Fachada da pizzaria de dia, prédio amarelo e vermelho na esquina" loading="lazy"></picture>
           </button></span>
           <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>A casa na esquina</h3>
@@ -2285,7 +2292,7 @@
       <div class="noite__cena" data-cena>
         <div class="faixa-util noite__cena-in">
           <span class="noite__quadro"><button class="noite__foto" data-img="assets/img/salao.jpg" data-leg="O salão lotado na hora do rodízio" data-entra>
-            <img src="assets/img/salao.jpg" alt="Salão da pizzaria lotado, com mesas compridas de madeira ocupadas por famílias jantando" loading="lazy">
+            <picture><source media="(max-width:699px)" srcset="assets/img/m/salao.webp" type="image/webp"><img src="assets/img/salao.jpg" alt="Salão da pizzaria lotado, com mesas compridas de madeira ocupadas por famílias jantando" loading="lazy"></picture>
           </button></span>
           <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>Um bom ambiente</h3>
@@ -2300,7 +2307,7 @@
       <div class="noite__cena" data-cena>
         <div class="faixa-util noite__cena-in noite__cena-in--quadro">
           <span class="noite__quadro noite__quadro--quadrado"><button class="noite__foto" data-img="assets/img/pizza-viagem.jpg" data-leg="A mesma pizza, já em casa" data-entra>
-            <img src="assets/img/pizza-viagem.jpg" alt="Pizza grande meio calabresa com cebola e meio mussarela, na caixa, pronta para comer em casa" loading="lazy">
+            <picture><source media="(max-width:699px)" srcset="assets/img/m/pizza-viagem.webp" type="image/webp"><img src="assets/img/pizza-viagem.jpg" alt="Pizza grande meio calabresa com cebola e meio mussarela, na caixa, pronta para comer em casa" loading="lazy"></picture>
           </button></span>
           <div class="noite__texto">
             <h3 class="noite__titulo" data-entra>E também sai para viagem</h3>
@@ -2329,7 +2336,7 @@
       </header>
 
       <figure class="local__foto">
-        <img src="assets/img/fachada-noite.jpg" alt="Fachada da Pizza Mia à noite, na esquina da Av. Emilio Ribas, com o salão cheio visto pelas janelas" width="1600" height="900" loading="lazy">
+        <picture><source media="(max-width:699px)" srcset="assets/img/m/fachada-noite.webp" type="image/webp"><source srcset="assets/img/fachada-noite.webp" type="image/webp"><img src="assets/img/fachada-noite.jpg" alt="Fachada da Pizza Mia à noite, na esquina da Av. Emilio Ribas, com o salão cheio visto pelas janelas" width="1600" height="900" loading="lazy"></picture>
       </figure>
 
       <div class="local">
@@ -2337,7 +2344,11 @@
           <div class="dado">
             <h3 class="dado__rotulo">Endereço</h3>
             <p class="dado__valor">Av. Emilio Ribas, 3175<br>Vila Galvão — Guarulhos / SP</p>
-            <a class="elo" href="https://www.google.com/maps/search/?api=1&query=Av.+Emilio+Ribas+3175+Vila+Galv%C3%A3o+Guarulhos+SP" target="_blank" rel="noopener">Abrir no Google Maps</a>
+            <p class="dado__elos">
+              <a class="elo" href="https://www.google.com/maps/search/?api=1&amp;query=Av.%20Emilio%20Ribas%2C%203175%2C%20Vila%20Galv%C3%A3o%2C%20Guarulhos%20-%20SP" target="_blank" rel="noopener">Abrir no Google Maps</a>
+              <button class="elo elo--botao" id="copiarEndereco" type="button">Copiar endereço</button>
+            </p>
+            <p id="copiouEndereco" role="status"></p>
           </div>
 
           <div class="dado">
@@ -2366,12 +2377,16 @@
           </div>
         </div>
 
-        <div class="local__mapa">
-          <iframe
-            title="Mapa com a localização da Pizza Mia"
-            src="https://maps.google.com/maps?q=Av.%20Emilio%20Ribas%203175%20Vila%20Galv%C3%A3o%20Guarulhos%20SP&t=&z=16&ie=UTF8&iwloc=&output=embed"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <!-- a placa e o que se ve sem o Google. O mapa entra por cima dela pelo
+             JS (§3c do main.js) e, se for barrado ou a rede cair, ela fica -->
+        <div class="local__mapa" id="mapa" data-mapa="https://maps.google.com/maps?q=Av.%20Emilio%20Ribas%203175%20Vila%20Galv%C3%A3o%20Guarulhos%20SP&amp;z=16&amp;ie=UTF8&amp;output=embed">
+          <div class="placa">
+            <p class="placa__rua"><b>Av. Emilio Ribas</b><span>3175 · Vila Galvão</span></p>
+            <div class="placa__acoes">
+              <a class="botao" href="https://www.google.com/maps/dir/?api=1&amp;destination=Av.%20Emilio%20Ribas%2C%203175%2C%20Vila%20Galv%C3%A3o%2C%20Guarulhos%20-%20SP" target="_blank" rel="noopener">Traçar rota</a>
+              <a class="botao" href="https://waze.com/ul?q=Av.%20Emilio%20Ribas%2C%203175%2C%20Guarulhos%20-%20SP&amp;navigate=yes" target="_blank" rel="noopener">Ir pelo Waze</a>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2381,7 +2396,7 @@
 
 <footer class="rodape">
   <div class="faixa-util">
-    <p class="wordmark"><img src="assets/img/pizza/letreiro.webp" alt="Pizza Mia" width="1800" height="456" loading="lazy" decoding="async"></p>
+    <p class="wordmark"><picture><source media="(max-width:699px)" srcset="assets/img/m/pizza/letreiro.webp" type="image/webp"><img src="assets/img/pizza/letreiro.webp" alt="Pizza Mia" width="1800" height="456" loading="lazy" decoding="async"></picture></p>
   </div>
   <div class="faixa-util rodape__inner">
     <p class="rodape__endereco">
@@ -2393,7 +2408,7 @@
     <div class="rodape__legal">
       <p class="rodape__social">
         <a class="elo" href="https://www.instagram.com/pizzamia_1/" target="_blank" rel="noopener">Instagram</a>
-        <a class="elo" href="https://www.google.com/maps/search/?api=1&query=Pizza+Mia+Av.+Emilio+Ribas+3175+Vila+Galv%C3%A3o+Guarulhos+SP" target="_blank" rel="noopener">Google</a>
+        <a class="elo" href="https://www.google.com/maps/search/?api=1&amp;query=Pizza%20Mia%2C%20Av.%20Emilio%20Ribas%2C%203175%2C%20Vila%20Galv%C3%A3o%2C%20Guarulhos%20-%20SP" target="_blank" rel="noopener">Google</a>
       </p>
       <p class="rodape__creditos">
         <a class="elo" href="privacidade.html">Privacidade</a> ·
@@ -2401,6 +2416,7 @@
         © <span id="ano">2026</span> Pizza Mia
       </p>
       <p class="rodape__creditos">Pizzas e ingredientes: imagens ilustrativas.</p>
+      <p class="rodape__creditos rodape__painel"><a class="elo" href="#painel">Painel da casa (demonstração)</a></p>
     </div>
   </div>
 </footer>
@@ -2414,8 +2430,9 @@
 <div class="prova" id="prova" aria-hidden="true"><canvas id="provaTela" width="440" height="440"></canvas></div>
 
 <!-- ============ O CARRINHO ============
-     Montado inteiro pelo JS (§5d do main.js) a partir do cardapio. E uma
-     demonstracao: o carrinho nao envia nem cobra nada. -->
+     Montado inteiro pelo JS (§5d do main.js) a partir do cardapio: carrinho,
+     entrega, pagamento e acompanhamento. E uma demonstracao: nada e cobrado
+     e nenhum pedido chega a pizzaria. -->
 <button class="pedido-pilula" id="pedidoPilula" type="button" hidden>
   <span class="pedido-pilula__conta" id="pedidoConta">0</span>
   <span>Carrinho</span>
@@ -2446,6 +2463,7 @@
 <script src="assets/vendor/ScrollTrigger.min.js"></script>
 <script src="assets/vendor/lenis.min.js"></script>
 <script src="assets/js/pizza.js"></script>
+<script src="assets/js/loja.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

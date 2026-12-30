@@ -367,31 +367,81 @@ Capa e paginação são montadas em JS **de propósito**. Sem JS, sem GSAP ou so
 aparece de uma vez. São conforto, nunca suporte.
 
 
-## O carrinho
+## O pedido, do carrinho à cozinha
 
-Pedido do Dheryck, para mostrar ao dono: escolher, dizer quantos e ver o total.
-É uma **demonstração**: não envia, não guarda e não cobra nada, e o próprio
-carrinho diz isso. **Não tire esse aviso** enquanto não houver envio de verdade.
-Pagamento e envio ficam para depois da conversa com o dono.
+Pedido do Dheryck, para mostrar ao dono: escolher, dizer quantos, dizer onde
+recebe, pagar e acompanhar; e do outro lado um painel onde a casa vê o pedido e
+mexe em preço. É **demonstração de ponta a ponta**: nada é cobrado e nenhum
+pedido chega à pizzaria. As telas dizem isso. **Não tire esse aviso** enquanto
+não houver envio e cobrança de verdade.
 
 - Mora na §5d do `main.js`, **antes** do portão do `anima`: funciona sem GSAP.
+  Seis telas no mesmo painel: montar, carrinho, entrega, pagar, simular,
+  acompanhar.
 - **Nome e preço saem dos `<li>`.** Não existe segunda tabela de preços. As
   bordas e as escolhas ("Guaraná ou Sprite", "3 sabores", "camarão, carne seca
   ou atum sólido") também são lidas do texto do cardápio.
-- O `+` de cada item abre o balcão (o painel), onde se diz a quantidade. Na
-  pizza entram também meia a meia e borda. A borda não tem `+` próprio.
+- **O que a casa mudou por cima disso mora na `Loja`** (`loja.js`): preço novo,
+  promoção, esgotado, ingrediente que acabou, estoque, bairros, preço da semana.
+  `vender()` leva para a tela na hora. O JSON-LD não acompanha: ele vem do HTML.
+- **Não há campo de cartão em lugar nenhum**, de propósito: numa demonstração
+  alguém digitaria o cartão de verdade. O código do Pix é um texto que diz que
+  não cobra (`pix-demonstracao.svg`).
+- **Taxas, bairros, mínimo e tempos são EXEMPLO** (`PADRAO` no `loja.js`). A
+  casa ainda não disse os dela.
+- Carrinho em `localStorage`; o que se escreve na entrega, em `sessionStorage`.
 - O `+` chama `stopPropagation`: encostar nele não mostra a prova nem vira a
   página. A área de toque não cresce para o lado da faixa de virar.
 - Página fechada do livro leva `inert`, senão o Tab entraria em botões que
   ninguém vê.
-- Abrir o painel põe uma entrada no histórico, para o voltar do celular fechar
-  o painel em vez de sair do site. `scrollRestoration = 'manual'` ali é o que
-  impede a página de pular para o começo da seção na volta.
+- Abrir o painel lateral põe uma entrada no histórico, para o voltar do celular
+  fechá-lo em vez de sair do site. `scrollRestoration = 'manual'` ali impede a
+  página de pular para o começo da seção na volta.
 - **Duas regras a confirmar com o dono:** a meia a meia custa metade de cada
   sabor, e as esfihas de 2, 3 e 4 sabores escolhem entre as seis simples.
 - A cerveja é "a partir de", então o total com ela também é.
-- `privacidade.html` descreve o carrinho. Passou a enviar pedido ou pedir nome
-  e endereço, atualize lá antes.
+
+### O painel da casa (`#painel`)
+
+`painel.js` e `painel.css` só descem quando alguém abre. Pedidos, Cozinha,
+Cardápio e Loja. **Não tem senha**: é demonstração. No site definitivo ele sai
+daqui e vira página com login, porque quem abre muda preço.
+
+"Acabou o palmito" tira de venda tudo que leva palmito: o ingrediente vem do
+mesmo leitor que monta a pizza. Mussarela não está na lista, porque ela é base e
+não peça.
+
+Campo do painel grava ao sair ou no Enter e nunca é reescrito com o cursor
+dentro; por isso as abas Cardápio e Loja se **acertam**, não se refazem.
+
+### Onde os pedidos ficam
+
+No aparelho (`localStorage`), e entre abas pelo evento `storage`. Na prévia
+privada, `previa_banco.js` liga a `Loja` ao banco da prévia, e o pedido feito no
+celular aparece no painel do computador. O servidor do site definitivo entra
+pelo mesmo encaixe, `window.__pizzaMiaBanco`. **Mas preço e total terão de ser
+recalculados no servidor**: hoje quem soma é o navegador do cliente.
+
+Passou a enviar pedido de verdade, atualize `privacidade.html` antes.
+
+## Peso: o celular tem a própria pasta
+
+`assets/img/m/` tem as mesmas imagens com menos pixels, feitas por
+`ferramentas/leves.py`. Abaixo de 700px o `pizza.js` e o `main.js` pedem de lá e
+o HTML usa `<picture>`. **Refez uma imagem grande, rode o script de novo**, senão
+o celular mostra a velha. No celular só existem os quadros pares e o último.
+
+- As fontes moram em `assets/fontes/`. Não volte ao Google Fonts: era uma ida a
+  mais antes de a primeira letra aparecer.
+- Os scripts são pedidos por `preload` no `<head>`. Sem isso as imagens passavam
+  na frente e, em 4G ruim, a rede de segurança de 2,5s desligava a abertura.
+- O couro da capa só desce quando o cardápio se aproxima (classe `vestido`).
+
+## O mapa não pode falhar
+
+A **placa** com o endereço, a rota e o Waze está no HTML. O mapa do Google entra
+por cima dela pelo JS e só aparece depois de carregar. Se a página estiver num
+lugar que proíbe quadros de fora (a prévia), a placa fica e ninguém vê erro.
 
 ## Abertura: a pizza é feita na sua frente
 
@@ -613,10 +663,14 @@ abertura ali não tem sentido: a pessoa pediu outra seção.
 index.html            página única
 assets/css/style.css  estilos
 assets/js/pizza.js    o montador de pizzas (sem dependências)
-assets/js/main.js     Lenis + GSAP + ScrollTrigger
+assets/js/loja.js     o que está à venda e os pedidos
+assets/js/main.js     Lenis + GSAP + ScrollTrigger, e o pedido
+assets/js/painel.js   o painel da casa, só em #painel
 assets/img/           fotos da casa
 assets/img/pizza/     bases, ingredientes, queijo, letreiro
 assets/img/seq/       a pizza do palco, quadro a quadro, por sabor
+assets/img/m/         versões leves, para o celular
+assets/fontes/        Bagel Fat One e Figtree
 ferramentas/          como as imagens foram feitas (o site não usa)
 assets/vendor/        libs
 ```
