@@ -171,5 +171,7 @@
 .p-novo--senha{flex:1 1 100%}
 .p-novo[hidden]{display:none}
 .p-novo--senha .p-botao{grid-column:auto}
+.p-campo__fica{display:block;font-size:.95rem;margin-top:.2rem}
+.p-campo [aria-invalid=true]{border-color:#a30817;box-shadow:0 0 0 1px #a30817}
 .p-gente__diz{font-weight:700;overflow-wrap:anywhere}
 .p-convida .p-botao{justify-self:start}

@@ -82,8 +82,15 @@
     };
   }
 
+  /* "João Moto" vira joao.moto, ao criar e ao entrar. Igual em supabase/functions/equipe */
+  function arruma(t) {
+    return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+      .replace(/@.*$/, '').replace(/[^a-z0-9._-]+/g, '.').replace(/\.{2,}/g, '.').replace(/^[._-]+|[._-]+$/g, '');
+  }
+
   /* ---- a equipe, so para o dono ---- */
   var equipe = {
+    arruma: arruma,
     lista: function () { return sb.from('equipe').select('id,nome,usuario,papel,ativo').order('ativo', { ascending: false }).order('nome').then(function (r) {
       return certo(r).map(function (g) { g.usuario = g.usuario.replace(DOMINIO, ''); return g; });
     }).catch(function () { throw new Error('A lista não carregou. Confira a internet.'); }); },
@@ -91,7 +98,7 @@
       return sb.functions.invoke('equipe', { body: o }).then(function (r) {
         if (!r.error) { return r.data; }
         var c = r.error.context;
-        return (c && c.json ? c.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error(j.erro || 'Não deu certo. Confira a internet e tente de novo.'); });
+        return (c && c.json ? c.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { var e = new Error(j.erro || 'Não deu certo. Confira a internet e tente de novo.'); e.campo = j.campo; throw e; });
       });
     }
   };
@@ -110,7 +117,7 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault(); b.disabled = true; erro.textContent = '';
       var u = cs[0].value.trim().toLowerCase();
-      sb.auth.signInWithPassword({ email: u.indexOf('@') < 0 ? u + DOMINIO : u, password: cs[1].value }).then(function (r) {
+      sb.auth.signInWithPassword({ email: u.indexOf('@') < 0 ? arruma(u) + DOMINIO : u, password: cs[1].value }).then(function (r) {
         if (r.error) {
           b.disabled = false;
           erro.textContent = r.error.status === 400 ? 'Usuário ou senha não conferem.' : r.error.status === 429 ? 'Muitas tentativas. Espere um minuto.' : 'Sem resposta. Confira a internet e tente de novo.';

@@ -363,18 +363,23 @@
       explica.textContent = { entregador: 'Entra só na página de entregas: vê o que está na rua e dá baixa.', atendente: 'Entra no painel: pedidos, cozinha, cardápio e loja.', dono: 'Entra no painel e também mexe nesta aba.' }[papel];
     }
     f.appendChild(fs); f.appendChild(explica);
-    [['nome', 'Nome', ''], ['usuario', 'Usuário para entrar', 'ex.: joao.moto'], ['senha', 'Senha, 8 letras ou números no mínimo', '']].forEach(function (c) {
+    [['nome', 'Nome', ''], ['usuario', 'Usuário para entrar', 'ex.: moto07'], ['senha', 'Senha, 8 letras ou números no mínimo', '']].forEach(function (c) {
       var l = el('label', 'p-campo'), i = el('input'); l.appendChild(el('span', '', c[1])); i.type = 'text'; i.autocomplete = 'off'; i.required = true; i.placeholder = c[2];
       if (c[0] === 'usuario') { i.autocapitalize = 'none'; i.spellcheck = false; } if (c[0] === 'senha') { i.minLength = 8; }
+      i.addEventListener('input', function () { i.removeAttribute('aria-invalid'); });
       cs[c[0]] = i; l.appendChild(i); f.appendChild(l);
+      if (c[0] === 'usuario') {
+        var fica = el('small', 'p-campo__fica'); fica.id = 'usuario-fica'; i.setAttribute('aria-describedby', fica.id); l.appendChild(fica);
+        i.addEventListener('input', function () { var u = ctx.equipe.arruma(i.value); fica.textContent = u && u !== i.value ? 'Vai entrar como: ' + u : ''; });
+      }
     });
     var vai = el('button', 'p-botao', 'Criar acesso'); vai.type = 'submit'; f.appendChild(vai); f.appendChild(diz);
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); vai.disabled = true; certo('Criando…');
+      e.preventDefault(); vai.disabled = true; certo('Criando…'); Object.keys(cs).forEach(function (k) { cs[k].removeAttribute('aria-invalid'); });
       ctx.equipe.mandar({ acao: 'criar', papel: papel, nome: cs.nome.value, usuario: cs.usuario.value, senha: cs.senha.value }).then(function (r) {
         certo('Pronto. ' + cs.nome.value.trim() + ' entra com o usuário ' + r.usuario + ' e a senha que você escolheu.');
-        cs.nome.value = cs.usuario.value = cs.senha.value = ''; return listar();
-      }).catch(erro).then(function () { vai.disabled = false; });
+        cs.nome.value = cs.usuario.value = cs.senha.value = ''; cs.usuario.dispatchEvent(new Event('input')); return listar();
+      }).catch(function (e) { erro(e); if (cs[e.campo]) { cs[e.campo].setAttribute('aria-invalid', 'true'); cs[e.campo].focus(); } }).then(function () { vai.disabled = false; });
     });
     marca(); grade.appendChild(f); corpo.appendChild(grade); listar();
   }
