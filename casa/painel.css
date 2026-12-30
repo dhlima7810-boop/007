@@ -1,9 +1,11 @@
 /* =========================================================
-   Pizza Mia — o painel da casa. So desce quando #painel abre.
+   Pizza Mia — as telas da pizzaria. So desce quando uma delas abre.
    E ferramenta de trabalho: letra grande, alvo grande, nada voando. As
    cores e a fonte sao as do site.
    ========================================================= */
 .casa{position:fixed;inset:0;z-index:120;overflow-y:auto;overscroll-behavior:contain;background:var(--creme);color:var(--txt-escuro);font-size:1rem;line-height:1.35}
+.na-casa body > :not(.casa){visibility:hidden}
+.casa[hidden]{display:none}
 .casa :focus-visible{outline:3px solid #b40a1a;outline-offset:2px}
 .casa h1:focus{outline:none}
 .casa input{width:100%;min-height:44px;padding:.5rem .7rem;border:2px solid rgba(59,6,12,.35);border-radius:10px;background:#fff;color:inherit;font:inherit;font-variant-numeric:tabular-nums}
@@ -74,6 +76,7 @@
 .comanda__soma strong{font-family:var(--display);font-weight:400;font-size:1.4rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .comanda footer{display:flex;flex-wrap:wrap;gap:.5rem}
 .comanda footer .p-botao{flex:1 1 11rem}
+.comanda__rua{flex:1 1 100%;font-weight:700}
 .p-fim{margin-top:2rem}
 .casa summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
 .casa summary::before{content:'';flex:none;width:.6rem;height:.6rem;margin:0 .8rem 0 .2rem;border-right:3px solid;border-bottom:3px solid;transform:rotate(-45deg)}
@@ -131,3 +134,23 @@
 .p-novo{display:grid;grid-template-columns:minmax(0,1fr) 6.4rem;gap:.6rem}
 .p-novo .p-botao{grid-column:1/-1;justify-self:start}
 .p-bloco .p-leve{justify-self:start}
+
+/* o entregador le no celular, na rua, com uma mao */
+.p-topo--so{padding-bottom:.7rem}
+.p-corpo--entrega{max-width:760px}
+.casa .entrega__titulo{font-size:1.7rem;margin-bottom:1rem}
+.entrega__titulo:focus{outline:none}
+.p-entregas{display:grid;gap:1.2rem}
+.entrega{gap:.9rem}
+.entrega h2{font-size:1.5rem}
+.entrega__onde b{display:block;font-size:1.45rem;line-height:1.15;overflow-wrap:anywhere}
+.entrega__onde span{display:block;font-size:1.1rem}
+.entrega__atalhos{display:flex;flex-wrap:wrap;gap:.6rem}
+.entrega__atalhos a{flex:1 1 9rem;display:flex;align-items:center;justify-content:center;min-height:52px;text-decoration:none;text-align:center}
+.entrega__cobra{padding:.8rem 1rem;border-radius:12px;background:var(--amarelo)}
+.entrega__cobra b{display:block;font-size:1.15rem}
+.entrega__cobra--pago{background:#d8efdf}
+.entrega__leva{color:var(--txt-escuro-2);overflow-wrap:anywhere}
+.entrega__fim{min-height:60px;font-size:1.1rem}
+.entrega__fim[data-certeza]{background:#0f7a3c}
+.p-aviso--som{margin:.7rem clamp(1rem,3vw,2rem) 0}

@@ -1304,9 +1304,8 @@
       pe.textContent = '';
       var acabou = p.estado === 'fim' || p.estado === 'cancelado';
       if (acabou) { pe.appendChild(acao('Fazer outro pedido', function () { meu = null; atualizar(); sair(); })); }
-      var b = el('button', 'botao botao--contorno balcao__acao', 'Ver como a casa recebe');
-      b.addEventListener('click', function () { naHistoria = false; sair(true); location.hash = 'painel'; });
-      pe.appendChild(b); pe.appendChild(avisoDemo());
+      pe.appendChild(avisoDemo());
+      document.dispatchEvent(new CustomEvent('pizzamia:pedido', { detail: pe }));
       if (antes && anima) {
         gsap.from(frase, { y: 24, opacity: 0, duration: .8, ease: 'expo.out' });
         var foto = corpo.querySelector('.retrato--grande');
@@ -1395,37 +1394,12 @@
     recordar(); vender(); atualizar();
     Loja.aoMudar(vender);
 
-    /* ---- o painel da casa, em #painel ----
-       So desce quando alguem abre: quem veio pedir pizza nao paga por ele. */
-    var painel = null;
-    function chamar(volte) {
-      if (window.PainelDaCasa) { window.PainelDaCasa.abrir(painel, { itens: itens, anima: anima, fechar: function () {
-        try { history.replaceState(null, '', location.href.split('#')[0]); } catch (erro) { location.hash = ''; }
-        rota();
-      } }); return; }
-      if (!volte) { return; }
-      var css = el('link'); css.rel = 'stylesheet'; css.href = 'assets/css/painel.css'; document.head.appendChild(css);
-      var js = el('script'); js.src = 'assets/js/painel.js';
-      css.onload = js.onload = function () { if (css.sheet && window.PainelDaCasa && location.hash === '#painel') { chamar(); } };
-      js.onerror = css.onerror = function () { painel.textContent = 'O painel não carregou. Confira a internet e recarregue a página.'; };
-      document.body.appendChild(js);
-    }
-    // o site atras do painel sai do Tab e do leitor de tela
-    function atras(sai) { Array.prototype.forEach.call(document.body.children, function (x) { if (x !== painel) { x.inert = sai; } }); }
-    function rota() {
-      var quer = location.hash === '#painel';
-      if (quer === raiz.classList.contains('no-painel')) { return; }
-      if (quer) {
-        if (aberto) { naHistoria = false; sair(true); }
-        if (!painel) { painel = el('div', 'casa'); painel.id = 'painelCasa'; painel.setAttribute('data-lenis-prevent', ''); document.body.appendChild(painel); }
-        painel.hidden = false; atras(true); raiz.classList.add('no-painel'); travarFundo(true); chamar(true);
-      } else {
-        raiz.classList.remove('no-painel'); atras(false); painel.hidden = true; travarFundo(false);
-        if (window.PainelDaCasa) { window.PainelDaCasa.fechar(); }
-      }
-    }
-    window.addEventListener('hashchange', rota);
-    setTimeout(rota, 0);   // depois que o Lenis existir
+    // o que a demonstracao encaixa por cima. O site do cliente nao usa.
+    window.__pizzaMiaSite = {
+      itens: itens, anima: anima,
+      largar: function () { if (aberto) { naHistoria = false; sair(true); } },
+      travar: function (sim) { travarFundo(sim); }
+    };
   })();
 
   /* -------------------------------------------------------

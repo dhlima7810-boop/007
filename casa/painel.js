@@ -5,8 +5,11 @@
    site do cliente escuta a mesma `Loja`, entao preco, promocao e esgotado
    mudam la na hora, com a pagina aberta.
 
-   E demonstracao: ainda NAO tem senha. No site definitivo isto sai daqui e
-   vira uma pagina com login, porque quem abre muda preco.
+   Quem atende faz tres coisas: manda ao forno, marca pronto, diz que saiu.
+   Quem diz que entregou e o entregador (entregador.js).
+
+   E demonstracao: ainda NAO tem senha. No site definitivo vira uma pagina com
+   login, porque quem abre muda preco.
    ========================================================= */
 (function () {
   'use strict';
@@ -14,7 +17,7 @@
   var Loja = window.Loja, reais = Loja.reais;
   var raiz = null, corpo = null, ctx = null, aba = 'pedidos', vivo = false, relogio = null;
   var acertar = function () {};       // cada aba diz como se atualizar
-  var vistos = null, som = null;
+  var vistos = null, som = null, querSom = true;
 
   var ABAS = [['pedidos', 'Pedidos'], ['cozinha', 'Cozinha'], ['cardapio', 'Cardápio'], ['loja', 'Loja']];
   var SECOES = [['salgadas', 'Salgadas'], ['doces', 'Doces'], ['bordas', 'Bordas'], ['esfihas', 'Esfihas'], ['pacotes', 'Pacotes'], ['bebidas', 'Bebidas']];
@@ -107,8 +110,17 @@
       s.appendChild(el('span', '', k + (p.frete ? ' · entrega ' + reais(p.frete) : ''))); s.appendChild(el('strong', '', reais(p.total))); c.appendChild(s);
     }
     var prox = Loja.proximo(p);
-    if (prox && p.estado !== 'cancelado' && !(cozinha && p.estado === 'pronto')) {
-      var pe = el('footer'), b = botao('p-botao', prox === 'fim' ? (p.tipo === 'entrega' ? 'Entregue' : 'Retirado') : cozinha && prox === 'preparo' ? 'Começar' : ACAO[prox], function () { Loja.andar(p.id, prox); });
+    if (p.estado === 'saiu') {
+      // com o entregador. A casa so da baixa se ele nao conseguir confirmar
+      var na = el('footer'); na.appendChild(el('p', 'comanda__rua', 'Com o entregador. Ele confirma quando entregar.'));
+      var bx = botao('p-leve', 'Dar baixa por aqui', function () {
+        if (bx.dataset.certeza) { Loja.andar(p.id, 'fim'); return; }
+        bx.dataset.certeza = '1'; bx.textContent = 'Já foi entregue mesmo?';
+        setTimeout(function () { delete bx.dataset.certeza; bx.textContent = 'Dar baixa por aqui'; }, 4000);
+      });
+      bx.dataset.foco = p.id + ':baixa'; na.appendChild(bx); c.appendChild(na);
+    } else if (prox && p.estado !== 'cancelado' && !(cozinha && p.estado === 'pronto')) {
+      var pe = el('footer'), b = botao('p-botao', prox === 'fim' ? 'Retirado' : cozinha && prox === 'preparo' ? 'Começar' : ACAO[prox], function () { Loja.andar(p.id, prox); });
       b.dataset.foco = p.id + ':anda'; pe.appendChild(b);
       if (!cozinha) {
         var x = botao('p-leve', 'Cancelar', function () {
@@ -319,9 +331,23 @@
     });
   }
 
-  /* ---- campainha: tres notas, sem arquivo ---- */
+  /* ---- campainha: tres notas, sem arquivo ----
+     Vem ligada. O navegador so deixa tocar depois de um toque na pagina; ate
+     la o aviso do alto pede esse toque. */
+  function toca() { return querSom && !!som && som.state === 'running'; }
+  function acordar() {
+    if (!querSom) { return; }
+    try {
+      if (!som) { som = new (window.AudioContext || window.webkitAudioContext)(); som.onstatechange = situacao; }
+      if (som.state !== 'running') { som.resume().then(situacao, function () {}); }
+    } catch (erro) { som = null; }
+  }
+  function situacao() {
+    if (!topo.som) { return; }
+    topo.som.acertar(); topo.toque.hidden = !querSom || toca();
+  }
   function tocar() {
-    if (!som) { return; }
+    if (!toca()) { return; }
     [660, 880, 1100].forEach(function (f, i) {
       var o = som.createOscillator(), g = som.createGain(), t = som.currentTime + i * .16;
       o.frequency.value = f; o.connect(g); g.connect(som.destination);
@@ -347,9 +373,9 @@
     topo.titulo = el('h1', '', 'Painel da casa'); topo.titulo.tabIndex = -1; f.appendChild(topo.titulo);
     topo.aceita = chave(function (on) { return on ? 'Recebendo pedidos' : 'Pedidos pausados'; }, function () { return Loja.dados().aceitando; }, function (on) { Loja.mexer(function (c) { c.aceitando = on; }); });
     f.appendChild(topo.aceita);
-    topo.som = chave(function (on) { return on ? 'Campainha ligada' : 'Campainha desligada'; }, function () { return !!som; }, function (on) {
-      if (on) { try { som = new (window.AudioContext || window.webkitAudioContext)(); tocar(); } catch (erro) { som = null; } } else { som.close(); som = null; }
-      topo.som.acertar();
+    topo.som = chave(function (on) { return on ? 'Campainha ligada' : 'Campainha desligada'; }, function () { return querSom; }, function (on) {
+      querSom = on; acordar(); situacao();
+      if (on && som) { som.resume().then(tocar, function () {}); }
     });
     f.appendChild(topo.som);
     f.appendChild(botao('p-leve p-leve--claro', 'Voltar ao site', function () { ctx.fechar(); }));
@@ -358,6 +384,8 @@
     ABAS.forEach(function (a) { var b = botao('', a[1], function () { trocarAba(a[0]); }); b.dataset.aba = a[0]; n.appendChild(b); if (a[0] === 'pedidos') { topo.novos = el('span', 'p-abas__conta'); b.appendChild(topo.novos); } });
     raiz.appendChild(h); raiz.appendChild(n);
     topo.estado = el('p', 'p-estado'); topo.estado.setAttribute('role', 'status'); raiz.appendChild(topo.estado);
+    topo.toque = el('p', 'p-aviso p-aviso--som', 'Toque em qualquer lugar da tela para a campainha poder tocar.'); topo.toque.hidden = true; raiz.appendChild(topo.toque);
+    raiz.addEventListener('pointerdown', acordar); raiz.addEventListener('keydown', acordar);
     corpo = el('div', 'p-corpo'); raiz.appendChild(corpo);
   }
   function mudou() {
@@ -383,7 +411,7 @@
     abrir: function (onde, contexto) {
       ctx = contexto; vivo = true; vistos = null;
       if (raiz !== onde || !corpo) { raiz = onde; montar(); }
-      trocarAba(aba); mudou();
+      trocarAba(aba); mudou(); acordar(); situacao();
       clearInterval(relogio); relogio = setInterval(relogios, 20000);
       topo.titulo.focus({ preventScroll: true });
     },

@@ -1164,8 +1164,6 @@ textarea.campo__caixa{resize:vertical;display:block}
 /* com o teclado aberto ou tela baixa, o rodape do balcao rola junto */
 @media (max-height:560px){ .balcao__folha{overflow-y:auto} .balcao__corpo{overflow:visible;flex:none} }
 
-/* o painel aberto cobre o site: o que esta atras nem e pintado */
-.no-painel body > :not(.casa){visibility:hidden}
 
 /* ---- a placa: o endereco que nao depende do Google ---- */
 .placa{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:1.4rem;padding:1.6rem;background:var(--vinho);color:#fff;text-align:center}

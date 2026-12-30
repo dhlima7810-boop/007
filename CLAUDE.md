@@ -401,11 +401,33 @@ não houver envio e cobrança de verdade.
   sabor, e as esfihas de 2, 3 e 4 sabores escolhem entre as seis simples.
 - A cerveja é "a partir de", então o total com ela também é.
 
-### O painel da casa (`#painel`)
+### Três telas: cliente, pizzaria e entregador
 
-`painel.js` e `painel.css` só descem quando alguém abre. Pedidos, Cozinha,
-Cardápio e Loja. **Não tem senha**: é demonstração. No site definitivo ele sai
-daqui e vira página com login, porque quem abre muda preço.
+Pedido do Dheryck: **o site que vai para a internet não mostra nada da
+pizzaria.** Então tudo dela mora na pasta `casa/`, e o `index.html` não a cita:
+nem link, nem rota, nem script. Não traga nada de lá para `assets/`, e **não
+publique a pasta `casa/`** junto com o site.
+
+- **Cliente:** `index.html`. Pede, paga e acompanha.
+- **Pizzaria** (`#painel`, `casa/painel.js`): a campainha toca a cada pedido e
+  quem atende faz três coisas: manda ao forno, marca pronto, diz que saiu.
+  "Entregue" não é dela; há só um "Dar baixa por aqui" para o entregador que
+  ficou sem celular.
+- **Entregador** (`#entregador`, `casa/entregador.js`): só o que está na rua, o
+  que cobrar, e confirmar a entrega em dois toques. Retirada não passa por ele.
+
+Quem junta as três é `ferramentas/previa.py`, para a demonstração que se mostra
+ao dono: ele põe o `casa/casa.js` no `index.html` e grava o site puro em
+`cliente.html`. O `main.js` só oferece o encaixe `window.__pizzaMiaSite` e o
+evento `pizzamia:pedido`.
+
+A campainha vem ligada, mas navegador nenhum toca som antes de um toque na
+página; por isso o aviso no alto do painel até alguém tocar na tela.
+
+### O painel da pizzaria
+
+Pedidos, Cozinha, Cardápio e Loja. **Não tem senha**: é demonstração. No site
+definitivo as duas telas viram páginas com login, porque quem abre muda preço.
 
 "Acabou o palmito" tira de venda tudo que leva palmito: o ingrediente vem do
 mesmo leitor que monta a pizza. Mussarela não está na lista, porque ela é base e
@@ -674,7 +696,7 @@ assets/css/style.css  estilos
 assets/js/pizza.js    o montador de pizzas (sem dependências)
 assets/js/loja.js     o que está à venda e os pedidos
 assets/js/main.js     Lenis + GSAP + ScrollTrigger, e o pedido
-assets/js/painel.js   o painel da casa, só em #painel
+casa/                 painel e entregador (não vai para a internet)
 assets/img/           fotos da casa
 assets/img/pizza/     bases, ingredientes, queijo, letreiro
 assets/img/seq/       a pizza do palco, quadro a quadro, por sabor

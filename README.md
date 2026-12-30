@@ -129,7 +129,10 @@ Hoje o pedido, o pagamento e o painel são demonstração. Para valer:
    cozinha. Entra pelo encaixe `window.__pizzaMiaBanco` (ver `loja.js`).
 2. **Conta de pagamento no CNPJ da pizzaria** (Mercado Pago ou outra), para Pix
    e cartão. O número do cartão nunca passa pelo site.
-3. **Login no painel**, em página separada.
+3. **Login no painel e na tela do entregador**, em páginas separadas. Hoje elas
+   moram em `casa/` e só entram na demonstração (`ferramentas/previa.py`).
+   **Não publique essa pasta com o site.** O servidor também tem de entregar a
+   cada cliente só o pedido dele, e ao entregador só o que está na rua.
 4. **Da casa:** bairros atendidos, taxas, pedido mínimo, tempo de entrega, regra
    da meia a meia e sabores das esfihas de 2, 3 e 4.
 5. **`privacidade.html`** atualizada antes de receber dados de clientes.
