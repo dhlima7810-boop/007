@@ -1,3 +1,21 @@
+# ESTA BRANCH É A PIZZA PIPA (versão fictícia, para portfólio)
+
+Pedido do Dheryck: mostrar o site no portfólio sem usar a marca da Pizza Mia.
+**Nunca junte esta branch com a do site real**, em nenhum sentido. O que muda
+em relação ao texto abaixo, que foi escrito para o site real e segue valendo
+para animação, livro e palco:
+
+- Nome Pizza Pipa, segunda palavra do palco PIPA, logo `logo.jpg` (cabeçalho)
+  e `logo-capa.jpg` (capa do cardápio). Refazer: `ferramentas/marca_ficticia.py`.
+- Nada da casa real pode voltar: nome, logo, fotos, endereço, telefone, CNPJ,
+  Instagram, preços, promoções. As fotos agora são do Pexels.
+- Telefone (11) 1234-5678 não existe; tocar nele mostra um aviso (§3c do JS).
+- Mapa desenhado em SVG, sem Google. Sem JSON-LD, canonical nem sitemap.
+- A pasta `casa/` vai junto: aqui o painel faz parte do que se mostra.
+- O rodapé diz que a pizzaria não existe. **Não tire.**
+
+---
+
 # Pizza Mia — site
 
 Site estático da pizzaria Pizza Mia (Av. Emilio Ribas, 3175 — Vila Galvão,

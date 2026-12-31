@@ -1,31 +1,19 @@
-"""Prepara a demonstracao privada, a que se mostra ao dono: o site com as telas
-da pizzaria por cima (pasta casa/). cliente.html e o site do cliente, sem elas:
-e o que vai para a internet.
-
-Copia o site como ele e, em arquivos separados.
-Nao embuta as imagens no HTML: com 15 MB num arquivo so, o celular demorava a
-receber o main.js e a rede de seguranca desligava a abertura.
-    python ferramentas/previa.py pasta_de_saida
+"""Copia o site, so o que vai para o ar, para uma pasta.
+    python ferramentas/previa.py pasta_de_saida [--visor]
+--visor afrouxa a rede de seguranca do <head>: o visor da previa e mais lento
+que um servidor comum.
 """
 import os, shutil, sys
 
 saida = sys.argv[1]
-shutil.copytree('assets', os.path.join(saida, 'assets'), dirs_exist_ok=True)
-for p in ('privacidade.html', 'termos.html'):
+for d in ('assets', 'casa'):
+    shutil.copytree(d, os.path.join(saida, d), dirs_exist_ok=True)
+for p in ('index.html', 'privacidade.html', 'termos.html', 'robots.txt', '_headers'):
     shutil.copy(p, saida)
-h = open('index.html', encoding='utf-8').read()
-def troca(a, b):
-    global h
-    assert h.count(a) == 1, a
-    h = h.replace(a, b)
-# cliente e painel conversam pelo banco da propria previa, entre aparelhos
-shutil.copy('ferramentas/previa_banco.js', os.path.join(saida, 'assets/js/previa_banco.js'))
-troca('<script src="assets/js/loja.js"></script>', '<script src="assets/js/previa_banco.js"></script>\n<script src="assets/js/loja.js"></script>')
-# o visor da previa e mais lento que um servidor comum
-troca('}, 2500);', '}, 12000);')
-open(os.path.join(saida, 'cliente.html'), 'w', encoding='utf-8').write(h)
-troca('<meta name="description"', '<meta name="claude:search" content="Prévia do site da pizzaria Pizza Mia, em português. A página abre com a pizza sendo feita, quatro sabores trocam a cor, dá para passar o dedo por 75 pizzas, folhear o cardápio em livro, montar o carrinho, simular entrega e pagamento e acompanhar o pedido. Em #painel fica o painel da pizzaria, com pedidos, cozinha, preços, esgotados e taxas de entrega; em #entregador, a tela de quem leva; em cliente.html, o site como o cliente vai ver. É demonstração: nada é cobrado.">\n<meta name="description"')
-# so a demonstracao leva as telas da pizzaria
-shutil.copytree('casa', os.path.join(saida, 'casa'), dirs_exist_ok=True)
-troca('<script src="assets/js/main.js"></script>', '<script src="assets/js/main.js"></script>\n<script src="casa/casa.js"></script>')
-open(os.path.join(saida, 'index.html'), 'w', encoding='utf-8').write(h)
+if '--visor' in sys.argv:
+    f = os.path.join(saida, 'index.html')
+    h = open(f, encoding='utf-8').read()
+    assert h.count('}, 2500);') == 1
+    h = h.replace('}, 2500);', '}, 12000);')
+    h = h.replace('</title>', '</title>\n<meta name="claude:search" content="Site conceito da Pizza Pipa, uma pizzaria fictícia, em português. A página abre com a pizza sendo feita, quatro sabores trocam a cor, 75 pizzas se montam sozinhas, o cardápio é um livro que folheia, e o pedido vai do carrinho ao painel da pizzaria e à tela do entregador. É demonstração: nada é vendido.">', 1)
+    open(f, 'w', encoding='utf-8').write(h)

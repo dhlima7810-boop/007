@@ -1,5 +1,5 @@
 /* =========================================================
-   Pizza Mia — o montador de pizzas
+   Pizza Pipa — o montador de pizzas
 
    Desenha a pizza de qualquer sabor do cardapio a partir do que o
    PROPRIO CARDAPIO diz que ela leva. Nao existe lista de receitas
@@ -187,5 +187,5 @@
     });
   }
 
-  window.PizzaMia = { imagem: imagem, montar: montar, carregar: carregar, pintar: pintar, soltar: soltar };
+  window.PizzaPipa = { imagem: imagem, montar: montar, carregar: carregar, pintar: pintar, soltar: soltar };
 })();

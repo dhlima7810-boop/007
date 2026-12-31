@@ -1,5 +1,5 @@
 /* =========================================================
-   Pizza Mia — o painel da casa (#painel)
+   Pizza Pipa — o painel da casa (#painel)
 
    Pedidos, cozinha, cardapio e loja. Le e escreve so por `Loja` (loja.js); o
    site do cliente escuta a mesma `Loja`, entao preco, promocao e esgotado

@@ -1,5 +1,5 @@
 /* =========================================================
-   Pizza Mia — a parte da pizzaria
+   Pizza Pipa — a parte da pizzaria
 
    O SITE DO CLIENTE NAO CARREGA NADA DESTA PASTA. index.html nao cita este
    arquivo; quem o poe na pagina e ferramentas/previa.py, so na demonstracao.
@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var site = window.__pizzaMiaSite;
+  var site = window.__pizzaPipaSite;
   if (!site) { return; }
   var raiz = document.documentElement;
   var TELAS = {
@@ -72,7 +72,7 @@
   setTimeout(rota, 0);
 
   /* ---- os atalhos da demonstracao ---- */
-  document.addEventListener('pizzamia:pedido', function (e) {
+  document.addEventListener('pizzapipa:pedido', function (e) {
     var b = el('button', 'botao botao--contorno balcao__acao', 'Ver como a casa recebe');
     b.type = 'button';
     b.addEventListener('click', function () { site.largar(); location.hash = 'painel'; });
@@ -80,8 +80,8 @@
   });
   var rodape = document.querySelector('.rodape__legal');
   if (rodape) {
-    var p = el('p', 'rodape__creditos', 'Só nesta demonstração: ');
-    [['#painel', 'Painel da pizzaria'], ['#entregador', 'Tela do entregador'], ['cliente.html', 'Site do cliente']].forEach(function (x, i) {
+    var p = el('p', 'rodape__creditos', 'Veja também o outro lado: ');
+    [['#painel', 'Painel da pizzaria'], ['#entregador', 'Tela do entregador']].forEach(function (x, i) {
       if (i) { p.appendChild(document.createTextNode(' · ')); }
       var a = el('a', 'elo', x[1]); a.href = x[0]; p.appendChild(a);
     });

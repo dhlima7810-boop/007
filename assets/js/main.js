@@ -1,5 +1,5 @@
 /* =========================================================
-   Pizza Mia — comportamento e animação
+   Pizza Pipa — comportamento e animação
 
    Regra do projeto (CLAUDE.md):
    toda animação usa Lenis no scroll e GSAP no movimento.
@@ -181,41 +181,27 @@
   }
 
   /* =======================================================
-     3c. O mapa
-
-     A placa com o endereco ja esta na pagina e nao depende de ninguem. O mapa
-     do Google entra por cima dela so quando chega; se a rede cair ou se quem
-     mostra a pagina proibir quadros de fora (e o caso da previa), a placa
-     fica e ninguem ve erro.
+     3c. O telefone nao existe, e o endereco e desenhado
+     A pizzaria e ficticia: tocar no telefone diz isso em vez de discar.
      ======================================================= */
-  (function mapa() {
-    var caixa = document.getElementById('mapa');
-    if (!caixa || !('IntersectionObserver' in window)) { return; }
-    var r = navigator.connection || {}, quadro = null;
-    if (r.saveData || /2g/.test(r.effectiveType || '')) { return; }
-    function tirar() { if (quadro) { quadro.remove(); quadro = null; } }
-    document.addEventListener('securitypolicyviolation', function (e) {
-      if (/^(frame|child|default)-src/.test(e.effectiveDirective || e.violatedDirective)) { tirar(); }
+  (function telefone() {
+    var a = document.createElement('p'), some = 0;
+    a.className = 'ficticio'; a.setAttribute('role', 'status');
+    document.body.appendChild(a);
+    document.addEventListener('click', function (e) {
+      var l = e.target.closest && e.target.closest('a[href="tel:+551112345678"]');
+      if (!l) { return; }
+      e.preventDefault();
+      a.textContent = 'Pizzaria fictícia: este telefone não existe. O pedido pelo cardápio funciona, em demonstração.';
+      a.classList.add('aparece');
+      clearTimeout(some);
+      some = setTimeout(function () { a.classList.remove('aparece'); }, 5000);
     });
-    var o = new IntersectionObserver(function (v) {
-      if (!v[0].isIntersecting) { return; }
-      o.disconnect();
-      if (navigator.onLine === false) { return; }
-      quadro = document.createElement('iframe');
-      quadro.title = 'Mapa com a localização da Pizza Mia';
-      quadro.referrerPolicy = 'no-referrer-when-downgrade';
-      quadro.src = caixa.dataset.mapa;
-      var q = quadro;
-      // o aviso de bloqueio pode chegar junto com o load: espera um instante
-      quadro.addEventListener('load', function () { setTimeout(function () { if (quadro === q) { caixa.classList.add('com-mapa'); } }, 300); });
-      caixa.insertBefore(quadro, caixa.firstChild);
-    }, { rootMargin: '300px' });
-    o.observe(caixa);
   })();
   var copiar = document.getElementById('copiarEndereco');
   if (copiar) {
     copiar.addEventListener('click', function () {
-      var diz = document.getElementById('copiouEndereco'), texto = 'Av. Emilio Ribas, 3175, Vila Galvão, Guarulhos, SP';
+      var diz = document.getElementById('copiouEndereco'), texto = 'Rua do Vento Bom, 88, Vila Pipa, São Paulo, SP';
       function foi(ok) { diz.textContent = ok ? 'Endereço copiado.' : texto; }
       try { navigator.clipboard.writeText(texto).then(function () { foi(true); }, function () { foi(false); }); } catch (erro) { foi(false); }
     });
@@ -317,7 +303,7 @@
 
   (function forno() {
     var mesa = document.getElementById('forno');
-    if (!mesa || !window.PizzaMia || !sabores.length) { return; }
+    if (!mesa || !window.PizzaPipa || !sabores.length) { return; }
     var prato = document.getElementById('fornoPrato');
     // [antes, da vez, depois]: ao trocar elas giram de papel, e nenhuma
     // precisa ser repintada no meio do movimento
@@ -344,8 +330,8 @@
 
     function desenharMini(b) {
       var s = sabores[+b.dataset.i];
-      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
-        PizzaMia.pintar(b.querySelector('canvas').getContext('2d'), z, 1);
+      PizzaPipa.carregar(PizzaPipa.montar(s.nome, s.ing)).then(function (z) {
+        PizzaPipa.pintar(b.querySelector('canvas').getContext('2d'), z, 1);
       }).catch(function () {});
     }
 
@@ -395,8 +381,8 @@
     function pintarEm(t, i) {
       var s = sabores[i];
       t.dataset.i = i;
-      return PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
-        if (+t.dataset.i === i) { PizzaMia.pintar(t.getContext('2d'), z, 1); }
+      return PizzaPipa.carregar(PizzaPipa.montar(s.nome, s.ing)).then(function (z) {
+        if (+t.dataset.i === i) { PizzaPipa.pintar(t.getContext('2d'), z, 1); }
         return z;
       }).catch(function () {});
     }
@@ -424,13 +410,13 @@
       caberNome();
       ing.textContent = s.ing || s.nome;
       fornoPreco();
-      var fichas = PizzaMia.montar(s.nome, s.ing).ingredientes.slice();
+      var fichas = PizzaPipa.montar(s.nome, s.ing).ingredientes.slice();
       COBERTURA.forEach(function (c) { if (c[0].test(s.ing) && fichas.indexOf(c[1]) < 0) { fichas.push(c[1]); } });
       soltos.textContent = '';
       fichas.forEach(function (id) {
         var li = document.createElement('li'), c = document.createElement('canvas');
         c.width = c.height = 150; li.appendChild(c); soltos.appendChild(li);
-        PizzaMia.soltar(c.getContext('2d'), id).catch(function () {});
+        PizzaPipa.soltar(c.getContext('2d'), id).catch(function () {});
       });
       if (anima) {
         gsap.killTweensOf([nome, ing, preco]);
@@ -460,15 +446,15 @@
       u = 0; contar(i); rotular(); posicionar();
       var s = sabores[i], t = telas[1];
       t.dataset.i = i;
-      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (pizza) {
+      PizzaPipa.carregar(PizzaPipa.montar(s.nome, s.ing)).then(function (pizza) {
         if (atual !== i || +t.dataset.i !== i) { return; }
         var ctx = t.getContext('2d');
         vizinhas();
-        if (!anima) { PizzaMia.pintar(ctx, pizza, 1); return; }
+        if (!anima) { PizzaPipa.pintar(ctx, pizza, 1); return; }
         var g = { t: 0 };
         corre = gsap.timeline()
           .fromTo(t, { rotation: -46, scale: .9 }, { rotation: 0, scale: 1, duration: 1.8, ease: 'expo.out' }, 0)
-          .to(g, { t: 1, duration: 2.2, ease: 'power3.out', onUpdate: function () { PizzaMia.pintar(ctx, pizza, g.t); } }, 0);
+          .to(g, { t: 1, duration: 2.2, ease: 'power3.out', onUpdate: function () { PizzaPipa.pintar(ctx, pizza, g.t); } }, 0);
       }).catch(function () {});
     }
 
@@ -586,7 +572,7 @@
 
   (function fotografar() {
     var secao = document.getElementById('cardapio'), fila = [];
-    if (!secao || !window.PizzaMia) { return; }
+    if (!secao || !window.PizzaPipa) { return; }
     secao.querySelectorAll('.ticket__item').forEach(function (li) {
       var ing = li.querySelector('.ticket__ing');
       var r = receita(li.closest('.secao-card').dataset.secao, li.querySelector('.ticket__nome').textContent.trim(), ing ? ing.textContent.trim() : '');
@@ -612,8 +598,8 @@
       var lote = fila.splice(0, 3);
       if (!lote.length) { return; }
       Promise.all(lote.map(function (x) {
-        return PizzaMia.carregar(PizzaMia.montar(x[1].nome, x[1].ing, x[1].esfiha)).then(function (z) {
-          PizzaMia.pintar(x[0].getContext('2d'), z, 1);
+        return PizzaPipa.carregar(PizzaPipa.montar(x[1].nome, x[1].ing, x[1].esfiha)).then(function (z) {
+          PizzaPipa.pintar(x[0].getContext('2d'), z, 1);
         });
       })).then(function () { setTimeout(pintarFila, 16); }).catch(function () {});
     }
@@ -686,7 +672,7 @@
       it.pizza = it.secao === 'salgadas' || it.secao === 'doces';
       // o que leva, para sair de venda quando o ingrediente acaba
       var r = receita(it.secao, it.nome, it.ing);
-      it.ings = r.nome && window.PizzaMia ? PizzaMia.montar(r.nome, r.ing, r.esfiha).ingredientes : [];
+      it.ings = r.nome && window.PizzaPipa ? PizzaPipa.montar(r.nome, r.ing, r.esfiha).ingredientes : [];
       return it;
     });
     function da(secao) { return itens.filter(function (i) { return i.secao === secao; }); }
@@ -720,16 +706,16 @@
       return Promise.all([a, b].map(function (s) {
         if (!s) { return null; }
         var r = receita(s.secao, s.nome, s.ing);
-        return PizzaMia.carregar(PizzaMia.montar(r.nome, r.ing, r.esfiha));
+        return PizzaPipa.carregar(PizzaPipa.montar(r.nome, r.ing, r.esfiha));
       }));
     }
     function servir(tela, par, t) {
       var ctx = tela.getContext('2d'), L = tela.width;
-      if (!par[1]) { PizzaMia.pintar(ctx, par[0], t); return; }
+      if (!par[1]) { PizzaPipa.pintar(ctx, par[0], t); return; }
       if (!tela.meias) { tela.meias = [0, 1].map(function () { var c = el('canvas'); c.width = c.height = L; return c; }); }
       ctx.clearRect(0, 0, L, L);
       par.forEach(function (p, k) {
-        PizzaMia.pintar(tela.meias[k].getContext('2d'), p, t);
+        PizzaPipa.pintar(tela.meias[k].getContext('2d'), p, t);
         ctx.drawImage(tela.meias[k], k * L / 2, 0, L / 2, L, k * L / 2, 0, L / 2, L);
       });
       ctx.fillStyle = 'rgba(70,14,4,.55)';
@@ -741,7 +727,7 @@
       if (imgs) {
         if (imgs.length > 1) { f.classList.add('retrato--dupla'); }
         imgs.forEach(function (n) { var i = new Image(); i.alt = ''; i.src = recorte(n); f.appendChild(i); });
-      } else if (window.PizzaMia) {
+      } else if (window.PizzaPipa) {
         var c = el('canvas'); c.width = c.height = lado || 150; f.appendChild(c);
         assar(it, meia).then(function (par) { servir(c, par, 1); }).catch(function () {});
       }
@@ -939,7 +925,7 @@
         else if (cabe < 10) { pe.appendChild(el('p', 'balcao__nota', cabe === 1 ? 'Só resta 1.' : 'Só restam ' + cabe + '.')); }
       }
 
-      if (it.pizza && window.PizzaMia) {
+      if (it.pizza && window.PizzaPipa) {
         quadro = el('canvas', 'montar__pizza'); quadro.width = quadro.height = 620;
         quadro.setAttribute('role', 'img');
         corpo.appendChild(quadro);
@@ -1034,7 +1020,7 @@
         pe.textContent = '';
         var t = el('p', 'balcao__total', 'Total'); t.appendChild(el('strong', '', totalTexto())); pe.appendChild(t);
         var parado = !Loja.dados().aceitando, ruim = linhas.some(problema), falta = minimoFalta();
-        if (parado) { pe.appendChild(el('p', 'balcao__nota balcao__nota--forte', 'A casa pausou os pedidos pelo site por alguns minutos. Se tiver pressa, ligue (11) 2452-8022.')); }
+        if (parado) { pe.appendChild(el('p', 'balcao__nota balcao__nota--forte', 'A casa pausou os pedidos pelo site por alguns minutos. Se tiver pressa, ligue (11) 1234-5678.')); }
         var b = acao('Continuar', function () { telaEntrega(); }); b.disabled = parado || ruim; pe.appendChild(b);
         if (falta > 0) { pe.appendChild(el('p', 'balcao__nota', 'Para entregar, faltam ' + reais(falta) + '. Para retirar, não tem mínimo.')); }
         pe.appendChild(avisoDemo());
@@ -1086,8 +1072,8 @@
     /* ---- daqui para baixo, fechar o pedido ----
        `ficha` e o que a pessoa escreveu. Fica so nesta aba. */
     var ficha = { tipo: 'entrega', nome: '', fone: '', rua: '', num: '', compl: '', bairro: '', obs: '', modo: 'pix', troco: '' };
-    try { Object.assign(ficha, JSON.parse(sessionStorage.getItem('pizzamia.ficha')) || {}); } catch (erro) {}
-    function anotar() { try { sessionStorage.setItem('pizzamia.ficha', JSON.stringify(ficha)); } catch (erro) {} }
+    try { Object.assign(ficha, JSON.parse(sessionStorage.getItem('pizzapipa.ficha')) || {}); } catch (erro) {}
+    function anotar() { try { sessionStorage.setItem('pizzapipa.ficha', JSON.stringify(ficha)); } catch (erro) {} }
 
     function avisoDemo() { return el('p', 'balcao__nota balcao__demo', 'Demonstração: nada é cobrado e nenhum pedido chega à pizzaria.'); }
     function entregaDaCasa() { return Loja.dados().entrega; }
@@ -1139,13 +1125,13 @@
       entregaDaCasa().bairros.forEach(function (b) { op(b.nome, b.nome + ' · ' + (b.taxa ? reais(b.taxa) : 'grátis')); });
       op('outro', 'Meu bairro não está aqui');
       sb.value = bairroEscolhido() || ficha.bairro === 'outro' ? ficha.bairro : '';
-      sb.addEventListener('change', function () { ficha.bairro = sb.value; anotar(); acusar(sb, sb.value === 'outro' ? 'Ligue (11) 2452-8022 para saber se a entrega chega aí, ou escolha retirar na loja.' : ''); rodape(); });
+      sb.addEventListener('change', function () { ficha.bairro = sb.value; anotar(); acusar(sb, sb.value === 'outro' ? 'Ligue (11) 1234-5678 para saber se a entrega chega aí, ou escolha retirar na loja.' : ''); rodape(); });
       db.appendChild(rb); db.appendChild(sb); onde.appendChild(db);
       var duo = el('div', 'campos');
       onde.appendChild(campo('rua', 'Rua'));
       duo.appendChild(campo('num', 'Número')); duo.appendChild(campo('compl', 'Complemento', 'se tiver')); onde.appendChild(duo);
       corpo.appendChild(onde);
-      var loja = el('p', 'onde__loja', 'Av. Emilio Ribas, 3175, Vila Galvão, Guarulhos.'); corpo.appendChild(loja);
+      var loja = el('p', 'onde__loja', 'Rua do Vento Bom, 88, Vila Pipa, São Paulo.'); corpo.appendChild(loja);
 
       corpo.appendChild(campo('nome', 'Seu nome'));
       corpo.appendChild(campo('fone', 'Telefone', '(11) 90000-0000', 'tel'));
@@ -1176,7 +1162,7 @@
         var ent = ficha.tipo === 'entrega', erros = [];
         function exige(id, vale, texto) { var i = document.getElementById('ficha-' + id); acusar(i, vale ? '' : texto); if (!vale) { erros.push(i); } }
         if (ent) {
-          exige('bairro', !!bairroEscolhido(), ficha.bairro === 'outro' ? 'Ligue (11) 2452-8022 para saber se a entrega chega aí, ou escolha retirar na loja.' : 'Escolha o bairro para calcular a entrega.');
+          exige('bairro', !!bairroEscolhido(), ficha.bairro === 'outro' ? 'Ligue (11) 1234-5678 para saber se a entrega chega aí, ou escolha retirar na loja.' : 'Escolha o bairro para calcular a entrega.');
           exige('rua', ficha.rua.trim().length > 2, 'Escreva o nome da rua.');
           exige('num', !!ficha.num.trim(), 'Falta o número.');
         }
@@ -1290,7 +1276,7 @@
         novo: 'A cozinha recebeu o seu pedido.', preparo: 'Já está no forno.',
         pronto: p.tipo === 'retirada' ? 'Pronto. Pode vir buscar.' : 'Pronto. Saindo daqui a pouco.',
         saiu: 'Está a caminho.', fim: p.tipo === 'retirada' ? 'Retirado. Bom apetite!' : 'Entregue. Bom apetite!',
-        cancelado: 'A casa cancelou este pedido. Ligue (11) 2452-8022 para saber o motivo.'
+        cancelado: 'A casa cancelou este pedido. Ligue (11) 1234-5678 para saber o motivo.'
       }[p.estado];
       ol.textContent = ''; ol.hidden = p.estado === 'cancelado';
       var s = Loja.passos(p), ja = s.indexOf(p.estado);
@@ -1305,7 +1291,7 @@
       var acabou = p.estado === 'fim' || p.estado === 'cancelado';
       if (acabou) { pe.appendChild(acao('Fazer outro pedido', function () { meu = null; atualizar(); sair(); })); }
       pe.appendChild(avisoDemo());
-      document.dispatchEvent(new CustomEvent('pizzamia:pedido', { detail: pe }));
+      document.dispatchEvent(new CustomEvent('pizzapipa:pedido', { detail: pe }));
       if (antes && anima) {
         gsap.from(frase, { y: 24, opacity: 0, duration: .8, ease: 'expo.out' });
         var foto = corpo.querySelector('.retrato--grande');
@@ -1350,14 +1336,14 @@
     /* ---- recarregar a pagina nao perde o carrinho ---- */
     function lembrar() {
       try {
-        localStorage.setItem('pizzamia.carrinho', JSON.stringify({ meu: meu, linhas: linhas.map(function (l) {
+        localStorage.setItem('pizzapipa.carrinho', JSON.stringify({ meu: meu, linhas: linhas.map(function (l) {
           return { k: l.item.k, n: l.n, meia: l.meia ? l.meia.k : null, borda: l.borda ? l.borda.nome : null, sabores: l.sabores || null };
         }) }));
       } catch (erro) {}
     }
     function recordar() {
       try {
-        var g = JSON.parse(localStorage.getItem('pizzamia.carrinho')) || {}, acha = function (k) { return itens.find(function (i) { return i.k === k; }); };
+        var g = JSON.parse(localStorage.getItem('pizzapipa.carrinho')) || {}, acha = function (k) { return itens.find(function (i) { return i.k === k; }); };
         meu = g.meu || null;
         (g.linhas || []).forEach(function (l) {
           var it = acha(l.k); if (!it || !(l.n > 0)) { return; }
@@ -1395,7 +1381,7 @@
     Loja.aoMudar(vender);
 
     // o que a demonstracao encaixa por cima. O site do cliente nao usa.
-    window.__pizzaMiaSite = {
+    window.__pizzaPipaSite = {
       itens: itens, anima: anima,
       largar: function () { if (aberto) { naHistoria = false; sair(true); } },
       travar: function (sim) { travarFundo(sim); }
@@ -1625,7 +1611,7 @@
      Dez unidades de tempo ao longo do palco:
        0–3,5   a palavra sobe, a pizza vai para o lado
        2,6–5   as quatro acoes entram e ficam
-       6–7,5   elas saem, a pizza volta ao meio e sobe o MIA
+       6–7,5   elas saem, a pizza volta ao meio e sobe o PIPA
        6,6–9,4 a fatia sai puxando queijo                       */
   var estreito = window.matchMedia('(max-width: 820px)');
   var acoes = cena.querySelectorAll('.acao');
@@ -1871,7 +1857,7 @@
       g.restore();
     });
     if (feito.pecas > 0 && ing.pizza) {
-      PizzaMia.pintar(ing.camada.getContext('2d'), ing.pizza, feito.pecas);
+      PizzaPipa.pintar(ing.camada.getContext('2d'), ing.pizza, feito.pecas);
       g.drawImage(ing.camada, 0, 0);
     }
   }
@@ -1983,14 +1969,14 @@
   if (!pulou) {
     var desiste = setTimeout(pularAbertura, 6000);
     Promise.all(['base-crua', 'base-molho', 'base-mussa', 'pecas-abertura'].map(function (n) {
-      return PizzaMia.imagem(n + '.webp');
+      return PizzaPipa.imagem(n + '.webp');
     })).then(function (r) {
       clearTimeout(desiste);
       if (pulou) { return; }
       ing = { crua: r[0], molho: r[1], mussa: r[2], pecas: r[3], pronto: true };
       // a mesma receita que virou textura no Blender: por isso as rodelas
       // caem exatamente onde estao na pizza em 3D
-      ing.pizza = PizzaMia.montar('Calabresa II', 'calabresa coberta com mussarela');
+      ing.pizza = PizzaPipa.montar('Calabresa II', 'calabresa coberta com mussarela');
       ing.camada = document.createElement('canvas');
       ing.camada.width = ing.camada.height = feitura.width;
       ing.pizza.folha = r[3];
@@ -2242,8 +2228,8 @@
       //    leva o nome dela no alto.
       var paginas = [];
       function ilustrar(quadro, s) {
-        PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
-          PizzaMia.pintar(quadro.getContext('2d'), z, 1);
+        PizzaPipa.carregar(PizzaPipa.montar(s.nome, s.ing)).then(function (z) {
+          PizzaPipa.pintar(quadro.getContext('2d'), z, 1);
         }).catch(function () {});
       }
 
@@ -2282,7 +2268,7 @@
             ol.appendChild(itens[k]);
           }
           pag.appendChild(ol);
-          if (fim - i <= 4 && window.PizzaMia) {
+          if (fim - i <= 4 && window.PizzaPipa) {
             // sobrou papel: uma pizza grande sangrando pela borda de baixo
             pag.classList.add('ticket__pag--curta');
             var figura = document.createElement('div'), quadro = document.createElement('canvas');
@@ -2872,7 +2858,7 @@
      ======================================================= */
   (function prova() {
     var caixa = document.getElementById('prova');
-    if (!caixa || !livro || !window.PizzaMia) { return; }
+    if (!caixa || !livro || !window.PizzaPipa) { return; }
     var ctx = document.getElementById('provaTela').getContext('2d');
     var vez = null, sai = null;
     gsap.set(caixa, { scale: .5, rotation: -40 });
@@ -2882,9 +2868,9 @@
       var s = sabores.find(function (x) { return x.li === li; });
       if (!s) { esconder(); return; }
       vez = li;
-      PizzaMia.carregar(PizzaMia.montar(s.nome, s.ing)).then(function (z) {
+      PizzaPipa.carregar(PizzaPipa.montar(s.nome, s.ing)).then(function (z) {
         if (vez !== li) { return; }
-        PizzaMia.pintar(ctx, z, 1);
+        PizzaPipa.pintar(ctx, z, 1);
         var r = li.getBoundingClientRect(), w = caixa.offsetWidth, L = livro.getBoundingClientRect();
         var naEsquerda = r.left + r.width / 2 < L.left + L.width / 2;
         var x = r.width > L.width * .6 ? L.right - w - 6 : (naEsquerda ? r.right + 14 : r.left - w - 14);

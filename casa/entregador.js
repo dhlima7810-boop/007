@@ -1,5 +1,5 @@
 /* =========================================================
-   Pizza Mia — a tela do entregador (#entregador)
+   Pizza Pipa — a tela do entregador (#entregador)
 
    So o que esta na rua: para onde, com quem falar, quanto cobrar, e um botao
    para dizer que entregou. Nao ve preco, cardapio, vendas nem a cozinha.
@@ -39,7 +39,7 @@
     c.appendChild(el('p', '', p.nome + ' · ' + p.fone));
 
     var a = el('div', 'entrega__atalhos'), r = el('a', 'p-leve', 'Abrir rota'), l = el('a', 'p-leve', 'Ligar para o cliente');
-    r.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(rua(p.end) + ', ' + p.end.bairro + ', Guarulhos - SP');
+    r.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(rua(p.end) + ', ' + p.end.bairro + ', São Paulo - SP');
     r.target = '_blank'; r.rel = 'noopener'; l.href = 'tel:+55' + p.fone.replace(/\D/g, '');
     a.appendChild(r); a.appendChild(l); c.appendChild(a);
 

@@ -23,8 +23,7 @@ jobs = [(P + 'pizza/ingredientes.webp', M + 'pizza/ingredientes.webp', 1152, 72)
         (P + 'pizza/queijo-capa.webp', M + 'pizza/queijo-capa.webp', 760, 70),
         (P + 'pizza/letreiro.webp', M + 'pizza/letreiro.webp', 1000, 74)]
 jobs += [(b, b.replace(P, M), 720, 74) for b in glob.glob(P + 'pizza/base-*.webp')]
-jobs += [(P + n + '.jpg', M + n + '.webp', 960, 72) for n in ('fachada-noite', 'fachada', 'salao', 'pizza-viagem')]
-jobs += [(P + 'fachada-noite.jpg', P + 'fachada-noite.webp', 9999, 76)]
+jobs += [(P + n + '.jpg', M + n + '.webp', 960, 72) for n in ('brasa', 'forno', 'salao', 'pizza-viagem')]
 # so os quadros que o telefone usa: os pares e o ultimo
 for d in glob.glob(P + 'seq/*/'):
     q = sorted(glob.glob(d + '[0-9]*.webp'))
