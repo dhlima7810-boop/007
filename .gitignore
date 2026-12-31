@@ -8,3 +8,4 @@ node_modules/
 *-p[0-9].png
 *-t[0-9].png
 nb-*.png
+__pycache__/
